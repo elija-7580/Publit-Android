@@ -185,9 +185,12 @@ class TransitousClient(
         }
         val disk = diskDir?.takeIf { maxAgeSeconds > 0 }?.let { File(it, fileName(url)) }
         try {
-            val status = conn.responseCode
-            val stream = if (status in 200..299) conn.inputStream else conn.errorStream
-            val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+            // The whole answer within 90 s, however slowly it arrives (see RequestDeadline).
+            val (status, body) = RequestDeadline.within(RequestDeadline.ROUTER_MS, abort = { conn.disconnect() }) {
+                val code = conn.responseCode
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                code to (stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: "")
+            }
             if (status !in 200..299) {
                 val message = runCatching { json.decodeFromString(ServerError.serializer(), body).error }.getOrNull()
                 throw ApiException(message ?: L10n.f("Server error (HTTP %lld).", status))

@@ -6,6 +6,7 @@ import io.github.elija7580.publit.data.Alert
 import io.github.elija7580.publit.data.AlertPeriod
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
+import io.github.elija7580.publit.data.RequestDeadline
 import io.github.elija7580.publit.data.StopTime
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
@@ -338,16 +339,19 @@ class TTLCache<V : Any>(private val limit: Int = 200) {
 }
 
 object LiveHTTP {
-    suspend fun text(url: String, post: String? = null): String = withContext(Dispatchers.IO) {
+    /** [limitMs]: the whole answer within this time, however slowly it arrives (see RequestDeadline). */
+    suspend fun text(url: String, post: String? = null, limitMs: Long = RequestDeadline.LIVE_MS): String = withContext(Dispatchers.IO) {
         val c = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 6000; readTimeout = 6000; useCaches = false
             setRequestProperty("User-Agent", BuildConfigInfo.userAgent); setRequestProperty("Accept", "application/json")
             if (post != null) { requestMethod = "POST"; doOutput = true; setRequestProperty("Content-Type", "application/json") }
         }
         try {
-            post?.let { c.outputStream.use { o -> o.write(it.toByteArray()) } }
-            if (c.responseCode != 200) throw java.io.IOException("HTTP ${c.responseCode}")
-            c.inputStream.bufferedReader().use { it.readText() }
+            RequestDeadline.within(limitMs, abort = { c.disconnect() }) {
+                post?.let { c.outputStream.use { o -> o.write(it.toByteArray()) } }
+                if (c.responseCode != 200) throw java.io.IOException("HTTP ${c.responseCode}")
+                c.inputStream.bufferedReader().use { it.readText() }
+            }
         } finally { c.disconnect() }
     }
 }
