@@ -7,10 +7,10 @@ import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.LineColors
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonObject
 import java.io.ByteArrayInputStream
 import java.time.Instant
@@ -63,6 +63,21 @@ object WalletPassImport {
 
     private class Field(val key: String?, val label: String?, val value: String?)
 
+    private val wholeNumber = Regex("-?\\d+")
+
+    /**
+     * A number field as text. A whole number stays digit for digit as the pass wrote it: a ticket or
+     * booking number without quotes has up to 20 digits, a Double keeps only the first 15 to 17
+     * (1234567890123456789 came out as 1234567890123456768) and `toLong()` stops at 9223372036854775807
+     * (iOS: `PassJSON.Value`, Publit#216). "42.0" stays "42", "12.5" stays "12.5".
+     */
+    fun numberText(literal: String): String {
+        val t = literal.trim()
+        if (wholeNumber.matches(t)) return t
+        val n = t.toDoubleOrNull()?.takeIf { it.isFinite() } ?: return t
+        return if (n == Math.rint(n) && Math.abs(n) < 9.0e15) n.toLong().toString() else n.toString()
+    }
+
     fun readJson(passJSON: ByteArray): Result {
         val root = runCatching { Json.parseToJsonElement(String(passJSON, Charsets.UTF_8)).jsonObject }.getOrNull() ?: throw NotAPass()
         fun str(o: JsonObject?, k: String) = (o?.get(k) as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
@@ -72,9 +87,9 @@ object WalletPassImport {
         fun fields(name: String): List<Field> = (s?.get(name) as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.map { f ->
             val v = f["value"] as? JsonPrimitive
             val text = when {
-                v == null -> null
+                v == null || v is JsonNull -> null
                 v.isString -> v.content
-                else -> v.doubleOrNull?.let { n -> if (n == Math.rint(n)) n.toLong().toString() else n.toString() } ?: v.content
+                else -> numberText(v.content)
             }
             Field(str(f, "key"), str(f, "label"), text?.takeIf { it.isNotBlank() })
         }
@@ -160,7 +175,8 @@ object WalletPassImport {
         val t = css.trim().lowercase()
         if (t.startsWith("#")) return LineColors.RGB.parse(t.drop(1))?.let { LineColors.normalized(t) }
         if (!t.startsWith("rgb")) return null
-        val nums = Regex("\\d+").findAll(t).map { it.value.toInt() }.toList()
+        // `toIntOrNull`: a run of digits no Int holds is not a colour (and must not fail the whole pass).
+        val nums = Regex("\\d+").findAll(t).mapNotNull { it.value.toIntOrNull() }.toList()
         if (nums.size < 3 || nums.take(3).any { it !in 0..255 }) return null
         return String.format("%02X%02X%02X", nums[0], nums[1], nums[2])
     }
