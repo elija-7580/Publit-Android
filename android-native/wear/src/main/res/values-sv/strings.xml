@@ -21,4 +21,8 @@
     <string name="from_stop">från %1$s</string>
     <string name="stages">Steg</string>
     <string name="map">Karta</string>
+    <string name="phone_link">Följer resan på din telefon</string>
+    <string name="trips_from_phone">Resor från telefonen</string>
+    <string name="trips_from_phone_note">Via Bluetooth, utan Google-tjänster</string>
+    <string name="phone_away">Telefonen utom räckhåll · kl. %1$s</string>
 </resources>

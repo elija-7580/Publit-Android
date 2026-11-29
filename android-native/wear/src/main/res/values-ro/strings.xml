@@ -21,4 +21,8 @@
     <string name="from_stop">de la %1$s</string>
     <string name="stages">Pași</string>
     <string name="map">Hartă</string>
+    <string name="phone_link">Urmărește călătoria de pe telefon</string>
+    <string name="trips_from_phone">Călătorii de pe telefon</string>
+    <string name="trips_from_phone_note">Prin Bluetooth, fără servicii Google</string>
+    <string name="phone_away">Telefon în afara razei · la %1$s</string>
 </resources>

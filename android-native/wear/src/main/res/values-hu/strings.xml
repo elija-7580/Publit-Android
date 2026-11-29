@@ -21,4 +21,8 @@
     <string name="from_stop">innen: %1$s</string>
     <string name="stages">Lépések</string>
     <string name="map">Térkép</string>
+    <string name="phone_link">Követi az utat a telefonodon</string>
+    <string name="trips_from_phone">Utak a telefonról</string>
+    <string name="trips_from_phone_note">Bluetooth-on, Google-szolgáltatások nélkül</string>
+    <string name="phone_away">A telefon nincs hatótávon · %1$s-kori állapot</string>
 </resources>

@@ -41,8 +41,12 @@ class WatchLinkService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private var server: BluetoothGattServer? = null
     private var advertising = false
-    @Volatile private var frame: ByteArray? = null
-    @Volatile private var revision = WatchProtocol.NO_TRIP
+    /** Frame and revision together, so a read never mixes a new frame with an old revision. */
+    private class Snapshot(val frame: ByteArray?, val revision: Int)
+    @Volatile private var snapshot = Snapshot(null, WatchProtocol.NO_TRIP)
+    /** The trip ended: the live notification goes with the service. */
+    private var ending = false
+    private val stop = Runnable { stopSelf() }
     /** The chunk each watch asked for next, and the watches that want to hear of changes. */
     private val cursors = ConcurrentHashMap<String, Int>()
     private val subscribers = ConcurrentHashMap<String, BluetoothDevice>()
@@ -54,10 +58,18 @@ class WatchLinkService : Service() {
         // Started with startForegroundService: always go to the foreground first, then decide.
         if (!goForeground()) { stopSelf(); return START_NOT_STICKY }
         val current = WatchLink.currentFrame(this)
-        if (!WatchLink.enabled(this) || !WatchLink.hasPermissions(this) || current == null || !open()) {
+        // Restarted after the process died: the trip may have ended meanwhile (then nothing is served).
+        val tripOn = (applicationContext as? PublitApplication)?.trips?.activeTrip != null
+        if (!tripOn) WatchLink.clear(this)
+        if (!tripOn || !WatchLink.enabled(this) || !WatchLink.hasPermissions(this) || current == null || !open()) {
             stopSelf(); return START_NOT_STICKY
         }
         running = this
+        if (!receiverOn) {
+            val filter = android.content.IntentFilter(android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED)
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(bluetoothState, filter, RECEIVER_NOT_EXPORTED) else registerReceiver(bluetoothState, filter)
+            receiverOn = true
+        }
         publish(current)
         return START_STICKY
     }
@@ -109,6 +121,23 @@ class WatchLinkService : Service() {
             .onFailure { Log.w(TAG, "not advertising", it) }
     }
 
+    /** Bluetooth turned off: server and advertising are gone; the next trip update starts them again. */
+    private var receiverOn = false
+    private val bluetoothState = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context, intent: Intent) {
+            val state = intent.getIntExtra(android.bluetooth.BluetoothAdapter.EXTRA_STATE, -1)
+            if (state == android.bluetooth.BluetoothAdapter.STATE_TURNING_OFF || state == android.bluetooth.BluetoothAdapter.STATE_OFF) stopSelf()
+        }
+    }
+
+    /** Connectable advertising stops when a watch connects; it comes back when the watch goes, for its reconnect. */
+    private fun readvertise() {
+        runCatching { getSystemService(BluetoothManager::class.java)?.adapter?.bluetoothLeAdvertiser?.stopAdvertising(advertiseCallback) }
+            .onFailure { Log.w(TAG, "advertising not stopped", it) }
+        advertising = false
+        advertise()
+    }
+
     private val advertiseCallback = object : AdvertiseCallback() {
         override fun onStartFailure(errorCode: Int) {
             advertising = false
@@ -118,26 +147,29 @@ class WatchLinkService : Service() {
 
     /** The new state; watches that listen hear of it when it really changed. */
     fun publish(newFrame: ByteArray?) {
+        if (newFrame != null) { main.removeCallbacks(stop); ending = false }
         val newRevision = WatchProtocol.revision(newFrame)
-        frame = newFrame
-        if (newRevision == revision) return
-        revision = newRevision
-        main.post { notifySubscribers(WatchProtocol.revisionBytes(newRevision)) }
+        val changed = newRevision != snapshot.revision
+        snapshot = Snapshot(newFrame, newRevision)
+        if (changed) main.post { notifySubscribers(WatchProtocol.revisionBytes(newRevision)) }
     }
 
-    /** No trip any more: tell the watches, then stop. */
+    /** No trip any more: tell the watches, then stop (a new trip in between keeps the service). */
     fun finish() {
         publish(null)
-        main.postDelayed({ stopSelf() }, STOP_DELAY_MS)
+        ending = true
+        main.removeCallbacks(stop)
+        main.postDelayed(stop, STOP_DELAY_MS)
     }
 
+    @Suppress("DEPRECATION") // value setters before Android 13
     private fun notifySubscribers(value: ByteArray) {
         val gatt = server ?: return
         val char = revisionChar ?: return
         for (device in subscribers.values) runCatching {
             if (Build.VERSION.SDK_INT >= 33) gatt.notifyCharacteristicChanged(device, char, false, value)
             else {
-                @Suppress("DEPRECATION") char.value = value
+                char.value = value
                 @Suppress("DEPRECATION") gatt.notifyCharacteristicChanged(device, char, false)
             }
         }.onFailure { Log.w(TAG, "notify failed", it) }
@@ -159,18 +191,17 @@ class WatchLinkService : Service() {
             if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 cursors.remove(device.address)
                 subscribers.remove(device.address)
+                main.post { if (server != null) readvertise() }
             }
         }
 
         override fun onCharacteristicReadRequest(device: BluetoothDevice, requestId: Int, offset: Int, characteristic: BluetoothGattCharacteristic) {
             if (!trusted(device)) { respond(device, requestId, BluetoothGatt.GATT_INSUFFICIENT_AUTHENTICATION, offset, null); return }
+            val now = snapshot
             val value = when (characteristic.uuid) {
-                WatchProtocol.REVISION -> WatchProtocol.revisionBytes(revision)
-                WatchProtocol.STATE -> {
-                    val current = frame
-                    WatchProtocol.chunk(current, revision, cursors[device.address] ?: 0)
-                        ?: WatchProtocol.chunk(current, revision, 0)
-                }
+                WatchProtocol.REVISION -> WatchProtocol.revisionBytes(now.revision)
+                WatchProtocol.STATE -> WatchProtocol.chunk(now.frame, now.revision, cursors[device.address] ?: 0)
+                    ?: WatchProtocol.chunk(now.frame, now.revision, 0)
                 else -> null
             }
             when {
@@ -215,6 +246,8 @@ class WatchLinkService : Service() {
     override fun onDestroy() {
         if (running === this) running = null
         main.removeCallbacksAndMessages(null)
+        if (receiverOn) runCatching { unregisterReceiver(bluetoothState) }
+        receiverOn = false
         runCatching {
             if (advertising) getSystemService(BluetoothManager::class.java)?.adapter?.bluetoothLeAdvertiser?.stopAdvertising(advertiseCallback)
         }.onFailure { Log.w(TAG, "advertising not stopped", it) }
@@ -222,8 +255,10 @@ class WatchLinkService : Service() {
         runCatching { server?.close() }.onFailure { Log.w(TAG, "GATT server not closed", it) }
         server = null
         // The live notification stays while the trip goes on; without a trip it goes.
-        val keep = (applicationContext as? PublitApplication)?.trips?.activeTrip != null
+        val keep = !ending && (applicationContext as? PublitApplication)?.trips?.activeTrip != null
         runCatching { stopForeground(if (keep) STOP_FOREGROUND_DETACH else STOP_FOREGROUND_REMOVE) }
+        // endLive's cancel does not reach a notification a foreground service holds: cancel it now.
+        if (ending) runCatching { getSystemService(android.app.NotificationManager::class.java).cancel(TripNotifications.LIVE_ID) }
         super.onDestroy()
     }
 

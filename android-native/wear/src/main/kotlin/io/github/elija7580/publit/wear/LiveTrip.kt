@@ -119,6 +119,9 @@ object LiveTripStore {
         return isNew
     }
 
+    /** Shows the stored trip again, e.g. on the notification of the Bluetooth link to the phone (PhoneLinkService). */
+    fun reshow(ctx: Context) { trip(ctx).value?.let { show(ctx, it) } }
+
     fun clear(ctx: Context) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY).apply()
         state.value = null
@@ -175,7 +178,10 @@ object LiveTripStore {
     }
 }
 
-/** Receives the trip under way from the phone (Data Layer item `/live-trip`). */
+/**
+ * Receives the trip under way over Google's Data Layer (item `/live-trip`), from phone builds before Publit#226.
+ * Current phone builds have no Google services and send it over Bluetooth LE instead (PhoneLinkService).
+ */
 class LiveTripService : WearableListenerService() {
     override fun onDataChanged(events: DataEventBuffer) {
         for (event in events) {
