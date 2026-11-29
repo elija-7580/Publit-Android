@@ -114,6 +114,9 @@ private class MapHolder(ctx: Context) {
 
     init {
         MapLibre.getInstance(ctx)
+        // OpenGL ES build of MapLibre (android-sdk-opengl), not Vulkan (Publit#187): taking a map away blocks the
+        // main thread until the render thread has torn its renderer down, and with Vulkan that teardown hung
+        // (TextureView and SurfaceView alike). TextureView keeps the map inside Compose's drawing.
         view = MapView(ctx, MapLibreMapOptions.createFromAttributes(ctx).textureMode(true))
         view.onCreate(null)
         view.getMapAsync { m ->

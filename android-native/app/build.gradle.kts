@@ -122,7 +122,7 @@ dependencies {
     implementation(libs.compose.material.icons)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.maplibre)
+    implementation(libs.maplibre.opengl)
     implementation("androidx.glance:glance-appwidget:1.1.1")
     // Tickets, read on the device: Tesseract (Apache-2.0) for text, models in src/main/assets/tessdata;
     // ZXing (Apache-2.0) reads and draws codes.
