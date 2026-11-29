@@ -53,6 +53,8 @@ class WearActivity : ComponentActivity() {
     /** The live trip opened by itself since the app came to the front (as WatchAutoOpen on the Apple Watch). */
     private var autoOpened: String? = null
     private var openingLive = false
+    /** Bluetooth allowed for the trip from the phone (Publit#242). */
+    private var linkAllowed by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,6 +70,10 @@ class WearActivity : ComponentActivity() {
                 var now by remember { mutableStateOf(Instant.now()) }
                 LaunchedEffect(Unit) { while (true) { now = Instant.now(); delay(30_000) } }
                 val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refresh() }
+                val linkPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+                    linkAllowed = PhoneLink.hasPermissions(this@WearActivity)
+                    PhoneLink.listen(this@WearActivity)
+                }
                 fun request() {
                     if (hasLocation()) refresh() else permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                 }
@@ -81,6 +87,14 @@ class WearActivity : ComponentActivity() {
                                     secondaryLabel = { Text("● " + stringResource(R.string.live_trip) + " · " + t.destination, maxLines = 1) },
                                     modifier = Modifier.fillMaxWidth())
                             }
+                        }
+                        // Asked for only on a tap: the trip under way from the phone over Bluetooth, no Google services.
+                        if (!linkAllowed) item {
+                            Chip(onClick = { linkPermission.launch(PhoneLink.permissions().toTypedArray()) },
+                                label = { Text(stringResource(R.string.trips_from_phone), maxLines = 1) },
+                                secondaryLabel = { Text(stringResource(R.string.trips_from_phone_note), maxLines = 2) },
+                                colors = ChipDefaults.secondaryChipColors(),
+                                modifier = Modifier.fillMaxWidth())
                         }
                         item { Text(stringResource(R.string.nearby), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
                         if (busy) item { CircularProgressIndicator(modifier = Modifier.size(26.dp)) }
@@ -109,6 +123,9 @@ class WearActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // In front, Publit may also start following a trip the background scan could not start (Publit#242).
+        linkAllowed = PhoneLink.hasPermissions(this)
+        PhoneLink.listen(this)
         // A trip started on the phone opens by itself, once each time the app comes to the front.
         val trip = LiveTripStore.trip(this).value
         if (trip != null && trip.id != autoOpened && System.currentTimeMillis() < trip.end) openLive()

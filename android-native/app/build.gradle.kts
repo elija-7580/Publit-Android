@@ -43,7 +43,10 @@ android {
     }
 
     // One build for Google Play, GitHub Releases and F-Droid, without any Google library (Publit#226):
-    // platform location, ZXing for codes, Tesseract for text, support via publit.eu, no watch link.
+    // platform location, ZXing for codes, Tesseract for text, support via publit.eu, the watch over Bluetooth LE.
+
+    // The Bluetooth protocol shared with the Wear OS app (Publit#242): plain Kotlin, no Google library.
+    sourceSets["main"].java.srcDir("../watchlink/src")
 
     signingConfigs {
         // A fixed test key (committed, not secret) so every test build installs over the previous one.

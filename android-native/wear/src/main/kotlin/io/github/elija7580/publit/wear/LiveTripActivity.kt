@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material.*
+import io.github.elija7580.publit.watchlink.LinkRules
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
@@ -37,6 +38,7 @@ class LiveTripActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colors = Colors(primary = Color.White, onPrimary = Color.Black)) {
                 val trip by flow.collectAsStateWithLifecycle()
+                val lostSince by PhoneLink.lostSince.collectAsStateWithLifecycle()
                 var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                 LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(1_000) } }
                 val list = rememberScalingLazyListState()
@@ -48,7 +50,11 @@ class LiveTripActivity : ComponentActivity() {
                             return@ScalingLazyColumn
                         }
                         item {
-                            Text("● " + stringResource(R.string.live), color = Green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            // The phone out of reach for a while: the last state stays, said plainly (Publit#242).
+                            val away = lostSince
+                            if (away != null && LinkRules.isStale(now, away)) Text(stringResource(R.string.phone_away, clock(away)),
+                                color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                            else Text("● " + stringResource(R.string.live), color = Green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                         item {
                             Text(t.headline, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 3)

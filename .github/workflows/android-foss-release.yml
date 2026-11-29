@@ -162,7 +162,7 @@ jobs:
             echo
             echo "---"
             echo "Publit for Android without Google services: platform location, no Google Play Services,"
-            echo "Firebase or ML Kit; tickets are read with Tesseract and ZXing, no paper scanner, no watch link."
+            echo "Firebase or ML Kit; tickets are read with Tesseract and ZXing, no paper scanner; the trip goes to the Wear OS watch over Bluetooth LE."
             echo "\`publit-foss-$VERSION_NAME.apk\` is for 64-bit phones (almost all), \`publit-32bit-foss-$VERSION_NAME.apk\` for older 32-bit ones."
             echo "Install with [Obtainium](https://github.com/ImranR98/Obtainium) or directly. It cannot update a Google Play install"
             echo "or the native-latest test builds (different signature): uninstall those first."

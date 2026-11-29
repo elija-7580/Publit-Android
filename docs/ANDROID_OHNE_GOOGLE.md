@@ -5,7 +5,8 @@ SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 # Publit ohne Google Play: GitHub Releases, Obtainium, F-Droid
 
 Publit für Android ist eine einzige Variante ohne Google-Bibliothek (Publit#226): Standort über das System,
-Tickets lesen mit Tesseract und ZXing, kein Papier-Scanner, keine Uhr-Verbindung, Unterstützen über publit.eu.
+Tickets lesen mit Tesseract und ZXing, kein Papier-Scanner, die laufende Fahrt auf der
+Wear-OS-Uhr direkt über Bluetooth LE (Publit#242), Unterstützen über publit.eu.
 Dieselbe App geht zu Google Play und erscheint als signiertes GitHub Release in diesem Repository (Publit#118).
 
 ## Installieren mit Obtainium

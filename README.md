@@ -113,8 +113,9 @@ build falls back to the debug key. Use Play App Signing: this key is only the up
 ### One build without Google services (Google Play, GitHub Releases, Obtainium, F-Droid)
 
 The phone app is a single build without any Google library (Publit#226): platform location, Tesseract and ZXing for
-tickets, support via publit.eu (no Play Billing), no Wear OS watch link. CI fails if a Google service library or class
-gets in. The Wear OS app is separate and still uses Google Play services. The same APK is published as a signed GitHub
+tickets, support via publit.eu (no Play Billing), the trip under way on the Wear OS watch straight over Bluetooth LE
+(Publit#242). CI fails if a Google service library or class gets in. The Wear OS app is separate and still uses Google
+Play services. The same APK is published as a signed GitHub
 Release by `.github/workflows/android-foss-release.yml` when a tag `android-vX.Y.Z` is pushed; Google Play gets the
 bundle of the same build (`-Ppublit.bundle=true -Ppublit.release=true :app:bundleRelease`). Obtainium: repository
 `https://github.com/elija-7580/Publit-Android`, APK filter `publit-foss-.*\.apk`. Installation, the secrets the

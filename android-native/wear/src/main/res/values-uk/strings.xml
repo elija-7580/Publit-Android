@@ -21,4 +21,8 @@
     <string name="from_stop">від %1$s</string>
     <string name="stages">Кроки</string>
     <string name="map">Карта</string>
+    <string name="phone_link">Стежить за поїздкою на телефоні</string>
+    <string name="trips_from_phone">Поїздки з телефона</string>
+    <string name="trips_from_phone_note">Через Bluetooth, без сервісів Google</string>
+    <string name="phone_away">Телефон поза зоною · станом на %1$s</string>
 </resources>

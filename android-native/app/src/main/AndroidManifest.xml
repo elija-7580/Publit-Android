@@ -15,6 +15,15 @@
     <!-- Get-off alert by location during a started trip (Settings → Started trips), only while a ride is ahead. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- The trip under way on your Wear OS watch, straight over Bluetooth LE without Google services (Settings →
+         Started trips → Wear OS watch, Publit#242). "Nearby devices" is asked for only when that is turned on; the
+         phone then advertises and serves the trip only while one is under way, and only to its bonded watch. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <!-- Walking pace from your steps (Health Connect, only when chosen) -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
@@ -79,6 +88,8 @@
         </activity>
         <receiver android:name=".notify.ReminderReceiver" android:exported="false" />
         <service android:name=".notify.GetOffService" android:exported="false" android:foregroundServiceType="location" />
+        <!-- Serves the trip under way to Publit on the paired Wear OS watch over Bluetooth LE (Publit#242). -->
+        <service android:name=".watch.WatchLinkService" android:exported="false" android:foregroundServiceType="connectedDevice" />
         <receiver android:name=".notify.LineAlertReceiver" android:exported="false" />
         <receiver android:name=".notify.BootReceiver" android:exported="false">
             <intent-filter>
