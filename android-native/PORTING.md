@@ -330,3 +330,10 @@ So läuft es:
 - Datenschutz: Während einer Fahrt sieht ein Bluetooth-Scanner in der Nähe, dass ein Gerät den Publit-Dienst anbietet (Adresse wechselt, Android nutzt private Adressen); den Inhalt bekommt nur die gekoppelte Uhr über die verschlüsselte Verbindung.
 - Tests: `WatchProtocolTest` (Rahmen, Kompression, Zip-Bombe, Revisionen, Blöcke, falsche Köpfe), `WatchFetchTest` (Block für Block, Fahrt ändert sich mittendrin, Aufgeben, wann die Uhr weiter zuhört, wann der Stand alt ist), beide in `:app:testReleaseUnitTest`. Texte: Handy in `tools/strings-android.json` (14 Sprachen), Uhr in `wear/src/main/res/values*/strings.xml`. Kein „What's new“-Eintrag, `versionName` unverändert.
 - Nicht am Gerät getestet (kein Emulator mit Bluetooth, keine Uhr): ob Android den Uhr-Dienst aus dem Scan-Ergebnis im Hintergrund starten lässt (sonst beim Öffnen der Uhr-App), ob die Wear-OS-Kopplung auch LE-Schlüssel hat (sonst fragt Android beim ersten Lesen einmal nach Kopplung), ob die Uhr im Scan die feste Adresse des gekoppelten Handys sieht (sonst Prüfung `bondState` anpassen), Wear OS 3 (Android 11): Suche im Hintergrund braucht dort Standort im Hintergrund, die Verbindung startet dann erst beim Öffnen der Uhr-App.
+
+## Verbindungsliste: Tage als Datum mit Farbe, abgefahrene Verbindungen (Port aus iOS Publit#256)
+
+- [x] Tageskopf in der Routenliste zeigt immer das Datum selbst („Sun, 29 Nov“, `Fmt.dayLabel`) statt „Gestern/Morgen“ bzw. des langen Datums, als farbiger Chip in der Farbe des Wochentags (`dayTint`, Mo blau … So rot, wie iOS `DayTint`); spannt die Liste mehrere Tage oder liegt nicht auf heute, hat jede Karte vor der Uhrzeit einen Punkt in dieser Farbe.
+- [x] Schon abgefahrene Verbindungen (über „Earlier connections“ geladen) zeigen oben „Departed“ (neu in `tools/strings-android.json`) und sind blasser.
+- [x] „Earlier/Later connections“ als mittige Kapsel mit gelbem Pfeil-Kreis (`MoreRoutesPill`, wie iOS `MoreRoutesButton`) statt Textknopf; Karten innen 10 dp statt 8 dp Abstand.
+- Nicht übernommen: die 1.2-„What's new“-Story und die Kacheln im Plan-Formular (das Android-Formular ist anders aufgebaut). Nicht am Gerät getestet.
