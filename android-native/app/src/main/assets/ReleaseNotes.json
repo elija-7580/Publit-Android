@@ -1,6 +1,161 @@
 {
  "entries": [
   {
+   "build": 115,
+   "version": "0.1.3",
+   "date": "2026-11-29",
+   "items": [
+    {
+     "symbol": "list.bullet.rectangle",
+     "title": {
+      "en": "A clearer connection list",
+      "de": "Übersichtlichere Verbindungsliste",
+      "cs": "Přehlednější seznam spojení",
+      "el": "Πιο καθαρή λίστα συνδέσεων",
+      "es": "Lista de conexiones más clara",
+      "fr": "Liste des trajets plus claire",
+      "hu": "Áttekinthetőbb járatlista",
+      "it": "Elenco dei collegamenti più chiaro",
+      "nl": "Duidelijkere lijst met verbindingen",
+      "pl": "Czytelniejsza lista połączeń",
+      "pt-PT": "Lista de ligações mais clara",
+      "ro": "Listă de conexiuni mai clară",
+      "sv": "Tydligare lista över förbindelser",
+      "tr": "Daha anlaşılır bağlantı listesi",
+      "uk": "Зрозуміліший список сполучень"
+     },
+     "text": {
+      "en": "Each route shows its rides with their full line names, when to leave as a clock time, and clear buttons for earlier and later connections.",
+      "de": "Jede Verbindung zeigt ihre Fahrten mit vollem Liniennamen, die Abfahrtszeit als Uhrzeit und klare Knöpfe für frühere und spätere Verbindungen.",
+      "cs": "Každé spojení ukazuje své jízdy s celým názvem linky, čas odchodu jako hodinový údaj a jasná tlačítka pro dřívější a pozdější spojení.",
+      "el": "Κάθε διαδρομή δείχνει τις μετακινήσεις της με το πλήρες όνομα γραμμής, την ώρα αναχώρησης ως ώρα ρολογιού και σαφή κουμπιά για νωρίτερες και αργότερες συνδέσεις.",
+      "es": "Cada ruta muestra sus trayectos con el nombre completo de la línea, la hora de salida como hora del reloj y botones claros para conexiones anteriores y posteriores.",
+      "fr": "Chaque trajet affiche ses correspondances avec le nom complet de la ligne, l'heure de départ en clair et des boutons nets pour les trajets plus tôt ou plus tard.",
+      "hu": "Minden útvonal teljes vonalnévvel mutatja a járatait, az indulást órában, és egyértelmű gombokat ad a korábbi és későbbi járatokhoz.",
+      "it": "Ogni percorso mostra le sue corse con il nome completo della linea, l'orario di partenza e pulsanti chiari per collegamenti precedenti e successivi.",
+      "nl": "Elke route toont zijn ritten met de volledige lijnnaam, het vertrek als kloktijd en duidelijke knoppen voor eerdere en latere verbindingen.",
+      "pl": "Każda trasa pokazuje przejazdy z pełną nazwą linii, godzinę wyjścia i wyraźne przyciski wcześniejszych i późniejszych połączeń.",
+      "pt-PT": "Cada percurso mostra as viagens com o nome completo da linha, a hora de saída e botões claros para ligações mais cedo e mais tarde.",
+      "ro": "Fiecare rută își arată călătoriile cu numele complet al liniei, ora de plecare și butoane clare pentru conexiuni mai devreme și mai târziu.",
+      "sv": "Varje resa visar sina turer med hela linjenamnet, avgången som klockslag och tydliga knappar för tidigare och senare förbindelser.",
+      "tr": "Her rota, yolculuklarını tam hat adıyla, çıkış saatini saat olarak ve daha erken ile daha geç bağlantılar için net düğmelerle gösterir.",
+      "uk": "Кожен маршрут показує поїздки з повною назвою лінії, час виходу як годину та чіткі кнопки для раніших і пізніших сполучень."
+     },
+     "platforms": [
+      "ios"
+     ]
+    },
+    {
+     "symbol": "tram",
+     "title": {
+      "en": "Long-distance trains on the map",
+      "de": "Fernzüge auf der Karte",
+      "cs": "Dálkové vlaky na mapě",
+      "el": "Τρένα μεγάλων αποστάσεων στον χάρτη",
+      "es": "Trenes de larga distancia en el mapa",
+      "fr": "Trains grandes lignes sur la carte",
+      "hu": "Távolsági vonatok a térképen",
+      "it": "Treni a lunga percorrenza sulla mappa",
+      "nl": "Langeafstandstreinen op de kaart",
+      "pl": "Pociągi dalekobieżne na mapie",
+      "pt-PT": "Comboios de longo curso no mapa",
+      "ro": "Trenuri de lung parcurs pe hartă",
+      "sv": "Fjärrtåg på kartan",
+      "tr": "Şehirlerarası trenler haritada",
+      "uk": "Поїзди далекого сполучення на мапі"
+     },
+     "text": {
+      "en": "Frecciarossa, Italo, ICE, IC and TGV are back on the map, and when you zoom out the trains stay as dots.",
+      "de": "Frecciarossa, Italo, ICE, IC und TGV sind wieder auf der Karte, und beim Herauszoomen bleiben die Züge als Punkte sichtbar.",
+      "cs": "Frecciarossa, Italo, ICE, IC a TGV jsou zpět na mapě a při oddálení zůstanou vlaky vidět jako tečky.",
+      "el": "Τα Frecciarossa, Italo, ICE, IC και TGV επέστρεψαν στον χάρτη και, όταν απομακρύνεστε, τα τρένα μένουν ως κουκκίδες.",
+      "es": "Frecciarossa, Italo, ICE, IC y TGV vuelven a estar en el mapa y, al alejar el zoom, los trenes siguen visibles como puntos.",
+      "fr": "Frecciarossa, Italo, ICE, IC et TGV sont de retour sur la carte, et en dézoomant les trains restent visibles sous forme de points.",
+      "hu": "A Frecciarossa, Italo, ICE, IC és TGV újra a térképen van, kicsinyítéskor pedig a vonatok pontként láthatók maradnak.",
+      "it": "Frecciarossa, Italo, ICE, IC e TGV sono di nuovo sulla mappa e, allontanando lo zoom, i treni restano visibili come punti.",
+      "nl": "Frecciarossa, Italo, ICE, IC en TGV staan weer op de kaart, en als je uitzoomt blijven de treinen zichtbaar als stippen.",
+      "pl": "Frecciarossa, Italo, ICE, IC i TGV wróciły na mapę, a po oddaleniu pociągi pozostają widoczne jako kropki.",
+      "pt-PT": "Frecciarossa, Italo, ICE, IC e TGV estão de volta ao mapa e, ao afastar o zoom, os comboios ficam visíveis como pontos.",
+      "ro": "Frecciarossa, Italo, ICE, IC și TGV sunt din nou pe hartă, iar când micșorați, trenurile rămân vizibile ca puncte.",
+      "sv": "Frecciarossa, Italo, ICE, IC och TGV syns på kartan igen, och när du zoomar ut ligger tågen kvar som prickar.",
+      "tr": "Frecciarossa, Italo, ICE, IC ve TGV yeniden haritada; uzaklaştırınca trenler nokta olarak görünmeye devam eder.",
+      "uk": "Frecciarossa, Italo, ICE, IC і TGV знову на мапі, а під час віддалення поїзди лишаються видимими як точки."
+     },
+     "platforms": [
+      "ios"
+     ]
+    },
+    {
+     "symbol": "bus",
+     "title": {
+      "en": "Live buses around Lisbon",
+      "de": "Live-Busse rund um Lissabon",
+      "cs": "Živé autobusy v okolí Lisabonu",
+      "el": "Λεωφορεία σε πραγματικό χρόνο γύρω από τη Λισαβόνα",
+      "es": "Autobuses en directo en el área de Lisboa",
+      "fr": "Bus en temps réel autour de Lisbonne",
+      "hu": "Élő buszadatok Lisszabon környékén",
+      "it": "Autobus in tempo reale intorno a Lisbona",
+      "nl": "Live bussen rond Lissabon",
+      "pl": "Autobusy na żywo wokół Lizbony",
+      "pt-PT": "Autocarros em tempo real na área de Lisboa",
+      "ro": "Autobuze în timp real în jurul Lisabonei",
+      "sv": "Bussar i realtid runt Lissabon",
+      "tr": "Lizbon çevresinde canlı otobüsler",
+      "uk": "Автобуси наживо довкола Лісабона"
+     },
+     "text": {
+      "en": "Carris Metropolitana buses now show live departure times, and you can set your own cycling speed in Route options.",
+      "de": "Carris-Metropolitana-Busse zeigen jetzt Live-Abfahrtszeiten, und in den Routenoptionen stellst du dein eigenes Radtempo ein.",
+      "cs": "Autobusy Carris Metropolitana nyní ukazují živé časy odjezdů a v možnostech trasy si nastavíte vlastní rychlost na kole.",
+      "el": "Τα λεωφορεία Carris Metropolitana δείχνουν πλέον ώρες αναχώρησης σε πραγματικό χρόνο, και στις επιλογές διαδρομής ορίζετε τη δική σας ταχύτητα ποδηλάτου.",
+      "es": "Los autobuses de Carris Metropolitana muestran ahora horarios en directo, y en Opciones de ruta puedes fijar tu propia velocidad en bici.",
+      "fr": "Les bus Carris Metropolitana affichent désormais les départs en temps réel, et vous réglez votre vitesse à vélo dans les options d'itinéraire.",
+      "hu": "A Carris Metropolitana buszai már élő indulási időket mutatnak, az útvonal-beállításokban pedig megadhatod a saját kerékpáros tempódat.",
+      "it": "Gli autobus Carris Metropolitana mostrano ora gli orari in tempo reale e nelle opzioni di percorso puoi impostare la tua velocità in bici.",
+      "nl": "Bussen van Carris Metropolitana tonen nu live vertrektijden, en in Route-opties stel je je eigen fietssnelheid in.",
+      "pl": "Autobusy Carris Metropolitana pokazują teraz odjazdy na żywo, a w opcjach trasy ustawisz własną prędkość jazdy rowerem.",
+      "pt-PT": "Os autocarros da Carris Metropolitana mostram agora horários em tempo real, e nas opções de percurso defines a tua velocidade de bicicleta.",
+      "ro": "Autobuzele Carris Metropolitana arată acum plecările în timp real, iar în opțiunile de rută îți setezi propria viteză pe bicicletă.",
+      "sv": "Carris Metropolitanas bussar visar nu avgångar i realtid, och i ruttalternativen ställer du in din egen cykelhastighet.",
+      "tr": "Carris Metropolitana otobüsleri artık canlı kalkış saatlerini gösteriyor; rota seçeneklerinde kendi bisiklet hızını ayarlayabilirsin.",
+      "uk": "Автобуси Carris Metropolitana тепер показують відправлення наживо, а в параметрах маршруту можна задати власну швидкість на велосипеді."
+     },
+     "platforms": [
+      "ios"
+     ]
+    }
+   ],
+   "notes": {
+    "en": [
+     "Connection list in Plan: each ride is a chip with its full line name (no more “Flix…”), short rides shrink to their symbol only when space runs out, and a thin bar shows riding, walking and waiting.",
+     "Earlier and later connections are now clear buttons above and below the list, with the time they continue from.",
+     "A warning under a route (for example a tight change) is a calm tinted line instead of a bold banner.",
+     "Twin routes on the same main ride with the same times are shown once: the one with fewer changes stays.",
+     "When to leave is shown as a clock time for routes more than an hour ahead; where you get on and how often you change each have their own place.",
+     "Routes on the same rides that arrive much later no longer appear next to the faster one.",
+     "Long-distance trains (Frecciarossa, Italo, ICE, IC/EC, TGV) are back on the map; zoomed out, only trains stay, as dots; the train number is shown next to the line.",
+     "Live bus times around Lisbon (Carris Metropolitana) and your own cycling speed in Route options.",
+     "Wallet passes: a long ticket number keeps every digit.",
+     "Vehicles on the map glide without stopping; buses waiting at a stop stay visible.",
+     "“What's new” now comes from one release notes file, and the Apple Watch shows a short list of what's new."
+    ],
+    "de": [
+     "Verbindungsliste im Planen-Tab: Jede Fahrt ist ein Chip mit vollem Liniennamen (kein „Flix…“ mehr), kurze Fahrten werden nur bei Platzmangel zum Symbol, und eine schmale Leiste zeigt Fahren, Gehen und Warten.",
+     "Frühere und spätere Verbindungen sind jetzt klare Knöpfe über und unter der Liste, mit der Uhrzeit, ab der es weitergeht.",
+     "Ein Hinweis unter einer Verbindung (z. B. knapper Umstieg) ist eine ruhige, farbig hinterlegte Zeile statt eines lauten Banners.",
+     "Doppelte Verbindungen mit derselben Hauptfahrt und denselben Zeiten erscheinen nur einmal: Die mit weniger Umstiegen bleibt.",
+     "Wann du losgehen musst, steht bei Verbindungen in über einer Stunde als Uhrzeit; Einstiegshaltestelle und Umstiege haben je ihren eigenen Platz.",
+     "Verbindungen mit denselben Fahrten, die deutlich später ankommen, stehen nicht mehr neben der schnelleren.",
+     "Fernzüge (Frecciarossa, Italo, ICE, IC/EC, TGV) sind wieder auf der Karte; herausgezoomt bleiben nur Züge, als Punkte; die Zugnummer steht neben der Linie.",
+     "Live-Buszeiten rund um Lissabon (Carris Metropolitana) und eigenes Radtempo in den Routenoptionen.",
+     "Wallet-Pässe: Eine lange Ticketnummer behält jede Ziffer.",
+     "Fahrzeuge auf der Karte gleiten ohne Stocken; Busse, die an einer Haltestelle warten, bleiben sichtbar.",
+     "„Was ist neu“ kommt jetzt aus einer einzigen Release-Notes-Datei, und die Apple Watch zeigt eine kurze Liste der Neuerungen."
+    ]
+   }
+  },
+  {
    "build": 114,
    "items": [
     {
@@ -75,80 +230,6 @@
       "sv": "En buss som står en minut eller två vid en hållplats försvinner inte längre från kartan.",
       "tr": "Bir durakta bir iki dakika bekleyen otobüs artık haritadan kaybolmuyor.",
       "uk": "Автобус, що стоїть на зупинці хвилину-дві, більше не зникає з мапи."
-     }
-    },
-    {
-     "symbol": "list.bullet.rectangle",
-     "title": {
-      "en": "Clearer route list",
-      "de": "Übersichtlichere Routenliste",
-      "cs": "Přehlednější seznam spojení",
-      "el": "Πιο καθαρή λίστα διαδρομών",
-      "es": "Lista de rutas más clara",
-      "fr": "Liste d’itinéraires plus claire",
-      "hu": "Áttekinthetőbb útvonallista",
-      "it": "Elenco percorsi più chiaro",
-      "nl": "Overzichtelijkere routelijst",
-      "pl": "Czytelniejsza lista tras",
-      "pt-PT": "Lista de rotas mais clara",
-      "ro": "Listă de rute mai clară",
-      "sv": "Tydligare ruttlista",
-      "tr": "Daha anlaşılır rota listesi",
-      "uk": "Зрозуміліший список маршрутів"
-     },
-     "text": {
-      "en": "Each route now shows when to leave as a clock time, where to get on with the walk there, and how often you change, each in its own place.",
-      "de": "Jede Route zeigt jetzt die Uhrzeit zum Losgehen, wo du einsteigst samt Fußweg und wie oft du umsteigst, jeweils an einem festen Platz.",
-      "cs": "Každé spojení teď ukazuje čas odchodu, kde nastoupit i s cestou pěšky a počet přestupů, každé na svém místě.",
-      "el": "Κάθε διαδρομή δείχνει τώρα την ώρα αναχώρησης, πού επιβιβάζεσαι μαζί με το περπάτημα ως εκεί και πόσες αλλαγές έχει, το καθένα στη θέση του.",
-      "es": "Cada ruta muestra ahora la hora de salida, dónde subir con el trayecto a pie y cuántos transbordos hay, cada dato en su sitio.",
-      "fr": "Chaque itinéraire indique désormais l’heure de départ, où monter avec la marche jusque-là et le nombre de correspondances, chacun à sa place.",
-      "hu": "Minden útvonal most külön mutatja az indulás idejét, a felszállás helyét a gyalogúttal és az átszállások számát.",
-      "it": "Ogni percorso mostra ora l’orario per partire, dove salire con il tratto a piedi e quanti cambi ci sono, ognuno al suo posto.",
-      "nl": "Elke route toont nu het vertrektijdstip, waar je instapt met de wandeling ernaartoe en hoe vaak je overstapt, elk op een vaste plek.",
-      "pl": "Każda trasa pokazuje teraz godzinę wyjścia, miejsce wsiadania z dojściem pieszo i liczbę przesiadek, każde w swoim miejscu.",
-      "pt-PT": "Cada rota mostra agora a hora de saída, onde entrar com o percurso a pé e quantas mudanças há, cada um no seu lugar.",
-      "ro": "Fiecare rută arată acum ora de plecare, unde urci împreună cu drumul pe jos și câte schimbări are, fiecare la locul ei.",
-      "sv": "Varje rutt visar nu klockslaget att gå, var du kliver på med promenaden dit och hur många byten, var sak på sin plats.",
-      "tr": "Her rota artık çıkış saatini, yürüme süresiyle birlikte nereden bineceğini ve aktarma sayısını ayrı ayrı gösteriyor.",
-      "uk": "Кожен маршрут тепер показує час виходу, де сідати разом із пішою дорогою та кількість пересадок, кожне на своєму місці."
-     }
-    },
-    {
-     "symbol": "square.on.square",
-     "title": {
-      "en": "Fewer look-alike routes",
-      "de": "Weniger doppelte Verbindungen",
-      "cs": "Méně podobných spojení",
-      "el": "Λιγότερες παρόμοιες διαδρομές",
-      "es": "Menos rutas repetidas",
-      "fr": "Moins d’itinéraires en double",
-      "hu": "Kevesebb hasonló útvonal",
-      "it": "Meno percorsi doppi",
-      "nl": "Minder dubbele routes",
-      "pl": "Mniej podobnych tras",
-      "pt-PT": "Menos rotas repetidas",
-      "ro": "Mai puține rute duplicate",
-      "sv": "Färre likadana rutter",
-      "tr": "Daha az benzer rota",
-      "uk": "Менше схожих маршрутів"
-     },
-     "text": {
-      "en": "A route on the same rides that arrives much later no longer shows up next to the faster one.",
-      "de": "Eine Verbindung mit denselben Fahrten, die viel später ankommt, steht nicht mehr neben der schnelleren.",
-      "cs": "Spojení stejnými vozidly, které dorazí mnohem později, se už nezobrazuje vedle rychlejšího.",
-      "el": "Μια διαδρομή με τα ίδια οχήματα που φτάνει πολύ αργότερα δεν εμφανίζεται πια δίπλα στην πιο γρήγορη.",
-      "es": "Una ruta con los mismos trayectos que llega mucho más tarde ya no aparece junto a la más rápida.",
-      "fr": "Un itinéraire avec les mêmes trajets qui arrive bien plus tard n’apparaît plus à côté du plus rapide.",
-      "hu": "Az ugyanazokkal a járatokkal jóval később érkező útvonal már nem jelenik meg a gyorsabb mellett.",
-      "it": "Un percorso con le stesse corse che arriva molto più tardi non compare più accanto a quello più veloce.",
-      "nl": "Een route met dezelfde ritten die veel later aankomt, staat niet meer naast de snellere.",
-      "pl": "Trasa tymi samymi kursami, która dociera dużo później, nie pojawia się już obok szybszej.",
-      "pt-PT": "Uma rota com as mesmas viagens que chega muito mais tarde já não aparece ao lado da mais rápida.",
-      "ro": "O rută cu aceleași curse care ajunge mult mai târziu nu mai apare lângă cea mai rapidă.",
-      "sv": "En rutt med samma turer som kommer fram mycket senare visas inte längre bredvid den snabbare.",
-      "tr": "Aynı seferlerle çok daha geç varan bir rota artık daha hızlı olanın yanında görünmüyor.",
-      "uk": "Маршрут тими самими рейсами, що прибуває значно пізніше, більше не з’являється поруч зі швидшим."
      }
     }
    ]
