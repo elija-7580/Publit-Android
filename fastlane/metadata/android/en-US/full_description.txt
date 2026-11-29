@@ -10,7 +10,7 @@ One app for local and long-distance transit across Europe. In Vienna you need on
 • Map with stations, lines, departures and exits; cafés, pharmacies and supermarkets nearby
 • Tickets in one place: from PDF, photo or screenshot, read on your phone, nothing is uploaded
 • Ticket links for rail and long-distance buses with start, destination and date filled in
-• Wear OS: departures nearby and your trip under way on your wrist
+• Wear OS: departures nearby on your wrist
 • Widget with the next departures, calendar and sharing
 • Light and dark, 15 languages
 
@@ -19,5 +19,5 @@ Timetables come from the open Transitous service (GTFS and GTFS-Realtime feeds o
 Publit is a community project from Vienna: suggest and vote on features at publit.eu/wuensche. All features stay free; if you like, you can support development voluntarily.
 
 Privacy policy: https://publit.eu/privacy/
-Source code (AGPL-3.0): https://github.com/elija-7580/Publit-Android
+Source code (AGPL-3.0-only): https://github.com/elija-7580/Publit-Android
 Support: support@publit.eu

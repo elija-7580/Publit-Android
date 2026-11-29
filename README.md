@@ -7,7 +7,7 @@ Android uses **MapLibre**; the iOS version uses **Apple Maps**. [Android APK dow
 ![Android 8+](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-black)
 ![target 36](https://img.shields.io/badge/targetSdk-36-black)
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%E2%86%92%20Compose-orange)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](upstream/LICENSE)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
 
 > **Status: debug builds pass; runtime/UI QA is not complete.** Current ARM64 and x86_64 phone APKs
 > and the Wear OS debug APK build successfully. The native-services bridge regression tests pass (2/2),
@@ -46,7 +46,7 @@ updates and nearly all views are the same Swift source as on iOS. Where Android 
 | MetricKit crash reports | `ApplicationExitInfo` (crashes, ANRs, low memory) + the last uncaught exception, written into the diagnostics |
 | Live Activities / Dynamic Island | Ongoing notification for the live trip |
 | App Intents / Shortcuts | Launcher shortcuts (home, work, recent trips) |
-| VisionKit / Vision (ticket import) | ML Kit text + barcode recognition, ML Kit document scanner, `PdfRenderer`, ZXing |
+| VisionKit / Vision (ticket import) | Tesseract text recognition, ZXing codes, `PdfRenderer` (no paper scanner yet) |
 | PhotosPicker / file importer | Android photo picker / document picker |
 | EventKit | Calendar insert intent |
 | AVSpeechSynthesizer | `TextToSpeech` |
@@ -110,10 +110,13 @@ Release builds are signed with `Android/app/keystore.jks` as described in `Andro
 (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Both files are git-ignored; without them the release
 build falls back to the debug key. Use Play App Signing: this key is only the upload key.
 
-### Without Google Play (GitHub Releases, Obtainium, F-Droid)
+### One build without Google services (Google Play, GitHub Releases, Obtainium, F-Droid)
 
-The `foss` flavor (no Google libraries) is published as a signed GitHub Release by
-`.github/workflows/android-foss-release.yml` when a tag `android-vX.Y.Z` is pushed. Obtainium: repository
+The phone app is a single build without any Google library (Publit#226): platform location, Tesseract and ZXing for
+tickets, support via publit.eu (no Play Billing), no Wear OS watch link. CI fails if a Google service library or class
+gets in. The Wear OS app is separate and still uses Google Play services. The same APK is published as a signed GitHub
+Release by `.github/workflows/android-foss-release.yml` when a tag `android-vX.Y.Z` is pushed; Google Play gets the
+bundle of the same build (`-Ppublit.bundle=true -Ppublit.release=true :app:bundleRelease`). Obtainium: repository
 `https://github.com/elija-7580/Publit-Android`, APK filter `publit-foss-.*\.apk`. Installation, the secrets the
 workflow needs and what F-Droid still needs: [docs/ANDROID_OHNE_GOOGLE.md](docs/ANDROID_OHNE_GOOGLE.md) (German).
 
@@ -134,4 +137,6 @@ Map tiles come from [OpenFreeMap](https://openfreemap.org), nearby places from t
 
 ## License
 
-MIT, like the iOS app ([LICENSE](upstream/LICENSE)).
+Publit for Android is licensed under the GNU Affero General Public License, version 3 only
+(`AGPL-3.0-only`, [LICENSE](LICENSE)). Parts derived from the upstream iOS app in [`upstream/`](upstream) keep their
+MIT notice ([upstream/LICENSE](upstream/LICENSE)).

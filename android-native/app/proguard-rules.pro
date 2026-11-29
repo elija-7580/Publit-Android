@@ -11,6 +11,6 @@
 -keepattributes SourceFile, LineNumberTable
 -renamesourcefileattribute SourceFile
 
-# Tesseract4Android (foss build): the native code reads fields and calls methods by name.
+# Tesseract4Android (OCR for tickets): the native code reads fields and calls methods by name.
 -keep class com.googlecode.tesseract.android.** { *; }
 -keep class com.googlecode.leptonica.android.** { *; }

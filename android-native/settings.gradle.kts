@@ -10,7 +10,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // Only for Tesseract4Android (open OCR in the foss build); nothing else is resolved from JitPack.
+        // Only for Tesseract4Android (open OCR for tickets); nothing else is resolved from JitPack.
         maven("https://jitpack.io") { content { includeGroup("cz.adaptech.tesseract4android") } }
     }
 }

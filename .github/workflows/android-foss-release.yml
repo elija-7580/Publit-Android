@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
-name: Android foss release (GitHub)
+name: Android release (GitHub, without Google)
 
-# The foss flavor (no Google libraries) as a signed GitHub Release, for Obtainium and later F-Droid (Publit#118).
+# The app (one build without any Google library, Publit#226) as a signed GitHub Release, for Obtainium and later F-Droid (Publit#118).
 # A tag android-vX.Y.Z (X.Y.Z = versionName in android-native/app/build.gradle.kts) builds, checks and publishes
 # publit-foss-X.Y.Z.apk (64-bit ARM, almost every phone) and publit-32bit-foss-X.Y.Z.apk (older 32-bit phones),
 # each with a .sha256 file. Manual runs build and check only (APKs as a workflow artifact), unless a tag is given.
@@ -42,7 +42,7 @@ jobs:
           [ -n "$KEYSTORE_BASE64" ] || missing="$missing PUBLIT_UPLOAD_KEYSTORE_BASE64"
           [ -n "$KEYSTORE_PASSWORD" ] || missing="$missing PUBLIT_UPLOAD_PASSWORD"
           if [ -n "$missing" ]; then
-            echo "::error title=Signing secrets missing::Add these repository secrets (Settings > Secrets and variables > Actions):$missing. PUBLIT_UPLOAD_KEYSTORE_BASE64 = the upload keystore as base64 (base64 -i upload.jks | pbcopy), PUBLIT_UPLOAD_PASSWORD = its store and key password, optional PUBLIT_UPLOAD_ALIAS (default publit-upload). Nothing is built or published without them."
+            echo "::error title=Signing secrets missing::Add these repository secrets (Settings > Secrets and variables > Actions):$missing. PUBLIT_UPLOAD_KEYSTORE_BASE64 = the upload keystore as base64 (base64 -i upload.jks | pbcopy), PUBLIT_UPLOAD_PASSWORD = its store and key password, optional PUBLIT_UPLOAD_ALIAS (the key alias; default upload). Nothing is built or published without them."
             exit 1
           fi
 
@@ -88,27 +88,26 @@ jobs:
       - name: Release notes script tests
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s android-native/tools -p 'test_*.py'
 
-      - name: No Google libraries in the foss dependencies
+      - name: No Google libraries in the dependencies
         working-directory: android-native
         run: |
-          gradle --no-daemon -q :app:dependencies --configuration fossReleaseRuntimeClasspath > foss-deps.txt
-          if grep -E 'com\.google\.(android\.gms|firebase|mlkit|android\.play|android\.datatransport)|com\.android\.billingclient' foss-deps.txt; then
-            echo "::error::The foss flavor depends on Google Play Services, Firebase, ML Kit, Play Core or Play Billing (see above)."; exit 1
+          gradle --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath > release-deps.txt
+          if grep -E 'com\.google\.(android\.gms|firebase|mlkit|android\.play|android\.datatransport)|com\.android\.billingclient' release-deps.txt; then
+            echo "::error::The app depends on Google Play Services, Firebase, ML Kit, Play Core or Play Billing (see above)."; exit 1
           fi
-          echo "OK: no Google service libraries in fossReleaseRuntimeClasspath"
+          echo "OK: no Google service libraries in releaseRuntimeClasspath"
 
-      - name: Signed foss release APKs
+      - name: Signed release APKs
         working-directory: android-native
         env:
           KEYSTORE_BASE64: ${{ secrets.PUBLIT_UPLOAD_KEYSTORE_BASE64 }}
           PUBLIT_UPLOAD_PASSWORD: ${{ secrets.PUBLIT_UPLOAD_PASSWORD }}
-          PUBLIT_UPLOAD_ALIAS: ${{ secrets.PUBLIT_UPLOAD_ALIAS }}
+          PUBLIT_UPLOAD_ALIAS: ${{ secrets.PUBLIT_UPLOAD_ALIAS || 'upload' }}
           WALLET_SIGNER_URL: ${{ vars.WALLET_SIGNER_URL }}
         run: |
           export PUBLIT_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
           echo "$KEYSTORE_BASE64" | base64 -d > "$PUBLIT_UPLOAD_KEYSTORE"
-          [ -n "$PUBLIT_UPLOAD_ALIAS" ] || unset PUBLIT_UPLOAD_ALIAS
-          gradle --no-daemon ${WALLET_SIGNER_URL:+-Ppublit.walletSignerUrl=$WALLET_SIGNER_URL} -Ppublit.release=true :app:assembleFossRelease 2>&1 | tee build.log
+          gradle --no-daemon ${WALLET_SIGNER_URL:+-Ppublit.walletSignerUrl=$WALLET_SIGNER_URL} -Ppublit.release=true :app:assembleRelease 2>&1 | tee build.log
           status=${PIPESTATUS[0]}
           rm -f "$PUBLIT_UPLOAD_KEYSTORE"
           exit "$status"
@@ -122,9 +121,9 @@ jobs:
         id: apk
         env: { VERSION_NAME: '${{ steps.version.outputs.name }}' }
         run: |
-          OUT=android-native/app/build/outputs/apk/foss/release
-          cp "$OUT/app-foss-arm64-v8a-release.apk" "publit-foss-$VERSION_NAME.apk"
-          cp "$OUT/app-foss-armeabi-v7a-release.apk" "publit-32bit-foss-$VERSION_NAME.apk"
+          OUT=android-native/app/build/outputs/apk/release
+          cp "$OUT/app-arm64-v8a-release.apk" "publit-foss-$VERSION_NAME.apk"
+          cp "$OUT/app-armeabi-v7a-release.apk" "publit-32bit-foss-$VERSION_NAME.apk"
           ls -lh publit-*.apk
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner | sort -V | tail -1)
           TEST_CERT=$(keytool -list -v -keystore android-native/app/publit-test.jks -storepass publit-test -alias publit-test \
@@ -162,7 +161,7 @@ jobs:
           {
             echo
             echo "---"
-            echo "Publit for Android without Google services (foss flavor): platform location, no Google Play Services,"
+            echo "Publit for Android without Google services: platform location, no Google Play Services,"
             echo "Firebase or ML Kit; tickets are read with Tesseract and ZXing, no paper scanner, no watch link."
             echo "\`publit-foss-$VERSION_NAME.apk\` is for 64-bit phones (almost all), \`publit-32bit-foss-$VERSION_NAME.apk\` for older 32-bit ones."
             echo "Install with [Obtainium](https://github.com/ImranR98/Obtainium) or directly. It cannot update a Google Play install"

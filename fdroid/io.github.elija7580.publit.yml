@@ -5,7 +5,7 @@
 # `fdroid build -v -l io.github.elija7580.publit`, open a merge request (Elijá does this himself).
 Categories:
   - Navigation
-License: AGPL-3.0-only  # TODO: the repo still says MIT (upstream/LICENSE); add a root LICENSE that matches
+License: AGPL-3.0-only
 AuthorName: Elijá Friedrich-Ulrich
 WebSite: https://publit.eu
 SourceCode: https://github.com/elija-7580/Publit-Android
@@ -17,7 +17,7 @@ RepoType: git
 Repo: https://github.com/elija-7580/Publit-Android.git
 
 Builds:
-  - versionName: 0.15.0-foss
+  - versionName: 0.15.0
     versionCode: 15000
     commit: android-v0.15.0
     subdir: android-native/app
@@ -25,7 +25,7 @@ Builds:
       - PublitIOS@558fc7f5a34538d8dc23173fcbf31ffe8c906c73    # strings catalog (TODO: srclibs/PublitIOS.yml)
       - Tesseract4Android@4.9.0                               # OCR built from source (TODO: srclibs entry)
     gradle:
-      - foss
+      - yes
     gradleprops:
       - publit.unsigned=true
       - publit.release=true
@@ -35,7 +35,6 @@ Builds:
       - Sources/Publit/Skip
     prebuild:
       - sed -i -e '/include(":wear")/d' -e '/jitpack.io/c\        mavenLocal()' ../settings.gradle.kts
-      - sed -i -e '/"playImplementation"/d' build.gradle.kts
       - mkdir -p ../../Sources/Publit/Resources
       - cp $$PublitIOS$$/Sources/Shared/Localizable.xcstrings ../../Sources/Publit/Resources/
       - python3 ../tools/strings.py ../../Sources/Publit/Resources/Localizable.xcstrings src/main/assets/strings
@@ -45,5 +44,5 @@ Builds:
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^android-v.*$
 UpdateCheckData: android-native/app/build.gradle.kts|val releaseVersionCode = (\d+)|.|versionName = "(.*)"
-CurrentVersion: 0.15.0-foss
+CurrentVersion: 0.15.0
 CurrentVersionCode: 15000

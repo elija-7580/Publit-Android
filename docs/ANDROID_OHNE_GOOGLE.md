@@ -4,10 +4,9 @@ SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 -->
 # Publit ohne Google Play: GitHub Releases, Obtainium, F-Droid
 
-Publit für Android gibt es in zwei Varianten. `play` (Google Play) nutzt Google-Dienste, `foss` nutzt keine
-einzige Google-Bibliothek: Standort über das System, Tickets lesen mit Tesseract und ZXing, kein Papier-Scanner,
-keine Uhr-Verbindung, Unterstützen über publit.eu. Die `foss`-Variante erscheint als signiertes GitHub Release in
-diesem Repository (Publit#118).
+Publit für Android ist eine einzige Variante ohne Google-Bibliothek (Publit#226): Standort über das System,
+Tickets lesen mit Tesseract und ZXing, kein Papier-Scanner, keine Uhr-Verbindung, Unterstützen über publit.eu.
+Dieselbe App geht zu Google Play und erscheint als signiertes GitHub Release in diesem Repository (Publit#118).
 
 ## Installieren mit Obtainium
 
@@ -36,7 +35,7 @@ Das macht der Workflow `.github/workflows/android-foss-release.yml`.
    Workflow mit einer Meldung ab, die die fehlenden Namen nennt:
    - `PUBLIT_UPLOAD_KEYSTORE_BASE64`: der Upload-Keystore der Play-Version als Base64 (`base64 -i upload.jks | pbcopy`)
    - `PUBLIT_UPLOAD_PASSWORD`: Passwort von Keystore und Schlüssel
-   - `PUBLIT_UPLOAD_ALIAS` (optional, Standard `publit-upload`)
+   - `PUBLIT_UPLOAD_ALIAS`: der Alias des Schlüssels, `upload` (optional, das ist auch der Standard)
 2. `versionName` in `android-native/app/build.gradle.kts` ist die Version. Das Tag muss dazu passen:
    `git tag -a android-v0.15.0 -m "Publit 0.15.0" && git push origin android-v0.15.0`
 3. Der Workflow baut, prüft (keine Google-Bibliotheken in den Abhängigkeiten und in der APK, signiert mit dem
@@ -45,33 +44,41 @@ Das macht der Workflow `.github/workflows/android-foss-release.yml`.
    Eintrags in `android-native/app/src/main/assets/ReleaseNotes.json`, sonst aus der Tag-Nachricht.
    Ein manueller Start ohne Tag baut und prüft nur und legt die APKs als Workflow-Artefakt ab.
 
-Eine Version wird nie wiederverwendet: Gibt es das Release schon, bricht der Workflow ab. Der `versionCode` ist die
-letzte Laufnummer des Workflows `android-native.yml` und steigt damit immer.
+Eine Version wird nie wiederverwendet: Gibt es das Release schon, bricht der Workflow ab. Der `versionCode` ist das
+feste `releaseVersionCode` in `android-native/app/build.gradle.kts` (Major·1.000.000 + Minor·1.000 + Patch, für
+0.15.0 also 15000). Es wird zusammen mit `versionName` erhöht, der Build bricht ab, wenn beide nicht passen, und der
+Workflow lehnt einen `versionCode` ab, der nicht über dem letzten Release liegt. Google Play bekommt dieselbe Zahl:
+`-Ppublit.bundle=true -Ppublit.release=true :app:bundleRelease`.
 
 Der Upload-Schlüssel ist jetzt auch die Identität dieses Kanals. Wird er in der Play Console einmal zurückgesetzt,
 muss der alte Keystore für die GitHub Releases erhalten bleiben, sonst können Obtainium-Nutzer nicht mehr updaten.
 
 ## Was für F-Droid noch fehlt
 
-- **Metadaten:** liegen schon im fastlane-Format in `fastlane/metadata/android/en-US` und `de-DE` (`title.txt`,
-  `short_description.txt`, `full_description.txt`, Icon, Feature-Grafik, Screenshots). Offen: Die Beschreibung nennt
-  Wear OS, das die `foss`-Variante nicht hat; Changelogs müssen als `changelogs/<versionCode>.txt` zum jeweiligen
-  `versionCode` passen (bisher nur `59.txt`).
-- **Fester versionCode im Quellcode:** F-Droid baut aus dem Tag und kennt keine CI-Laufnummer. Entweder
-  `versionCode` pro Release in `build.gradle.kts` eintragen oder im F-Droid-Rezept `PUBLIT_VERSION_CODE` setzen.
-- **Strings ohne Download:** Der Build holt `Localizable.xcstrings` aus dem iOS-Repository
-  (`scripts/fetch-ios-strings.sh`). F-Droid baut offline: Strings einchecken oder das iOS-Repository als `srclib`
-  eintragen.
-- **Reproduzierbarer Build:** Damit F-Droid unsere signierte APK ausliefert (dieselbe Signatur wie hier, Nutzer können
-  zwischen GitHub und F-Droid wechseln), muss der eigene Build Byte für Byte gleich sein: gleiche JDK-, Gradle-,
-  AGP- und Build-Tools-Versionen, fester `versionCode`, keine Zeitstempel oder Pfade in der APK, deterministisches R8
-  und Baseline Profile. Zum Prüfen zweimal sauber bauen und mit `apksigcopier compare` vergleichen. Ohne
-  reproduzierbaren Build signiert F-Droid mit eigenem Schlüssel; dann ist ein Wechsel nur per Neuinstallation möglich.
-- **Rezept in fdroiddata:** Merge Request mit `metadata/io.github.elija7580.publit.yml` (Flavor `foss`,
-  `subdir: android-native/app`, `gradle: [foss]`, Tag-Muster `android-v*`, `AutoUpdateMode: Version`,
-  `UpdateCheckMode: Tags ^android-v.*$`). `tesseract4android` kommt bisher von JitPack
-  (`android-native/settings.gradle.kts`); F-Droid nimmt fertige Binärdateien von dort nicht an, die Bibliothek muss
-  aus dem Quellcode gebaut werden (`srclib`) oder aus Maven Central kommen. Die Tesseract-Modelle in
-  `app/src/foss/assets/tessdata` brauchen eine Lizenzangabe (Apache-2.0).
-- **Anti-Features prüfen:** keine Werbung und kein Tracking. Netzdienste (Transitous, OpenFreeMap, Overpass) sind
-  frei; der optionale Wallet-Signierdienst bleibt im F-Droid-Build leer.
+Ein Entwurf des Rezepts liegt in [`fdroid/io.github.elija7580.publit.yml`](../fdroid/io.github.elija7580.publit.yml).
+Einreichen kann nur Elijá: `https://gitlab.com/fdroid/fdroiddata` forken, die Datei als
+`metadata/io.github.elija7580.publit.yml` hinzufügen, `fdroid lint` und `fdroid build -v -l io.github.elija7580.publit`
+laufen lassen und einen Merge Request öffnen.
+
+Erledigt: eine einzige Variante ohne Google-Bibliothek, fester `versionCode` im Quellcode (`releaseVersionCode`),
+unsignierter Build (`-Ppublit.unsigned=true`), Lizenz `AGPL-3.0-only` mit `LICENSE` im Repository, fastlane-Metadaten
+in `fastlane/metadata/android/en-US` und `de-DE` (Titel, Kurz- und Langbeschreibung, Icon, Bilder).
+
+Offen:
+- **Tesseract4Android aus dem Quellcode:** Die Bibliothek kommt bisher als fertige Datei von JitPack
+  (`android-native/settings.gradle.kts`). F-Droid nimmt das nicht an. Das Rezept baut sie deshalb als `srclib` selbst
+  (`publishToMavenLocal`) und ersetzt JitPack durch `mavenLocal()`; dafür braucht fdroiddata einen Eintrag
+  `srclibs/Tesseract4Android.yml`, und der Gradle-Task muss geprüft werden. Die Texterkennung bleibt so erhalten.
+- **Strings ohne Download:** Der Build holt `Localizable.xcstrings` aus dem iOS-Repository. Das Rezept nimmt es als
+  `srclib` `PublitIOS` (Eintrag `srclibs/PublitIOS.yml` anlegen), auf dem Stand von `upstream/IOS_COMMIT`.
+- **Wear-OS-App:** nutzt Play Services; das Rezept entfernt `android-native/wear` vor dem Build.
+- **Reproduzierbarer Build:** Damit F-Droid die hier signierte APK ausliefert (dieselbe Signatur wie die GitHub
+  Releases, Wechsel ohne Neuinstallation), muss der F-Droid-Build Byte für Byte gleich sein: gleiche JDK-, Gradle-,
+  AGP- und Build-Tools-Versionen, keine Zeitstempel oder Pfade in der APK, deterministisches R8 und Baseline Profile.
+  Prüfen: zweimal sauber bauen und mit `apksigcopier compare` vergleichen; dann im Rezept `Binaries:` und
+  `AllowedAPKSigningKeys:` setzen. Ohne das signiert F-Droid mit eigenem Schlüssel.
+- **Changelogs:** `fastlane/metadata/android/<sprache>/changelogs/<versionCode>.txt` pro Release (bisher nur `59.txt`).
+- **Anti-Features prüfen:** keine Werbung, kein Tracking, keine Google-Bibliothek. Netzdienste (Transitous,
+  OpenFreeMap, Overpass) sind frei. `androidx.health.connect` (Gehtempo, nur nach Zustimmung) spricht unter
+  Android 14 mit der Health-Connect-App aus dem Play Store; F-Droid könnte das als `NonFreeDep` werten. Der optionale
+  Wallet-Signierdienst bleibt im F-Droid-Build leer.
