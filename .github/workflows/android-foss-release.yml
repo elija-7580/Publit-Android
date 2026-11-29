@@ -1,0 +1,168 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: Android foss release (GitHub)
+
+# The foss flavor (no Google libraries) as a signed GitHub Release, for Obtainium and later F-Droid (Publit#118).
+# A tag android-vX.Y.Z (X.Y.Z = versionName in android-native/app/build.gradle.kts) builds, checks and publishes
+# publit-foss-X.Y.Z.apk (64-bit ARM, almost every phone) and publit-32bit-foss-X.Y.Z.apk (older 32-bit phones),
+# each with a .sha256 file. Manual runs build and check only (APKs as a workflow artifact), unless a tag is given.
+# Signing: the same upload key as the Play build (PUBLIT_UPLOAD_* in app/build.gradle.kts), from repository secrets.
+on:
+  push:
+    tags: ['android-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create (android-vX.Y.Z). Empty = build and check only, no release.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: android-foss-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Signing secrets are set
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PUBLIT_UPLOAD_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.PUBLIT_UPLOAD_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$KEYSTORE_BASE64" ] || missing="$missing PUBLIT_UPLOAD_KEYSTORE_BASE64"
+          [ -n "$KEYSTORE_PASSWORD" ] || missing="$missing PUBLIT_UPLOAD_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error title=Signing secrets missing::Add these repository secrets (Settings > Secrets and variables > Actions):$missing. PUBLIT_UPLOAD_KEYSTORE_BASE64 = the upload keystore as base64 (base64 -i upload.jks | pbcopy), PUBLIT_UPLOAD_PASSWORD = its store and key password, optional PUBLIT_UPLOAD_ALIAS (default publit-upload). Nothing is built or published without them."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Version and tag
+        id: version
+        working-directory: android-native
+        run: |
+          VERSION_NAME=$(sed -n 's/^ *versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          [ -n "$VERSION_NAME" ] || { echo "::error::versionName not found in android-native/app/build.gradle.kts"; exit 1; }
+          if [ -n "$TAG" ]; then
+            [ "$TAG" = "android-v$VERSION_NAME" ] || { echo "::error::Tag $TAG does not match versionName $VERSION_NAME (expected android-v$VERSION_NAME). Bump versionName first."; exit 1; }
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "::error::Release $TAG exists already. Versions are never reused: bump versionName and tag again."; exit 1
+            fi
+          fi
+          # versionCode follows the main Android build (its CI run number), so it never goes backwards.
+          VERSION_CODE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android-native.yml/runs?per_page=1" --jq '.workflow_runs[0].run_number')
+          [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || { echo "::error::Could not read the run number of android-native.yml for versionCode"; exit 1; }
+          echo "Version $VERSION_NAME ($VERSION_CODE), tag '${TAG:-none}'"
+          echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+
+      - name: Strings from the iOS catalog
+        run: |
+          bash scripts/fetch-ios-strings.sh
+          python3 android-native/tools/strings.py Sources/Publit/Resources/Localizable.xcstrings android-native/app/src/main/assets/strings
+
+      - name: Release notes script tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s android-native/tools -p 'test_*.py'
+
+      - name: No Google libraries in the foss dependencies
+        working-directory: android-native
+        run: |
+          gradle --no-daemon -q :app:dependencies --configuration fossReleaseRuntimeClasspath > foss-deps.txt
+          if grep -E 'com\.google\.(android\.gms|firebase|mlkit|android\.play|android\.datatransport)|com\.android\.billingclient' foss-deps.txt; then
+            echo "::error::The foss flavor depends on Google Play Services, Firebase, ML Kit, Play Core or Play Billing (see above)."; exit 1
+          fi
+          echo "OK: no Google service libraries in fossReleaseRuntimeClasspath"
+
+      - name: Signed foss release APKs
+        working-directory: android-native
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PUBLIT_UPLOAD_KEYSTORE_BASE64 }}
+          PUBLIT_UPLOAD_PASSWORD: ${{ secrets.PUBLIT_UPLOAD_PASSWORD }}
+          PUBLIT_UPLOAD_ALIAS: ${{ secrets.PUBLIT_UPLOAD_ALIAS }}
+          PUBLIT_VERSION_CODE: ${{ steps.version.outputs.code }}
+          WALLET_SIGNER_URL: ${{ vars.WALLET_SIGNER_URL }}
+        run: |
+          export PUBLIT_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$PUBLIT_UPLOAD_KEYSTORE"
+          [ -n "$PUBLIT_UPLOAD_ALIAS" ] || unset PUBLIT_UPLOAD_ALIAS
+          gradle --no-daemon ${WALLET_SIGNER_URL:+-Ppublit.walletSignerUrl=$WALLET_SIGNER_URL} :app:assembleFossRelease 2>&1 | tee build.log
+          status=${PIPESTATUS[0]}
+          rm -f "$PUBLIT_UPLOAD_KEYSTORE"
+          exit "$status"
+
+      - name: Errors only
+        if: failure()
+        run: |
+          grep -E "^e: |error:|FAILED|What went wrong" -A3 android-native/build.log | head -120 || true
+
+      - name: Check signature and contents
+        id: apk
+        env: { VERSION_NAME: '${{ steps.version.outputs.name }}' }
+        run: |
+          OUT=android-native/app/build/outputs/apk/foss/release
+          cp "$OUT/app-foss-arm64-v8a-release.apk" "publit-foss-$VERSION_NAME.apk"
+          cp "$OUT/app-foss-armeabi-v7a-release.apk" "publit-32bit-foss-$VERSION_NAME.apk"
+          ls -lh publit-*.apk
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner | sort -V | tail -1)
+          TEST_CERT=$(keytool -list -v -keystore android-native/app/publit-test.jks -storepass publit-test -alias publit-test \
+            | sed -n 's/.*SHA256: //p' | tr -d ':' | tr 'A-F' 'a-f')
+          for APK in publit-*.apk; do
+            "$APKSIGNER" verify --print-certs "$APK" | tee signer.txt
+            CERT=$(sed -n 's/.*certificate SHA-256 digest: //p' signer.txt | head -1)
+            [ -n "$CERT" ] || { echo "::error::$APK is not signed"; exit 1; }
+            [ "$CERT" != "$TEST_CERT" ] || { echo "::error::$APK is signed with the public test key, not the upload key"; exit 1; }
+            bash android-native/tools/check-foss-apk.sh "$APK"
+            sha256sum "$APK" > "$APK.sha256"; cat "$APK.sha256"
+          done
+          echo "cert=$CERT" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the build (no release)
+        if: env.TAG == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: publit-foss-${{ steps.version.outputs.name }}
+          path: publit-*.apk*
+
+      - name: Publish GitHub Release
+        if: env.TAG != ''
+        env:
+          CERT: ${{ steps.apk.outputs.cert }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          python3 android-native/tools/release_notes.py android-native/app/src/main/assets/ReleaseNotes.json > notes.md
+          if [ ! -s notes.md ]; then
+            git fetch --force --depth=1 origin "+refs/tags/$TAG:refs/tags/$TAG" 2>/dev/null || true
+            git tag -l --format='%(contents)' "$TAG" > notes.md
+          fi
+          [ -s notes.md ] || echo "Publit $VERSION_NAME" > notes.md
+          {
+            echo
+            echo "---"
+            echo "Publit for Android without Google services (foss flavor): platform location, no Google Play Services,"
+            echo "Firebase or ML Kit; tickets are read with Tesseract and ZXing, no paper scanner, no watch link."
+            echo "\`publit-foss-$VERSION_NAME.apk\` is for 64-bit phones (almost all), \`publit-32bit-foss-$VERSION_NAME.apk\` for older 32-bit ones."
+            echo "Install with [Obtainium](https://github.com/ImranR98/Obtainium) or directly. It cannot update a Google Play install"
+            echo "or the native-latest test builds (different signature): uninstall those first."
+            echo
+            for APK in publit-*.apk; do echo "SHA-256 of \`$APK\`: \`$(cut -d' ' -f1 "$APK.sha256")\`  "; done
+            echo "Signing certificate SHA-256: \`$CERT\`"
+          } >> notes.md
+          if [ "$GITHUB_EVENT_NAME" = push ]; then TARGET=(--verify-tag); else TARGET=(--target "$GITHUB_SHA"); fi
+          gh release create "$TAG" publit-*.apk publit-*.apk.sha256 --repo "$GITHUB_REPOSITORY" \
+            --title "Publit $VERSION_NAME (Android, without Google)" --notes-file notes.md "${TARGET[@]}"
