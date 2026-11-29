@@ -77,7 +77,7 @@ Offen:
   AGP- und Build-Tools-Versionen, keine Zeitstempel oder Pfade in der APK, deterministisches R8 und Baseline Profile.
   Prüfen: zweimal sauber bauen und mit `apksigcopier compare` vergleichen; dann im Rezept `Binaries:` und
   `AllowedAPKSigningKeys:` setzen. Ohne das signiert F-Droid mit eigenem Schlüssel.
-- **Changelogs:** `fastlane/metadata/android/<sprache>/changelogs/<versionCode>.txt` pro Release (bisher nur `59.txt`).
+- **Changelogs:** `fastlane/metadata/android/<sprache>/changelogs/<versionCode>.txt` pro Release (vorhanden: `59.txt`, `15000.txt` für 0.15.0).
 - **Anti-Features prüfen:** keine Werbung, kein Tracking, keine Google-Bibliothek. Netzdienste (Transitous,
   OpenFreeMap, Overpass) sind frei. `androidx.health.connect` (Gehtempo, nur nach Zustimmung) spricht unter
   Android 14 mit der Health-Connect-App aus dem Play Store; F-Droid könnte das als `NonFreeDep` werten. Der optionale

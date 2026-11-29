@@ -1,0 +1,1 @@
+Die Android-App funktioniert jetzt ganz ohne Google-Dienste. Deshalb bekommt die Wear-OS-Uhr deine Fahrt vorerst nicht mehr vom Handy; wir arbeiten an einem Weg zurück. Text und Codes auf Tickets liest dein Handy mit offenen Werkzeugen, das Scannen von Papiertickets pausiert vorerst, und unterstützen kannst du Publit auf publit.eu.
