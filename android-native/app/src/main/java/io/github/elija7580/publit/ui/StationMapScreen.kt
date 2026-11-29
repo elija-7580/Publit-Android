@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -68,6 +69,16 @@ import kotlin.math.roundToInt
 
 /** Spans (degrees latitude) above which stations are not loaded: too much to show or download. */
 private const val MAX_STATION_SPAN = 0.08
+/** Up to this span every line and vehicle; wider only trains, as small dots (TransitMapModel on iOS). */
+private const val MAX_LIVE_SPAN = 0.06
+/** Up to this span (a region, about 300 km) regional trains too: the server is asked at zoom 8. */
+private const val REGIONAL_SPAN = 3.0
+/**
+ * Up to this span (a large country or several, about 1000 km) long-distance trains: asked at zoom 6, the server
+ * sends only high-speed, long-distance and night trains (about 1 MB). All of Europe would be 4–11 MB an answer
+ * (measured 29.11.2026): wider than this the rail network alone is shown.
+ */
+private const val MAX_OVERVIEW_SPAN = 10.0
 
 /**
  * The station map (StationMapView on iOS): stations around you, mode filter, place search.
@@ -98,6 +109,8 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     var showLines by remember { mutableStateOf(prefs.getBoolean("mapLines", true)) }
     var showVehicles by remember { mutableStateOf(prefs.getBoolean("mapVehicles", true)) }
     var showGaps by remember { mutableStateOf(prefs.getBoolean("mapGaps", true)) }
+    /** On by default: zoomed out to a country or Europe, every railway line (OpenRailwayMap). */
+    var showRailNetwork by remember { mutableStateOf(prefs.getBoolean("mapRailNetwork", true)) }
     var showSharing by remember { mutableStateOf(prefs.getBoolean("mapSharing", false)) }
     var base by remember { mutableStateOf(prefs.getString("mapBase", "muted") ?: "muted") }
     var category by remember { mutableStateOf<io.github.elija7580.publit.data.PlaceCategory?>(null) }
@@ -139,25 +152,33 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
         val r = region ?: return@LaunchedEffect
         lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
             while (true) {
-                if (r.latSpan > 0.06 || !(showLines || showVehicles)) { liveHidden = r.latSpan > 0.06; tracks = emptyList(); shapes = emptyList(); localLines = 0 }
+                // Zoomed out: trains only, as dots on thin lines; wider than a region only long-distance trains,
+                // wider than a large country nothing live (the rail network stays).
+                val overview = r.latSpan > MAX_LIVE_SPAN
+                val wide = r.latSpan > REGIONAL_SPAN
+                if (r.latSpan > MAX_OVERVIEW_SPAN || !(showLines || showVehicles)) { liveHidden = r.latSpan > MAX_OVERVIEW_SPAN; tracks = emptyList(); shapes = emptyList(); localLines = 0 }
                 else {
                     liveHidden = false
                     val dl = r.latSpan * 0.75; val dn = r.lonSpan * 0.75
-                    val zoom = max(14, log2(360 / max(r.lonSpan, 0.0001)).roundToInt())
+                    val z = log2(360 / max(r.lonSpan, 0.0001)).roundToInt()
+                    // Below zoom 14 the server leaves buses, trams and ferries out: in the detail view ask as if zoomed in.
+                    val zoom = if (!overview) max(14, z) else if (wide) min(6, z) else min(8, z)
                     val now = java.time.Instant.now()
                     runCatching { client.mapTrips(LatLon(r.center.lat - dl, r.center.lon - dn), LatLon(r.center.lat + dl, r.center.lon + dn), zoom, now.minusSeconds(io.github.elija7580.publit.data.LiveMap.LOOK_BACK_SECONDS), now.plusSeconds(300)) }
                         .onSuccess { segs ->
                             val snap = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                                io.github.elija7580.publit.data.LiveMap.build(segs, filter, if (zoom >= 14) 5 else 4, io.github.elija7580.publit.data.LiveMap.tolerance(r.latSpan * 111_000))
+                                io.github.elija7580.publit.data.LiveMap.build(segs, filter, if (zoom >= 14) 5 else 4,
+                                    io.github.elija7580.publit.data.LiveMap.tolerance(r.latSpan * 111_000), overview)
                             }
                             tracks = snap.tracks; shapes = snap.shapes
-                            localLines = io.github.elija7580.publit.data.CoverageGuide.localLines(segs)
+                            localLines = if (overview) 0 else io.github.elija7580.publit.data.CoverageGuide.localLines(segs)
                             val notice = io.github.elija7580.publit.data.CoverageGuide.notice(r.center)
-                            if (notice != null && io.github.elija7580.publit.data.CoverageGuide.isContradicted(notice, localLines))
+                            if (!overview && notice != null && io.github.elija7580.publit.data.CoverageGuide.isContradicted(notice, localLines))
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { io.github.elija7580.publit.data.CoverageAtlas.recheck(appContext) }
                         }
                 }
-                delay(30_000)
+                // Zoomed out a dot moves a pixel in minutes: fetch less often, it saves battery and data.
+                delay(if (wide) 120_000 else if (overview) 60_000 else 30_000)
             }
         }
     }
@@ -210,10 +231,15 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
         if (!showVehicles || r == null) emptyList() else io.github.elija7580.publit.data.LiveMap.vehicles(tracks, tick,
             LatLon(r.center.lat - r.latSpan, r.center.lon - r.lonSpan), LatLon(r.center.lat + r.latSpan, r.center.lon + r.lonSpan), filter)
     }
-    val vehicleDots = remember(vehicles) { vehicles.map { v -> MapContent.Dot(v.coordinate, hexColor(v.colorHex), Color.White, 13f, 2f, id = "v|" + v.id, label = v.name) } }
-    val content = remember(stations, focus, ink.dark, shapes, showLines, rentals, showStations, categoryHits, region?.center, showGaps, filter) {
+    val overview = (region?.latSpan ?: 0.0) > MAX_LIVE_SPAN
+    val vehicleDots = remember(vehicles, overview) {
+        vehicles.map { v -> if (overview) MapContent.Dot(v.coordinate, hexColor(v.colorHex), Color.White, 8f, 1.5f, id = "v|" + v.id)
+            else MapContent.Dot(v.coordinate, hexColor(v.colorHex), Color.White, 13f, 2f, id = "v|" + v.id, label = v.name) }
+    }
+    val railNetworkShown = showRailNetwork && RailTiles.shows(region?.latSpan ?: 0.0)
+    val content = remember(stations, focus, ink.dark, shapes, showLines, rentals, showStations, categoryHits, region?.center, showGaps, filter, overview) {
         val categoryDots = categoryHits.mapIndexed { i, c -> MapContent.Dot(c.at, hexColor(c.category.colorHex), Color.White, 14f, 2f, id = "c|$i", label = c.name) }
-        val lines = if (showLines) io.github.elija7580.publit.data.LiveMap.shapes(shapes, filter).map { MapContent.Line(it.points, hexColor(io.github.elija7580.publit.data.LineColors.strokeHex(it.colorHex, ink.dark)), 3f) } else emptyList()
+        val lines = if (showLines) io.github.elija7580.publit.data.LiveMap.shapes(shapes, filter).map { MapContent.Line(it.points, hexColor(io.github.elija7580.publit.data.LineColors.strokeHex(it.colorHex, ink.dark)), if (overview) 1.5f else 3f) } else emptyList()
         val rentalDots = rentals.stations.map { MapContent.Dot(LatLon(it.lat, it.lon), Color(0xFF1B7A33), Color.White, 9f, 1.5f, id = "rs|" + it.id) } +
             rentals.vehicles.filter { it.isAvailable }.map { MapContent.Dot(LatLon(it.lat, it.lon), Color(0xFF00727A), Color.White, 7f, 1f, id = "rv|" + it.id) }
         val dots = (if (showStations) stations else emptyList()).map { s ->
@@ -227,7 +253,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     }
 
     Box(Modifier.fillMaxSize()) {
-        PublitMap(content, camera, Modifier.fillMaxSize(), moving = vehicleDots, onRegion = { region = it }, base = base, onLongPress = { p -> focus = GeocodeMatch(name = L10n.t("Dropped pin"), lat = p.lat, lon = p.lon) }, onTap = { id ->
+        PublitMap(content, camera, Modifier.fillMaxSize(), moving = vehicleDots, railNetwork = railNetworkShown, onRegion = { region = it }, base = base, onLongPress = { p -> focus = GeocodeMatch(name = L10n.t("Dropped pin"), lat = p.lat, lon = p.lon) }, onTap = { id ->
             when {
                 id == null -> selected = null
                 id.startsWith("s|") -> stations.firstOrNull { it.id == id.removePrefix("s|") }?.let { s -> onOpenStation(s.id, s.name, s.isPole) }
@@ -304,7 +330,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                         }
                     }
                 }
-                val hint = error ?: if (hidden && showStations) L10n.t("Zoom in to see stations") else if (liveHidden && (showLines || showVehicles)) L10n.t("Zoom in to see lines and vehicles") else null
+                val hint = error ?: if (hidden && showStations) L10n.t("Zoom in to see stations") else if (liveHidden && (showLines || showVehicles)) L10n.t(if (railNetworkShown) "Zoom in to see trains live" else "Zoom in to see lines and vehicles") else null
                 hint?.let {
                     Surface(shape = RoundedCornerShape(50), color = ink.surface, shadowElevation = 2.dp, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                         Text(it, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
@@ -367,6 +393,11 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                 }
             }
         }
+        // OpenRailwayMap's attribution, visible while its rail network is on the map (CC BY-SA, their terms of use).
+        if (railNetworkShown) Text(L10n.t(RailTiles.ATTRIBUTION), fontSize = 10.sp, color = Color(0xFF262626), maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 6.dp, bottom = 4.dp, end = 120.dp)
+                .background(Color.White.copy(alpha = 0.85f), RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 2.dp))
         Surface(shape = CircleShape, color = ink.surface, shadowElevation = 3.dp,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 88.dp)) {
             IconButton(onClick = { layers = !layers }) { Icon(androidx.compose.material.icons.Icons.Filled.Layers, L10n.t("Map layers")) }
@@ -384,6 +415,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                 SwitchRow(L10n.t("Vehicles"), showVehicles) { showVehicles = it; set("mapVehicles", it) }
                 SwitchRow(L10n.t("Bikes and scooters"), showSharing) { showSharing = it; set("mapSharing", it) }
                 SwitchRow(L10n.t("Data gaps"), showGaps) { showGaps = it; set("mapGaps", it) }
+                SwitchRow(L10n.t("Rail network"), showRailNetwork) { showRailNetwork = it; set("mapRailNetwork", it) }
             }
         }
         // Back to the departures around you (iOS #17): one key at the bottom while nothing is open on the map.
