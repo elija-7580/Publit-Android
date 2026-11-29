@@ -53,9 +53,10 @@ class TransitousClient(
         return res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
     }
 
-    /** Places and stops for a search text, nearby ones first. */
-    suspend fun geocode(text: String, near: LatLon?, language: String): List<GeocodeMatch> {
+    /** Places and stops for a search text, nearby ones first. `type` asks for one kind only ("STOP"). */
+    suspend fun geocode(text: String, near: LatLon?, language: String, type: String? = null): List<GeocodeMatch> {
         val q = mutableListOf("text" to text, "numResults" to "15", "language" to language)
+        type?.let { q += "type" to it }
         near?.let { q += "place" to LatLon.format(it.lat, 2) + "," + LatLon.format(it.lon, 2); q += "placeBias" to "5" }
         return json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer()), get("/api/v1/geocode", q, 3600))
     }
