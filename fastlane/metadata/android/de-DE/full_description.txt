@@ -10,7 +10,7 @@ Eine App für Nah- und Fernverkehr in ganz Europa. In Wien brauchst du eine App,
 • Karte mit Stationen, Linien, Abfahrten und Ausgängen; Cafés, Apotheken und Supermärkte in der Nähe
 • Tickets an einem Ort: aus PDF, Foto oder Screenshot, ausgelesen auf deinem Handy, nichts wird hochgeladen
 • Ticket-Links zu Bahn und Fernbus mit Start, Ziel und Datum schon ausgefüllt
-• Wear OS: Abfahrten in der Nähe und deine laufende Fahrt am Handgelenk
+• Wear OS: Abfahrten in der Nähe am Handgelenk
 • Widget mit den nächsten Abfahrten, Kalender und Teilen
 • Hell und dunkel, 15 Sprachen
 
@@ -19,5 +19,5 @@ Fahrplandaten kommen vom offenen Dienst Transitous (GTFS und GTFS-Realtime der V
 Publit ist ein Community-Projekt aus Wien: Wünsche kannst du auf publit.eu/wuensche einreichen und abstimmen. Alle Funktionen bleiben kostenlos; wer mag, unterstützt die Entwicklung freiwillig.
 
 Datenschutz: https://publit.eu/privacy/
-Quellcode (AGPL-3.0): https://github.com/elija-7580/Publit-Android
+Quellcode (AGPL-3.0-only): https://github.com/elija-7580/Publit-Android
 Support: support@publit.eu

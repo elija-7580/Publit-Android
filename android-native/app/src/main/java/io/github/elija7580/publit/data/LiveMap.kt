@@ -106,6 +106,9 @@ object LiveMap {
         return if (c.length == 6 && c.all { it in "0123456789ABCDEF" }) c else ModeStyle.defaultHex(mode)
     }
 
+    /** Line shapes the mode filter lets through (see `vehicles`). */
+    fun shapes(shapes: List<LineShape>, filter: ModeFilter): List<LineShape> = shapes.filter { filter.allows(it.mode) }
+
     /** Drawing order: buses at the bottom, rail on top. */
     fun rank(mode: String) = when (ModeGroup.of(mode)) {
         ModeGroup.BUS -> 0; ModeGroup.OTHER, ModeGroup.FERRY -> 1; ModeGroup.TRAM -> 2; ModeGroup.SUBWAY -> 3; ModeGroup.SUBURBAN -> 4; ModeGroup.TRAIN -> 5
@@ -134,9 +137,13 @@ object LiveMap {
         return Snapshot(shapes.values.sortedWith(compareBy({ rank(it.mode) }, { it.id })).take(MAX_SHAPES), tracks)
     }
 
-    /** Vehicles inside the box at `t`, rail first when there are too many to draw. */
-    fun vehicles(tracks: List<VehicleTrack>, t: Instant, min: LatLon, max: LatLon): List<LiveVehicle> {
-        val list = tracks.mapNotNull { it.vehicle(t) }.filter { it.coordinate.lat in min.lat..max.lat && it.coordinate.lon in min.lon..max.lon }
+    /**
+     * Vehicles inside the box at `t` that the mode filter lets through, rail first when there are too many to draw.
+     * The filter is applied here too, not only in `build`: tracks loaded before a chip was tapped stay until the next
+     * answer (or for 30 s when the request fails) and showed the modes just switched off.
+     */
+    fun vehicles(tracks: List<VehicleTrack>, t: Instant, min: LatLon, max: LatLon, filter: ModeFilter = ModeFilter()): List<LiveVehicle> {
+        val list = tracks.filter { filter.allows(it.mode) }.mapNotNull { it.vehicle(t) }.filter { it.coordinate.lat in min.lat..max.lat && it.coordinate.lon in min.lon..max.lon }
         return if (list.size <= MAX_VEHICLES) list else list.sortedByDescending { rank(it.mode) }.take(MAX_VEHICLES)
     }
 

@@ -392,10 +392,10 @@ object SmartRouting {
     /** How spread out arrivals of this kind of vehicle are, in minutes (rule of thumb without history). */
     fun spread(mode: String) = when (mode) {
         "HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "AIRPLANE" -> 4.0
-        "RAIL", "REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "SUBURBAN", "COACH" -> 2.5
+        "RAIL", "REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "SUBURBAN", "METRO", "COACH" -> 2.5
         "BUS", "FERRY", "FLEX", "ODM" -> 2.0
         "TRAM", "CABLE_CAR", "FUNICULAR", "AERIAL_LIFT", "AREAL_LIFT" -> 1.5
-        "SUBWAY", "METRO" -> 1.0
+        "SUBWAY" -> 1.0
         else -> 2.0
     }
 
