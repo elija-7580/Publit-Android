@@ -1,0 +1,1 @@
+The Android app now works without any Google services. Because of that, the Wear OS watch no longer receives your trip from the phone for now; we're working on a way back. Ticket text and codes are read on your phone with open-source tools, scanning paper tickets is paused for now, and you can support Publit at publit.eu.

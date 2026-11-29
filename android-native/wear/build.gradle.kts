@@ -28,7 +28,7 @@ android {
             create("upload") {
                 storeFile = file(path)
                 storePassword = System.getenv("PUBLIT_UPLOAD_PASSWORD")
-                keyAlias = System.getenv("PUBLIT_UPLOAD_ALIAS") ?: "publit-upload"
+                keyAlias = System.getenv("PUBLIT_UPLOAD_ALIAS")?.takeIf { it.isNotBlank() } ?: "upload"
                 keyPassword = System.getenv("PUBLIT_UPLOAD_PASSWORD")
             }
         }

@@ -5,6 +5,17 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Release versionCode (Play, GitHub Releases, F-Droid): major * 1_000_000 + minor * 1_000 + patch of versionName.
+// Written out as a plain number because F-Droid reads it from this file. Bump it together with versionName:
+// the build stops when the two disagree.
+val releaseVersionCode = 15000
+
+fun versionCodeOf(name: String): Int {
+    val parts = name.split(".").map { it.toIntOrNull() ?: -1 }
+    require(parts.size == 3 && parts.all { it in 0..999 }) { "versionName $name is not X.Y.Z with parts 0..999" }
+    return parts[0] * 1_000_000 + parts[1] * 1_000 + parts[2]
+}
+
 android {
     namespace = "io.github.elija7580.publit"
     compileSdk = 36
@@ -14,9 +25,14 @@ android {
         applicationId = "io.github.elija7580.publit"
         minSdk = 26
         targetSdk = 36
-        // PUBLIT_VERSION_CODE (Play upload) wins over the CI run number.
-        versionCode = (System.getenv("PUBLIT_VERSION_CODE") ?: System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "0.15.0"
+        check(releaseVersionCode == versionCodeOf(versionName!!)) {
+            "releaseVersionCode $releaseVersionCode does not match versionName $versionName: set it to ${versionCodeOf(versionName!!)}"
+        }
+        // PUBLIT_VERSION_CODE wins. CI test builds count the run number; release builds (-Ppublit.release=true),
+        // F-Droid and local builds use the fixed releaseVersionCode, so the same tag always gives the same versionCode.
+        val ciRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.takeIf { project.findProperty("publit.release") != "true" }
+        versionCode = (System.getenv("PUBLIT_VERSION_CODE") ?: ciRunNumber)?.toInt() ?: releaseVersionCode
         // Device tests (src/androidTest): ticket recognition on an emulator, see android-device-test.yml.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Optional Google Wallet export: the signing service's HTTPS URL (services/google-wallet-signer).
@@ -26,14 +42,8 @@ android {
         buildConfigField("String", "DEMO_API", "\"\"")
     }
 
-    // "play": Google Play and the GitHub APK (fused location, ML Kit, Play Billing).
-    // "foss": no Google libraries at all, for F-Droid and phones without Google services
-    // (platform location only, ZXing for codes, no text recognition, support via publit.eu).
-    flavorDimensions += "store"
-    productFlavors {
-        create("play") { dimension = "store"; isDefault = true }
-        create("foss") { dimension = "store"; versionNameSuffix = "-foss" }
-    }
+    // One build for Google Play, GitHub Releases and F-Droid, without any Google library (Publit#226):
+    // platform location, ZXing for codes, Tesseract for text, support via publit.eu, no watch link.
 
     signingConfigs {
         // A fixed test key (committed, not secret) so every test build installs over the previous one.
@@ -50,7 +60,7 @@ android {
             create("upload") {
                 storeFile = file(path)
                 storePassword = System.getenv("PUBLIT_UPLOAD_PASSWORD")
-                keyAlias = System.getenv("PUBLIT_UPLOAD_ALIAS") ?: "publit-upload"
+                keyAlias = System.getenv("PUBLIT_UPLOAD_ALIAS")?.takeIf { it.isNotBlank() } ?: "upload"
                 keyPassword = System.getenv("PUBLIT_UPLOAD_PASSWORD")
             }
         }
@@ -61,7 +71,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("test")
+            // -Ppublit.unsigned=true (F-Droid): an unsigned APK, signed afterwards by the store or compared
+            // against the GitHub Release for a reproducible build.
+            signingConfig = if (project.findProperty("publit.unsigned") == "true") null
+                else signingConfigs.findByName("upload") ?: signingConfigs.getByName("test")
         }
         debug {
             applicationIdSuffix = ".debug"
@@ -108,21 +121,12 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons)
     implementation(libs.kotlinx.coroutines.android)
-    "playImplementation"(libs.kotlinx.coroutines.play.services)
     implementation(libs.kotlinx.serialization.json)
-    "playImplementation"(libs.play.services.location)
-    // The trip under way on a paired Wear OS watch (Data Layer); the foss flavor has no watch link.
-    "playImplementation"("com.google.android.gms:play-services-wearable:19.0.0")
     implementation(libs.maplibre)
     implementation("androidx.glance:glance-appwidget:1.1.1")
-    // Supporting Publit: monthly support and one-time tips (Google Play Billing).
-    "playImplementation"("com.android.billingclient:billing-ktx:8.0.0")
-    // Tickets, read on the device: ML Kit through Play Services (no models in the APK), ZXing draws codes again.
-    "playImplementation"("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
-    "playImplementation"("com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1")
-    "playImplementation"("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
-    // Text on tickets without Google: Tesseract (Apache-2.0), models in src/foss/assets/tessdata.
-    "fossImplementation"("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
+    // Tickets, read on the device: Tesseract (Apache-2.0) for text, models in src/main/assets/tessdata;
+    // ZXing (Apache-2.0) reads and draws codes.
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("com.google.zxing:core:3.5.4")
     // Walking speed for smart routing, only when switched on.
     implementation("androidx.health.connect:connect-client:1.1.0")
