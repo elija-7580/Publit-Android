@@ -110,6 +110,13 @@ Release builds are signed with `Android/app/keystore.jks` as described in `Andro
 (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Both files are git-ignored; without them the release
 build falls back to the debug key. Use Play App Signing: this key is only the upload key.
 
+### Without Google Play (GitHub Releases, Obtainium, F-Droid)
+
+The `foss` flavor (no Google libraries) is published as a signed GitHub Release by
+`.github/workflows/android-foss-release.yml` when a tag `android-vX.Y.Z` is pushed. Obtainium: repository
+`https://github.com/elija-7580/Publit-Android`, APK filter `publit-foss-.*\.apk`. Installation, the secrets the
+workflow needs and what F-Droid still needs: [docs/ANDROID_OHNE_GOOGLE.md](docs/ANDROID_OHNE_GOOGLE.md) (German).
+
 ### Google Play
 
 Store texts (en-US, de-DE) are in `fastlane/metadata/android` (fastlane `supply` layout). For the Play Console:
