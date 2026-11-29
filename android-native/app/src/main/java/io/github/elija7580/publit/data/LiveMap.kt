@@ -114,15 +114,22 @@ object LiveMap {
         ModeGroup.BUS -> 0; ModeGroup.OTHER, ModeGroup.FERRY -> 1; ModeGroup.TRAM -> 2; ModeGroup.SUBWAY -> 3; ModeGroup.SUBURBAN -> 4; ModeGroup.TRAIN -> 5
     }
 
-    fun build(segments: List<TripSegment>, filter: ModeFilter, precision: Int, tolerance: Double): Snapshot {
+    /** Trains of every kind: what the zoomed-out map still shows. */
+    fun isRail(mode: String) = ModeGroup.of(mode).let { it == ModeGroup.TRAIN || it == ModeGroup.SUBURBAN }
+
+    /** [overview]: zoomed out, only trains (iOS LiveMap.build). */
+    fun build(segments: List<TripSegment>, filter: ModeFilter, precision: Int, tolerance: Double, overview: Boolean = false): Snapshot {
         val shapes = LinkedHashMap<String, LineShape>()
         val pieces = HashMap<String, MutableList<VehicleTrack.Piece>>()
         val info = HashMap<String, VehicleTrack>()
         for (s in segments) {
-            if (s.mode in excluded || s.distance > MAX_SEGMENT || !filter.allows(s.mode) || s.arrival < s.departure) continue
+            if (s.mode in excluded || !filter.allows(s.mode) || s.arrival < s.departure || (overview && !isRail(s.mode))) continue
             val trip = s.trips.firstOrNull() ?: continue
             val color = colorHex(s.routeColor, s.mode)
             val way = trackPoints(s, Polyline.decode(s.polyline, precision))
+            // `distance` is the length of the whole trip (927 km for a Frecciarossa): only a hop without a shape whose
+            // stops lie that far apart is left out, it would be a straight line across the country (iOS, Milan feedback).
+            if (way.points.size <= 2 && LatLon(s.from.lat, s.from.lon).distanceTo(LatLon(s.to.lat, s.to.lon)) > MAX_SEGMENT) continue
             val points = Polyline.simplify(way.points, tolerance)
             if (points.size < 2) continue
             val key = shapeKey(s, color, straight = !way.followsTracks)
@@ -185,5 +192,5 @@ object LiveMap {
     fun frameMillis(batterySaver: Boolean) = if (batterySaver) 2_000L else 500L
 
     /** Simplification for a map showing `spanMeters` across: about a pixel or two. */
-    fun tolerance(spanMeters: Double) = (spanMeters / 800).coerceIn(2.0, 40.0)
+    fun tolerance(spanMeters: Double) = (spanMeters / 800).coerceIn(2.0, 500.0)
 }
