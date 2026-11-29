@@ -203,6 +203,8 @@ class FavoritesStore(private val prefs: SharedPreferences) {
         /** Home, Work, then own shortcuts: the one-tap destinations. */
         val pinned get() = PlaceRole.entries.mapNotNull { place(it) } + shortcuts
         fun place(role: PlaceRole) = items.firstOrNull { it.role == role }
+        /** Home, Work, then saved places: where the place search is anchored without a position (`SearchBias.anchor`, Publit#255). */
+        val anchors: List<LatLon> get() = PlaceRole.entries.mapNotNull { place(it)?.coordinate } + places.map { it.coordinate }
         fun containsLine(id: String) = lines.any { it.id == id }
         fun contains(p: SavedPlace) = items.any { p.isSaved(it) }
     }
