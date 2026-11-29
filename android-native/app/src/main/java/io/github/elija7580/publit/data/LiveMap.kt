@@ -122,9 +122,10 @@ object LiveMap {
             if (s.mode in excluded || s.distance > MAX_SEGMENT || !filter.allows(s.mode) || s.arrival < s.departure) continue
             val trip = s.trips.firstOrNull() ?: continue
             val color = colorHex(s.routeColor, s.mode)
-            val points = Polyline.simplify(Polyline.decode(s.polyline, precision), tolerance)
+            val way = trackPoints(s, Polyline.decode(s.polyline, precision))
+            val points = Polyline.simplify(way.points, tolerance)
             if (points.size < 2) continue
-            val key = "${s.from.stopId ?: s.from.name}>${s.to.stopId ?: s.to.name}|$color"
+            val key = shapeKey(s, color, straight = !way.followsTracks)
             shapes.getOrPut(key) { LineShape(key, s.mode, color, points) }
             val delay = ((s.departure.epochSecond - s.scheduledDeparture.epochSecond) / 60.0).let { Math.round(it).toInt().coerceIn(-1440, 1440) }
             pieces.getOrPut(trip.tripId) { ArrayList() } += VehicleTrack.Piece(s.departure, s.arrival, PolylineRuler(points), s.to.name, delay)
@@ -135,6 +136,33 @@ object LiveMap {
         }
         val tracks = pieces.mapNotNull { (id, list) -> info[id]?.let { VehicleTrack(id, it.name, it.mode, it.colorHex, it.realTime, list.sortedBy { p -> p.departure }) } }
         return Snapshot(shapes.values.sortedWith(compareBy({ rank(it.mode) }, { it.id })).take(MAX_SHAPES), tracks)
+    }
+
+    /**
+     * A shape this many times longer than the straight line between its two stops (and at least
+     * [MIN_DETOUR_METERS] longer) does not follow the tracks: Metrovalencia's shapes run back and forth
+     * across the city between two stations 500 m apart (Publit#224). Real shapes stay well below that.
+     */
+    const val MAX_DETOUR_RATIO = 2.5
+    const val MIN_DETOUR_METERS = 1_000.0
+
+    /** The way a segment is drawn and travelled (LiveMap.trackPoints on iOS). */
+    class Way(val points: List<LatLon>, val followsTracks: Boolean)
+
+    /** Its shape, or the straight hop between its stops when the shape wanders far off. */
+    fun trackPoints(s: TripSegment, raw: List<LatLon>): Way {
+        if (raw.size <= 2) return Way(raw, false)
+        val from = LatLon(s.from.lat, s.from.lon); val to = LatLon(s.to.lat, s.to.lon)
+        val direct = from.distanceTo(to)
+        val length = raw.zipWithNext { a, b -> a.distanceTo(b) }.sum()
+        return if (length > direct * MAX_DETOUR_RATIO && length - direct > MIN_DETOUR_METERS) Way(listOf(from, to), false) else Way(raw, true)
+    }
+
+    /** One drawing per hop and colour; a straight hop is the same line both ways, so drawn once for A–B and B–A. */
+    fun shapeKey(s: TripSegment, color: String, straight: Boolean): String {
+        val a = s.from.stopId ?: s.from.name; val b = s.to.stopId ?: s.to.name
+        if (!straight) return "$a>$b|$color"
+        return if (a <= b) "$a-$b|$color" else "$b-$a|$color"
     }
 
     /**
