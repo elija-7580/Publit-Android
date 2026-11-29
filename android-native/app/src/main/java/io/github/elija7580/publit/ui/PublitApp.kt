@@ -691,7 +691,7 @@ fun LiveTripBar(store: io.github.elija7580.publit.data.TripStore, client: io.git
                         androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 6.dp)) {
                             if (mins < 60) {
                                 Text("$mins", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = ink.onInk)
-                                Text("min", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = ink.onInk.copy(alpha = 0.7f))
+                                Text(L10n.t("min"), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = ink.onInk.copy(alpha = 0.7f))
                             } else Text(io.github.elija7580.publit.core.Fmt.time(status.nextEvent, it.legs.firstOrNull()?.from?.tz), fontWeight = FontWeight.Bold, color = ink.onInk)
                         }
                     }

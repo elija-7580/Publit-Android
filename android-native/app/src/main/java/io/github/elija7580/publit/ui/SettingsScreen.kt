@@ -184,7 +184,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     }
                 }
                 item {
-                    var timelines by remember { mutableStateOf(prefs.getBoolean("showTimelines", false)) }
+                    var timelines by remember { mutableStateOf(prefs.getBoolean("showTimelines", true)) }
                     var guide by remember { mutableStateOf(false) }
                     Group(L10n.t("Travel preferences")) {
                         SwitchRow(L10n.t("Show connection timelines"), timelines) { timelines = it; prefs.edit().putBoolean("showTimelines", it).apply() }

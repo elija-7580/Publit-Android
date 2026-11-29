@@ -166,7 +166,8 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     var menu by remember { mutableStateOf(false) }
     BottomSheetScaffold(
         scaffoldState = sheet,
-        sheetPeekHeight = if (nextChange != null) 264.dp else 188.dp,
+        // The cards grow with the text size (200 %: twice as high), the sheet's resting height with them (Publit#245).
+        sheetPeekHeight = io.github.elija7580.publit.data.LiveTripText.peekHeight(androidx.compose.ui.platform.LocalDensity.current.fontScale, nextChange != null).dp,
         sheetContainerColor = ink.ground,
         sheetShadowElevation = 8.dp,
         sheetContent = {
@@ -272,10 +273,14 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
             Row(Modifier.statusBarsPadding().padding(8.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 RoundKey(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Minimize"), onBack)
                 Spacer(Modifier.width(8.dp))
-                Surface(shape = RoundedCornerShape(20.dp), color = ink.surface, shadowElevation = 3.dp, modifier = Modifier.weight(1f, fill = false)) {
-                    Text(trip.toName, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                // The destination takes all the room up to the keys on the right; it was cut at half the width
+                // ("Flughafen M…") because an empty spacer shared the space with it (Publit#245).
+                Box(Modifier.weight(1f)) {
+                    Surface(shape = RoundedCornerShape(20.dp), color = ink.surface, shadowElevation = 3.dp) {
+                        Text(trip.toName, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                    }
                 }
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
                 RoundKey(if (overview || picked != null) Icons.Filled.MyLocation else Icons.Filled.Route,
                     L10n.t(if (overview || picked != null) "Back to now" else "Trip overview")) {
                     if (overview || picked != null) { picked = null; overview = false } else overview = true
@@ -387,7 +392,10 @@ private fun StagePager(steps: List<GuideStep>, it: Itinerary, destination: Strin
         val picked = if (p < 0) null else p
         if (picked != shown) onShow(picked)
     }
-    HorizontalPager(pager, Modifier.fillMaxWidth().height(96.dp), contentPadding = PaddingValues(horizontal = 16.dp), pageSpacing = 8.dp) { page ->
+    // High enough for the badge, two lines of the stage and its times; it grows with the text size (Publit#245:
+    // at 96 dp the times line was cut off under the stage).
+    val cardHeight = io.github.elija7580.publit.data.LiveTripText.stageCardHeight(androidx.compose.ui.platform.LocalDensity.current.fontScale).dp
+    HorizontalPager(pager, Modifier.fillMaxWidth().height(cardHeight), contentPadding = PaddingValues(horizontal = 16.dp), pageSpacing = 8.dp) { page ->
         val selected = (page - 1) == (shown ?: -1)
         Row(Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(ink.surface)
             .border(1.dp, if (selected) ink.ink.copy(alpha = 0.35f) else ink.hairline, RoundedCornerShape(22.dp))
@@ -411,20 +419,20 @@ private fun StagePager(steps: List<GuideStep>, it: Itinerary, destination: Strin
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         // "Now" only on the stage you are on; no "3/8" counters (docs/design).
-                        if (isNow) Text(L10n.t("now").replaceFirstChar { c -> c.uppercase() }, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        if (isNow) Text(L10n.t("Now"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         if (step.kind == GuideStep.Kind.RIDE || step.kind == GuideStep.Kind.WAIT) LineBadge(leg) else Icon(stageIcon(step), null, tint = ink.muted, modifier = Modifier.size(14.dp))
                         if (isNow) SignatureDot(7)
                     }
                     Text(stageLabel(step, it, destination), fontWeight = if (isNow) FontWeight.Black else FontWeight.SemiBold, fontSize = if (isNow) 19.sp else 16.sp,
                         maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 21.sp)
-                    Text(span(step, leg), color = ink.muted, fontSize = 13.sp, maxLines = 1)
+                    Text(span(step, leg), color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (isNow && step.kind != GuideStep.Kind.ARRIVE) {
                     val until = if (step.kind == GuideStep.Kind.WAIT) leg.startTime else leg.endTime
-                    val left = max(0L, ceil((until.epochSecond - now.epochSecond) / 60.0).toLong())
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text("$left", fontSize = 34.sp, fontWeight = FontWeight.Black)
-                        Text("min", color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    val left = io.github.elija7580.publit.data.LiveTripText.minutesLeft(until, now)
+                    Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 8.dp)) {
+                        Text("$left", fontSize = 34.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
+                        Text(L10n.t("min"), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                 }
             }
@@ -772,10 +780,8 @@ private data class LiveChange(val index: Int, val stop: String, val spareSeconds
 
     /** "Pl. 2 → Pl. 3 · R 1990 · Safe change". */
     fun detail(): String {
-        val f = fromTrack?.let { t -> L10n.f("Pl. %@", t) }
-        val t = toTrack?.let { x -> L10n.f("Pl. %@", x) }
-        val platforms = when { f != null && t != null -> "$f → $t"; t != null -> "→ $t"; else -> f }
-        return listOfNotNull(platforms, toLine, verdict(), exit).joinToString(" · ")
+        val platforms = io.github.elija7580.publit.data.LiveTripText.platforms(fromTrack, toTrack)
+        return io.github.elija7580.publit.data.LiveTripText.joined(platforms, toLine, verdict(), exit)
     }
 
     fun spare(): String = when {
@@ -803,7 +809,8 @@ private fun changeTint(c: LiveChange): Color {
 private fun NextChangeCard(c: LiveChange, onTap: () -> Unit) {
     val ink = LocalInk.current
     val tint = changeTint(c)
-    Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(68.dp).clip(RoundedCornerShape(22.dp)).background(ink.surface)
+    Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth()
+        .height(io.github.elija7580.publit.data.LiveTripText.changeCardHeight(androidx.compose.ui.platform.LocalDensity.current.fontScale).dp).clip(RoundedCornerShape(22.dp)).background(ink.surface)
         .border(1.dp, ink.hairline, RoundedCornerShape(22.dp)).clickable(onClick = onTap).padding(horizontal = 14.dp, vertical = 10.dp)
         .semantics(mergeDescendants = true) { contentDescription = listOf(L10n.f("Change at %@", c.stop), c.spare(), c.detail()).joinToString(", ") },
         verticalAlignment = Alignment.CenterVertically) {
@@ -814,8 +821,8 @@ private fun NextChangeCard(c: LiveChange, onTap: () -> Unit) {
             Text(c.detail(), color = ink.muted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (!c.cancelled && !c.missed) Column(horizontalAlignment = Alignment.End) {
-            Text("${max(0, c.spareSeconds / 60)}", fontSize = 24.sp, fontWeight = FontWeight.Black, color = tint)
-            Text("min", color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("${max(0, c.spareSeconds / 60)}", fontSize = 24.sp, fontWeight = FontWeight.Black, color = tint, maxLines = 1, softWrap = false)
+            Text(L10n.t("min"), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -831,7 +838,7 @@ private fun LiveChangeRow(c: LiveChange, done: Boolean, onClick: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(L10n.f("Change at %@", c.stop), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2)
-            Text(c.spare() + " · " + c.detail(), color = ink.muted, fontSize = 13.sp)
+            Text(io.github.elija7580.publit.data.LiveTripText.joined(c.spare(), c.detail()), color = ink.muted, fontSize = 13.sp)
         }
     }
 }
