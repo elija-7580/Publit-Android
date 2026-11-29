@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +57,7 @@ import io.github.elija7580.publit.data.TripProgress
 import io.github.elija7580.publit.data.TripStatus
 import io.github.elija7580.publit.data.TripStore
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -69,14 +71,28 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
     val state by store.state.collectAsStateWithLifecycle()
     val trip = state.trips.firstOrNull { it.id == tripId }
     var error by remember { mutableStateOf<String?>(null) }
+    // The last failed load after the last good one, and whether one runs: the live trip says so in its line.
+    var failedAt by remember { mutableStateOf<Instant?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    suspend fun load(t: SavedTrip) {
+        if (loading) return
+        loading = true
+        val ok = try { TripSession.refresh(ctx, client, store, t) } finally { loading = false }
+        error = if (ok) null else L10n.t("Live status unavailable. Showing saved times.")
+        failedAt = if (ok) null else Instant.now()
+    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(tripId) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 val t = store.trip(tripId) ?: break
                 if (t.endTime.plusSeconds(15 * 60) <= Instant.now()) break
-                error = if (TripSession.refresh(ctx, client, store, t)) null else L10n.t("Live status unavailable. Showing saved times.")
-                delay(60_000)
+                // The started trip (the live guide) loads every 30 s; just loaded by the live bar: no second request.
+                val guide = store.state.value.activeId == tripId
+                val age = t.refreshedAt?.let { r -> Instant.now().epochSecond - r.epochSecond } ?: Long.MAX_VALUE
+                if (!guide || age >= 25) load(t)
+                delay(if (guide) 30_000 else 60_000)
             }
         }
     }
@@ -94,7 +110,8 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
     // started there, the screen still turns into the guide.
     val openedOnDetails = remember { detailsFirst && state.activeId == tripId }
     var details by remember { mutableStateOf(openedOnDetails) }
-    if (state.activeId == tripId && !details) { LiveTripScreen(client, store, trip, error, onBack, onDetails = { details = true }, tickets = { tickets(trip) }); return }
+    if (state.activeId == tripId && !details) { LiveTripScreen(client, store, trip, error, onBack, onDetails = { details = true }, tickets = { tickets(trip) },
+        failedAt = failedAt, loading = loading, onRefresh = { scope.launch { store.trip(tripId)?.let { t -> load(t) } } }); return }
     if (details && !openedOnDetails) androidx.activity.compose.BackHandler { details = false }
     ItineraryDetail(trip.itinerary, { if (details && !openedOnDetails) details = false else onBack() }, title = trip.toName,
         top = {
