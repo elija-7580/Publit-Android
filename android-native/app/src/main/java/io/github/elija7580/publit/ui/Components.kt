@@ -23,6 +23,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.DirectionsBoat
 import androidx.compose.material.icons.filled.DirectionsBus
+import androidx.compose.material.icons.automirrored.filled.DirectionsBike
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.DirectionsTransit
+import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.DirectionsRailway
 import androidx.compose.material.icons.filled.Subway
 import androidx.compose.material.icons.filled.Tram
@@ -48,6 +52,7 @@ import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.LineColors
 import io.github.elija7580.publit.data.ModeGroup
 import io.github.elija7580.publit.data.ModeStyle
+import io.github.elija7580.publit.data.ModeSymbol
 import io.github.elija7580.publit.data.StopGroup
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.Reach
@@ -55,14 +60,22 @@ import java.time.Instant
 
 fun hexColor(hex: String): Color = Color(("FF" + hex).toLong(16).toInt())
 
-fun modeIcon(mode: String): ImageVector = when (ModeGroup.of(mode)) {
-    ModeGroup.BUS -> Icons.Filled.DirectionsBus
-    ModeGroup.TRAM -> Icons.Filled.Tram
-    ModeGroup.SUBWAY -> Icons.Filled.Subway
-    ModeGroup.FERRY -> Icons.Filled.DirectionsBoat
-    ModeGroup.SUBURBAN -> Icons.Filled.DirectionsRailway
-    ModeGroup.OTHER -> Icons.Filled.Terrain
-    ModeGroup.TRAIN -> Icons.Filled.Train
+/** Icon per mode (not per filter group: walking showed a train, a flight a mountain). */
+fun modeIcon(mode: String): ImageVector = symbolIcon(ModeStyle.symbol(mode))
+
+fun symbolIcon(symbol: ModeSymbol): ImageVector = when (symbol) {
+    ModeSymbol.WALK -> Icons.AutoMirrored.Filled.DirectionsWalk
+    ModeSymbol.BIKE -> Icons.AutoMirrored.Filled.DirectionsBike
+    ModeSymbol.CAR -> Icons.Filled.DirectionsCar
+    ModeSymbol.BUS -> Icons.Filled.DirectionsBus
+    ModeSymbol.TRAM -> Icons.Filled.Tram
+    ModeSymbol.SUBWAY -> Icons.Filled.Subway
+    ModeSymbol.SUBURBAN -> Icons.Filled.DirectionsRailway
+    ModeSymbol.FERRY -> Icons.Filled.DirectionsBoat
+    ModeSymbol.AIRPLANE -> Icons.Filled.Flight
+    ModeSymbol.CABLE_CAR -> Icons.Filled.Terrain
+    ModeSymbol.TRAIN -> Icons.Filled.Train
+    ModeSymbol.OTHER -> Icons.Filled.DirectionsTransit
 }
 
 @Composable
@@ -187,7 +200,7 @@ fun ModeChips(available: List<ModeGroup>, selected: Set<ModeGroup>, active: Bool
         items(available.size) { i ->
             val g = available[i]
             FilterChip(selected = active && g in selected, onClick = { onToggle(g) },
-                label = { Text(g.title) }, leadingIcon = { Icon(modeIcon(g.mode), null, Modifier.size(18.dp)) })
+                label = { Text(g.title) }, leadingIcon = { Icon(symbolIcon(g.symbol), null, Modifier.size(18.dp)) })
         }
     }
 }

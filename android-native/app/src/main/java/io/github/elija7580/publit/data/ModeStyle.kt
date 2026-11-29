@@ -7,6 +7,25 @@ object ModeStyle {
 
     fun isTransit(mode: String) = mode !in streetModes
 
+    /**
+     * The symbol for a mode (ModeStyle.symbol on iOS), decided per mode and not per filter group: a walk is not
+     * a train and a flight is not a mountain. "METRO" is what MOTIS called S-Bahn before API v5 (kSuburban).
+     */
+    fun symbol(mode: String): ModeSymbol = when (mode) {
+        "WALK" -> ModeSymbol.WALK
+        "BIKE", "RENTAL" -> ModeSymbol.BIKE
+        "CAR", "CAR_PARKING", "CAR_DROPOFF", "ODM", "RIDE_SHARING", "HGV" -> ModeSymbol.CAR
+        "BUS", "COACH", "FLEX" -> ModeSymbol.BUS
+        "TRAM" -> ModeSymbol.TRAM
+        "SUBWAY" -> ModeSymbol.SUBWAY
+        "SUBURBAN", "METRO" -> ModeSymbol.SUBURBAN
+        "FERRY" -> ModeSymbol.FERRY
+        "AIRPLANE" -> ModeSymbol.AIRPLANE
+        "FUNICULAR", "AERIAL_LIFT", "AREAL_LIFT", "CABLE_CAR" -> ModeSymbol.CABLE_CAR
+        "OTHER" -> ModeSymbol.OTHER
+        else -> ModeSymbol.TRAIN
+    }
+
     fun label(mode: String): String = when (mode) {
         "WALK" -> L10n.t("Walk")
         "BIKE" -> L10n.t("Bike")
@@ -15,10 +34,10 @@ object ModeStyle {
         "BUS" -> L10n.t("Bus")
         "COACH" -> L10n.t("Coach")
         "TRAM" -> L10n.t("Tram")
-        "SUBWAY", "METRO" -> L10n.t("Metro")
+        "SUBWAY" -> L10n.t("Metro")
         "FERRY" -> L10n.t("Ferry")
         "AIRPLANE" -> L10n.t("Flight")
-        "SUBURBAN" -> L10n.t("S-Bahn")
+        "SUBURBAN", "METRO" -> L10n.t("S-Bahn")
         "HIGHSPEED_RAIL" -> L10n.t("High-speed")
         "NIGHT_RAIL" -> L10n.t("Night train")
         "FUNICULAR" -> L10n.t("Funicular")
@@ -30,9 +49,9 @@ object ModeStyle {
     fun defaultHex(mode: String): String = when (mode) {
         "BUS", "COACH", "FLEX" -> "2973CC"
         "TRAM" -> "CC2633"
-        "SUBWAY", "METRO" -> "5940B3"
+        "SUBWAY" -> "5940B3"
         "FERRY" -> "0D8CA6"
-        "SUBURBAN" -> "1A8C4D"
+        "SUBURBAN", "METRO" -> "1A8C4D"
         "HIGHSPEED_RAIL", "LONG_DISTANCE" -> "9E1B32"
         "NIGHT_RAIL" -> "33308C"
         "FUNICULAR", "AERIAL_LIFT", "AREAL_LIFT", "CABLE_CAR" -> "A15C0F"
@@ -42,6 +61,9 @@ object ModeStyle {
         else -> "D0571B"
     }
 }
+
+/** What a mode looks like as an icon; the UI turns it into a Material icon (`modeIcon`). */
+enum class ModeSymbol { WALK, BIKE, CAR, BUS, TRAM, SUBWAY, SUBURBAN, FERRY, AIRPLANE, CABLE_CAR, TRAIN, OTHER }
 
 /** A headsign is the vehicle's advertised direction, not the passenger's stop. */
 object TransitLabels {
@@ -80,15 +102,21 @@ object TransitLabels {
     private const val AT_RAIL = "at-rail|"
 }
 
-/** Transport modes as people choose them ("no buses", "only trains"). */
+/**
+ * Transport modes as people choose them ("no buses", "only trains").
+ *
+ * `apiModes` goes to MOTIS as `mode`/`transitModes`, where some names are umbrellas: "RAIL" also lets S-Bahn and
+ * U-Bahn through, and "METRO" means S-Bahn (old name of SUBURBAN). With them "Train only" brought S-Bahn and
+ * metro rides, and "Metro only" S-Bahn rides. Each group therefore lists only the exact classes it stands for.
+ */
 enum class ModeGroup(val apiModes: List<String>) {
-    TRAIN(listOf("HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_FAST_RAIL", "REGIONAL_RAIL", "RAIL")),
+    TRAIN(listOf("HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_FAST_RAIL", "REGIONAL_RAIL")),
     SUBURBAN(listOf("SUBURBAN")),
-    SUBWAY(listOf("SUBWAY", "METRO")),
+    SUBWAY(listOf("SUBWAY")),
     TRAM(listOf("TRAM")),
     BUS(listOf("BUS", "COACH")),
     FERRY(listOf("FERRY")),
-    OTHER(listOf("AIRPLANE", "FUNICULAR", "AERIAL_LIFT", "CABLE_CAR", "ODM", "OTHER"));
+    OTHER(listOf("AIRPLANE", "FUNICULAR", "AERIAL_LIFT", "CABLE_CAR", "ODM", "RIDE_SHARING", "OTHER"));
 
     /** Stored value, the same as iOS ("train", "bus"). */
     val raw: String get() = name.lowercase()
@@ -104,13 +132,25 @@ enum class ModeGroup(val apiModes: List<String>) {
             OTHER -> L10n.t("Other")
         }
 
-    /** Representative mode for colours and icons. */
+    /** Representative mode for colours. */
     val mode: String get() = if (this == TRAIN) "RAIL" else apiModes[0]
+
+    /** Chip icon (ModeGroup.symbol on iOS): "Other" shows a cable car, not the plane its first mode is. */
+    val symbol: ModeSymbol
+        get() = when (this) {
+            TRAIN -> ModeSymbol.TRAIN
+            SUBURBAN -> ModeSymbol.SUBURBAN
+            SUBWAY -> ModeSymbol.SUBWAY
+            TRAM -> ModeSymbol.TRAM
+            BUS -> ModeSymbol.BUS
+            FERRY -> ModeSymbol.FERRY
+            OTHER -> ModeSymbol.CABLE_CAR
+        }
 
     companion object {
         fun of(mode: String): ModeGroup = when (mode) {
-            "SUBURBAN" -> SUBURBAN
-            "SUBWAY", "METRO" -> SUBWAY
+            "SUBURBAN", "METRO" -> SUBURBAN
+            "SUBWAY" -> SUBWAY
             "TRAM" -> TRAM
             "BUS", "COACH", "FLEX" -> BUS
             "FERRY" -> FERRY

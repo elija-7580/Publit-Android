@@ -21,7 +21,7 @@ data class MapStation(
 
     companion object {
         private val ORDER = listOf("HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_FAST_RAIL", "REGIONAL_RAIL", "RAIL",
-            "SUBURBAN", "SUBWAY", "METRO", "TRAM", "FERRY", "AIRPLANE", "FUNICULAR", "AERIAL_LIFT", "COACH", "BUS")
+            "SUBURBAN", "METRO", "SUBWAY", "TRAM", "FERRY", "AIRPLANE", "FUNICULAR", "AERIAL_LIFT", "COACH", "BUS")
 
         /** At most this many pins. */
         const val MAX_STATIONS = 250
