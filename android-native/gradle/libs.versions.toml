@@ -19,6 +19,8 @@ androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycle" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
 maplibre = { module = "org.maplibre.gl:android-sdk", version = "13.7.1" }
+# The phone app draws with OpenGL ES (Publit#187: the Vulkan renderer hung on teardown); same library, licence BSD-2-Clause.
+maplibre-opengl = { module = "org.maplibre.gl:android-sdk-opengl", version = "13.7.1" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }

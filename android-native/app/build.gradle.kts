@@ -113,7 +113,7 @@ dependencies {
     "playImplementation"(libs.play.services.location)
     // The trip under way on a paired Wear OS watch (Data Layer); the foss flavor has no watch link.
     "playImplementation"("com.google.android.gms:play-services-wearable:19.0.0")
-    implementation(libs.maplibre)
+    implementation(libs.maplibre.opengl)
     implementation("androidx.glance:glance-appwidget:1.1.1")
     // Supporting Publit: monthly support and one-time tips (Google Play Billing).
     "playImplementation"("com.android.billingclient:billing-ktx:8.0.0")
