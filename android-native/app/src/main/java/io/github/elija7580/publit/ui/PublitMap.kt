@@ -66,7 +66,7 @@ sealed class MapCamera {
 fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modifier, description: String? = null,
               onTap: ((String?) -> Unit)? = null, onRegion: ((MapRegion) -> Unit)? = null, base: String = "muted", onLongPress: ((LatLon) -> Unit)? = null,
               onTapAt: ((LatLon) -> Unit)? = null, onUserMove: (() -> Unit)? = null,
-              moving: List<MapContent.Dot> = emptyList()) {
+              moving: List<MapContent.Dot> = emptyList(), railNetwork: Boolean = false) {
     val context = LocalContext.current
     val dark = LocalInk.current.dark
     val holder = remember { MapHolder(context) }
@@ -79,7 +79,22 @@ fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modif
     AndroidView({ holder.view }, modifier.then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
         holder.onTap = onTap; holder.onTapAt = onTapAt; holder.onUserMove = onUserMove; holder.onLongPress = onLongPress; holder.onRegion = onRegion; holder.base = base
         holder.update(content, camera, dark, moving)
+        holder.showRailNetwork(railNetwork)
     }
+}
+
+/**
+ * OpenRailwayMap's rail network (standard style, CC BY-SA) over the base map when zoomed out to a country or
+ * Europe (RailTiles on iOS): only zoom 3–10, the few tiles on screen, MapLibre's cache and its back-off on 429.
+ */
+object RailTiles {
+    const val URL = "https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png"
+    const val MIN_ZOOM = 3f
+    const val MAX_ZOOM = 10f
+    /** Drawn while the map shows at least this much (degrees latitude, about 45 km). */
+    const val MIN_SPAN = 0.4
+    const val ATTRIBUTION = "Rail network © OpenRailwayMap (CC BY-SA), © OpenStreetMap contributors"
+    fun shows(span: Double) = !span.isNaN() && span >= MIN_SPAN
 }
 
 /** Cloud-free Sentinel-2 imagery (EOX, CC BY 4.0), glyphs from OpenFreeMap for the labels. */
@@ -109,6 +124,19 @@ private class MapHolder(ctx: Context) {
     /** The map was moved by hand (a gesture, not the app). */
     var onUserMove: (() -> Unit)? = null
     var onRegion: ((MapRegion) -> Unit)? = null
+    private var railNetwork = false
+
+    /** Shows or hides the rail network layer (added with the style, hidden until asked for). */
+    fun showRailNetwork(on: Boolean) {
+        if (on == railNetwork) return
+        railNetwork = on
+        style?.let { s -> runCatching { applyRail(s) } }
+    }
+
+    private fun applyRail(s: Style) {
+        s.getLayer("pub-rail")?.setProperties(P.visibility(if (railNetwork) Property.VISIBLE else Property.NONE))
+    }
+
     /** "muted" (pale Transit look), "standard" (OSM Liberty) or "satellite" (Sentinel-2 imagery), as MapBase on iOS. */
     var base = "muted"
 
@@ -212,6 +240,16 @@ private class MapHolder(ctx: Context) {
     }.getOrNull()
 
     private fun setup(s: Style) {
+        val rail = org.maplibre.android.style.sources.TileSet("2.2.0", RailTiles.URL).apply {
+            minZoom = RailTiles.MIN_ZOOM; maxZoom = RailTiles.MAX_ZOOM; attribution = RailTiles.ATTRIBUTION
+        }
+        // 512 px tiles drawn as 256: sharp on dense screens, lines as wide as on their own map.
+        s.addSource(org.maplibre.android.style.sources.RasterSource("pub-rail", rail, 256))
+        val railLayer = org.maplibre.android.style.layers.RasterLayer("pub-rail", "pub-rail").withProperties(
+            P.rasterOpacity(0.85f), P.visibility(if (railNetwork) Property.VISIBLE else Property.NONE))
+        // Under the base map's place names, as on iOS (above the roads, below the labels).
+        val firstLabel = s.layers.firstOrNull { it is org.maplibre.android.style.layers.SymbolLayer }?.id
+        if (firstLabel != null) s.addLayerBelow(railLayer, firstLabel) else s.addLayer(railLayer)
         s.addSource(GeoJsonSource("pub-areas"))
         s.addLayer(org.maplibre.android.style.layers.FillLayer("pub-areas", "pub-areas").withProperties(
             P.fillColor(toColor(get("fill"))), P.fillOutlineColor(toColor(get("edge")))))
