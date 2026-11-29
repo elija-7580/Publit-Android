@@ -114,7 +114,12 @@ private class MapHolder(ctx: Context) {
 
     init {
         MapLibre.getInstance(ctx)
-        view = MapView(ctx, MapLibreMapOptions.createFromAttributes(ctx).textureMode(true))
+        // SurfaceView, not TextureView (Publit#187): Compose detaches the view before onDispose runs, and a
+        // detached TextureView makes the main thread wait until MapLibre's render thread lets go of the surface.
+        // With Vulkan that thread can itself wait for a free buffer of the TextureView, which only the (now
+        // blocked) main thread hands back: the app stopped responding. A SurfaceView's buffers go to the
+        // system compositor, so the render thread never waits for the main thread.
+        view = MapView(ctx, MapLibreMapOptions.createFromAttributes(ctx).textureMode(false))
         view.onCreate(null)
         view.getMapAsync { m ->
             if (destroyed) return@getMapAsync
