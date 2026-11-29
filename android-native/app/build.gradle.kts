@@ -5,6 +5,17 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Release versionCode (Play, GitHub Releases, F-Droid): major * 1_000_000 + minor * 1_000 + patch of versionName.
+// Written out as a plain number because F-Droid reads it from this file. Bump it together with versionName:
+// the build stops when the two disagree.
+val releaseVersionCode = 15000
+
+fun versionCodeOf(name: String): Int {
+    val parts = name.split(".").map { it.toIntOrNull() ?: -1 }
+    require(parts.size == 3 && parts.all { it in 0..999 }) { "versionName $name is not X.Y.Z with parts 0..999" }
+    return parts[0] * 1_000_000 + parts[1] * 1_000 + parts[2]
+}
+
 android {
     namespace = "io.github.elija7580.publit"
     compileSdk = 36
@@ -14,9 +25,14 @@ android {
         applicationId = "io.github.elija7580.publit"
         minSdk = 26
         targetSdk = 36
-        // PUBLIT_VERSION_CODE (Play upload) wins over the CI run number.
-        versionCode = (System.getenv("PUBLIT_VERSION_CODE") ?: System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "0.15.0"
+        check(releaseVersionCode == versionCodeOf(versionName!!)) {
+            "releaseVersionCode $releaseVersionCode does not match versionName $versionName: set it to ${versionCodeOf(versionName!!)}"
+        }
+        // PUBLIT_VERSION_CODE wins. CI test builds count the run number; release builds (-Ppublit.release=true),
+        // F-Droid and local builds use the fixed releaseVersionCode, so the same tag always gives the same versionCode.
+        val ciRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.takeIf { project.findProperty("publit.release") != "true" }
+        versionCode = (System.getenv("PUBLIT_VERSION_CODE") ?: ciRunNumber)?.toInt() ?: releaseVersionCode
         // Device tests (src/androidTest): ticket recognition on an emulator, see android-device-test.yml.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Optional Google Wallet export: the signing service's HTTPS URL (services/google-wallet-signer).
@@ -61,7 +77,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("test")
+            // -Ppublit.unsigned=true (F-Droid): an unsigned APK, signed afterwards by the store or compared
+            // against the GitHub Release for a reproducible build.
+            signingConfig = if (project.findProperty("publit.unsigned") == "true") null
+                else signingConfigs.findByName("upload") ?: signingConfigs.getByName("test")
         }
         debug {
             applicationIdSuffix = ".debug"

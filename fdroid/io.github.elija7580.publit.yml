@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+# DRAFT for fdroiddata (metadata/io.github.elija7580.publit.yml). Not yet tested with `fdroid build`.
+# Submit: fork https://gitlab.com/fdroid/fdroiddata, add this file, run `fdroid lint` and
+# `fdroid build -v -l io.github.elija7580.publit`, open a merge request (Elijá does this himself).
+Categories:
+  - Navigation
+License: AGPL-3.0-only  # TODO: the repo still says MIT (upstream/LICENSE); add a root LICENSE that matches
+AuthorName: Elijá Friedrich-Ulrich
+WebSite: https://publit.eu
+SourceCode: https://github.com/elija-7580/Publit-Android
+IssueTracker: https://github.com/elija-7580/Publit/issues
+
+AutoName: Publit
+
+RepoType: git
+Repo: https://github.com/elija-7580/Publit-Android.git
+
+Builds:
+  - versionName: 0.15.0-foss
+    versionCode: 15000
+    commit: android-v0.15.0
+    subdir: android-native/app
+    srclibs:
+      - PublitIOS@558fc7f5a34538d8dc23173fcbf31ffe8c906c73    # strings catalog (TODO: srclibs/PublitIOS.yml)
+      - Tesseract4Android@4.9.0                               # OCR built from source (TODO: srclibs entry)
+    gradle:
+      - foss
+    gradleprops:
+      - publit.unsigned=true
+      - publit.release=true
+    rm:
+      - android-native/app/publit-test.jks
+      - android-native/wear
+      - Sources/Publit/Skip
+    prebuild:
+      - sed -i -e '/include(":wear")/d' -e '/jitpack.io/c\        mavenLocal()' ../settings.gradle.kts
+      - sed -i -e '/"playImplementation"/d' build.gradle.kts
+      - mkdir -p ../../Sources/Publit/Resources
+      - cp $$PublitIOS$$/Sources/Shared/Localizable.xcstrings ../../Sources/Publit/Resources/
+      - python3 ../tools/strings.py ../../Sources/Publit/Resources/Localizable.xcstrings src/main/assets/strings
+      - pushd $$Tesseract4Android$$ && gradle :tesseract4android:publishToMavenLocal && popd  # TODO verify task name
+    ndk: r27c
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^android-v.*$
+UpdateCheckData: android-native/app/build.gradle.kts|val releaseVersionCode = (\d+)|.|versionName = "(.*)"
+CurrentVersion: 0.15.0-foss
+CurrentVersionCode: 15000

@@ -60,9 +60,17 @@ jobs:
               echo "::error::Release $TAG exists already. Versions are never reused: bump versionName and tag again."; exit 1
             fi
           fi
-          # versionCode follows the main Android build (its CI run number), so it never goes backwards.
-          VERSION_CODE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android-native.yml/runs?per_page=1" --jq '.workflow_runs[0].run_number')
-          [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || { echo "::error::Could not read the run number of android-native.yml for versionCode"; exit 1; }
+          # The fixed releaseVersionCode (same number F-Droid builds from this tag); it must grow with every release.
+          VERSION_CODE=$(sed -n 's/^val releaseVersionCode = \([0-9]*\)$/\1/p' app/build.gradle.kts | head -1)
+          [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || { echo "::error::releaseVersionCode not found in android-native/app/build.gradle.kts"; exit 1; }
+          PREVIOUS=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '[.[] | select(.tagName | startswith("android-v"))][0].tagName // ""')
+          if [ -n "$PREVIOUS" ]; then
+            # shellcheck disable=SC2016 # the backticks are literal Markdown in the release notes
+            PREVIOUS_CODE=$(gh release view "$PREVIOUS" --repo "$GITHUB_REPOSITORY" --json body --jq .body | sed -n 's/.*versionCode: `\([0-9]*\)`.*/\1/p' | head -1)
+            if [ -n "$PREVIOUS_CODE" ] && [ "$VERSION_CODE" -le "$PREVIOUS_CODE" ]; then
+              echo "::error::versionCode $VERSION_CODE is not above $PREVIOUS_CODE of $PREVIOUS. Bump versionName and releaseVersionCode."; exit 1
+            fi
+          fi
           echo "Version $VERSION_NAME ($VERSION_CODE), tag '${TAG:-none}'"
           echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
@@ -95,13 +103,12 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.PUBLIT_UPLOAD_KEYSTORE_BASE64 }}
           PUBLIT_UPLOAD_PASSWORD: ${{ secrets.PUBLIT_UPLOAD_PASSWORD }}
           PUBLIT_UPLOAD_ALIAS: ${{ secrets.PUBLIT_UPLOAD_ALIAS }}
-          PUBLIT_VERSION_CODE: ${{ steps.version.outputs.code }}
           WALLET_SIGNER_URL: ${{ vars.WALLET_SIGNER_URL }}
         run: |
           export PUBLIT_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
           echo "$KEYSTORE_BASE64" | base64 -d > "$PUBLIT_UPLOAD_KEYSTORE"
           [ -n "$PUBLIT_UPLOAD_ALIAS" ] || unset PUBLIT_UPLOAD_ALIAS
-          gradle --no-daemon ${WALLET_SIGNER_URL:+-Ppublit.walletSignerUrl=$WALLET_SIGNER_URL} :app:assembleFossRelease 2>&1 | tee build.log
+          gradle --no-daemon ${WALLET_SIGNER_URL:+-Ppublit.walletSignerUrl=$WALLET_SIGNER_URL} -Ppublit.release=true :app:assembleFossRelease 2>&1 | tee build.log
           status=${PIPESTATUS[0]}
           rm -f "$PUBLIT_UPLOAD_KEYSTORE"
           exit "$status"
@@ -144,6 +151,7 @@ jobs:
         env:
           CERT: ${{ steps.apk.outputs.cert }}
           VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
         run: |
           python3 android-native/tools/release_notes.py android-native/app/src/main/assets/ReleaseNotes.json > notes.md
           if [ ! -s notes.md ]; then
@@ -161,7 +169,8 @@ jobs:
             echo "or the native-latest test builds (different signature): uninstall those first."
             echo
             for APK in publit-*.apk; do echo "SHA-256 of \`$APK\`: \`$(cut -d' ' -f1 "$APK.sha256")\`  "; done
-            echo "Signing certificate SHA-256: \`$CERT\`"
+            echo "Signing certificate SHA-256: \`$CERT\`  "
+            echo "versionCode: \`$VERSION_CODE\`"
           } >> notes.md
           if [ "$GITHUB_EVENT_NAME" = push ]; then TARGET=(--verify-tag); else TARGET=(--target "$GITHUB_SHA"); fi
           gh release create "$TAG" publit-*.apk publit-*.apk.sha256 --repo "$GITHUB_REPOSITORY" \
