@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,22 +26,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.GpsFixed
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -66,7 +54,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -76,12 +63,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.elija7580.publit.billing.SupportBilling
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.Support
-import io.github.elija7580.publit.data.WhatsNew
 import io.github.elija7580.publit.data.Wish
 import io.github.elija7580.publit.data.WishesClient
 import kotlinx.coroutines.launch
 
-/** "Publit is a community project": wishes and support, at the top of Settings and in What's new. */
+/** "Publit is a community project": wishes and support, at the top of Settings and in What's new (WhatsNewSheet). */
 @Composable
 fun CommunityCard(onWishes: () -> Unit, onSupport: () -> Unit, modifier: Modifier = Modifier) {
     val ink = LocalInk.current
@@ -103,63 +89,6 @@ fun CommunityCard(onWishes: () -> Unit, onSupport: () -> Unit, modifier: Modifie
             }
         }
     }
-}
-
-/**
- * After an update (not on a fresh install): what's new, with the community card below.
- * [freshInstall] is true when this start showed the onboarding.
- */
-@Composable
-fun WhatsNewDialog(prefs: SharedPreferences, freshInstall: Boolean, ready: Boolean, onWishes: () -> Unit, onSupport: () -> Unit) {
-    var items by remember { mutableStateOf<List<WhatsNew.Item>>(emptyList()) }
-    LaunchedEffect(ready) {
-        if (!ready) return@LaunchedEffect
-        if (freshInstall) { prefs.edit().putInt(WhatsNew.SEEN_KEY, WhatsNew.latest).apply(); return@LaunchedEffect }
-        val new = WhatsNew.items(prefs.getInt(WhatsNew.SEEN_KEY, 0))
-        if (new.isEmpty()) return@LaunchedEffect
-        kotlinx.coroutines.delay(1200)
-        items = new
-    }
-    if (items.isEmpty()) return
-    val ink = LocalInk.current
-    fun close() { prefs.edit().putInt(WhatsNew.SEEN_KEY, WhatsNew.latest).apply(); items = emptyList() }
-    AlertDialog(
-        onDismissRequest = ::close,
-        title = { Text(L10n.t("What's new in Publit"), fontWeight = FontWeight.Bold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                items.forEach { item ->
-                    Row(verticalAlignment = Alignment.Top) {
-                        Icon(icon(item.icon), null, Modifier.size(24.dp), tint = ink.ink)
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(L10n.t(item.title), fontWeight = FontWeight.SemiBold)
-                            Text(L10n.t(item.text), color = ink.muted, fontSize = 14.sp)
-                        }
-                    }
-                }
-                CommunityCard(onWishes = { close(); onWishes() }, onSupport = { close(); onSupport() })
-            }
-        },
-        confirmButton = { TextButton(::close) { Text(L10n.t("Continue"), color = ink.ink, fontWeight = FontWeight.SemiBold) } },
-        containerColor = ink.surface,
-    )
-}
-
-private fun icon(name: String): ImageVector = when (name) {
-    "swap" -> Icons.Filled.SwapHoriz
-    "community" -> Icons.Filled.Groups
-    "heart" -> Icons.Filled.Favorite
-    "ticket" -> Icons.Filled.ConfirmationNumber
-    "map" -> Icons.Filled.Map
-    "bell" -> Icons.Filled.NotificationsActive
-    "scope" -> Icons.Filled.GpsFixed
-    "walk" -> Icons.AutoMirrored.Filled.DirectionsWalk
-    "car" -> Icons.Filled.DirectionsCar
-    "widget" -> Icons.Filled.Widgets
-    "star" -> Icons.Filled.Star
-    "history" -> Icons.Filled.History
-    else -> Icons.Filled.Lightbulb
 }
 
 @Composable

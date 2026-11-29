@@ -359,7 +359,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250))) { LaunchSplash() }
         CrashDialog(crashReport)
         // After each update: what's new and the community card (wishes, support); never over the onboarding.
-        WhatsNewDialog(prefs, freshInstall, ready = !onboarding && !splash,
+        WhatsNewAfterUpdate(prefs, freshInstall, ready = !onboarding && !splash,
             onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") })
     }
 }

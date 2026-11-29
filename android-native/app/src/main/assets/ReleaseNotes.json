@@ -1,0 +1,2337 @@
+{
+ "entries": [
+  {
+   "build": 114,
+   "items": [
+    {
+     "symbol": "bus",
+     "title": {
+      "en": "Smoother vehicles on the map",
+      "de": "Flüssigere Fahrzeuge auf der Karte",
+      "cs": "Plynulejší vozidla na mapě",
+      "el": "Πιο ομαλή κίνηση οχημάτων στον χάρτη",
+      "es": "Vehículos más fluidos en el mapa",
+      "fr": "Véhicules plus fluides sur la carte",
+      "hu": "Gördülékenyebb járművek a térképen",
+      "it": "Veicoli più fluidi sulla mappa",
+      "nl": "Vloeiendere voertuigen op de kaart",
+      "pl": "Płynniejsze pojazdy na mapie",
+      "pt-PT": "Veículos mais fluidos no mapa",
+      "ro": "Vehicule mai fluente pe hartă",
+      "sv": "Smidigare fordon på kartan",
+      "tr": "Haritada daha akıcı araçlar",
+      "uk": "Плавніший рух транспорту на мапі"
+     },
+     "text": {
+      "en": "Buses and trams on the map now glide without stopping and keep up with their estimated position.",
+      "de": "Busse und Trams auf der Karte gleiten jetzt ohne Stocken und hängen ihrer geschätzten Position nicht mehr hinterher.",
+      "cs": "Autobusy a tramvaje na mapě se teď pohybují plynule bez zastavování a drží krok se svou odhadovanou polohou.",
+      "el": "Τα λεωφορεία και τα τραμ στον χάρτη κινούνται πλέον ομαλά χωρίς στάσεις και ακολουθούν την εκτιμώμενη θέση τους.",
+      "es": "Los autobuses y tranvías del mapa ahora se deslizan sin pararse y van al día con su posición estimada.",
+      "fr": "Les bus et trams sur la carte glissent désormais sans à-coups et suivent leur position estimée.",
+      "hu": "A buszok és villamosok a térképen most megállás nélkül, simán haladnak, és lépést tartanak becsült helyzetükkel.",
+      "it": "Bus e tram sulla mappa ora scorrono senza fermarsi e stanno al passo con la loro posizione stimata.",
+      "nl": "Bussen en trams op de kaart glijden nu zonder haperen en lopen niet meer achter op hun geschatte positie.",
+      "pl": "Autobusy i tramwaje na mapie poruszają się teraz płynnie, bez zatrzymywania, i nadążają za swoją szacowaną pozycją.",
+      "pt-PT": "Os autocarros e elétricos no mapa deslizam agora sem parar e acompanham a sua posição estimada.",
+      "ro": "Autobuzele și tramvaiele de pe hartă alunecă acum fără opriri și țin pasul cu poziția lor estimată.",
+      "sv": "Bussar och spårvagnar på kartan glider nu utan att stanna och hänger med i sin beräknade position.",
+      "tr": "Haritadaki otobüs ve tramvaylar artık durmadan akıcı şekilde ilerliyor ve tahmini konumlarına ayak uyduruyor.",
+      "uk": "Автобуси й трамваї на мапі тепер рухаються плавно, без зупинок, і не відстають від своєї розрахункової позиції."
+     }
+    },
+    {
+     "symbol": "mappin.and.ellipse",
+     "title": {
+      "en": "Waiting buses stay visible",
+      "de": "Wartende Busse bleiben sichtbar",
+      "cs": "Čekající autobusy zůstávají vidět",
+      "el": "Τα λεωφορεία σε αναμονή παραμένουν ορατά",
+      "es": "Los autobuses en espera siguen visibles",
+      "fr": "Les bus à l’arrêt restent visibles",
+      "hu": "A várakozó buszok láthatók maradnak",
+      "it": "I bus in attesa restano visibili",
+      "nl": "Wachtende bussen blijven zichtbaar",
+      "pl": "Czekające autobusy pozostają widoczne",
+      "pt-PT": "Os autocarros em espera continuam visíveis",
+      "ro": "Autobuzele care așteaptă rămân vizibile",
+      "sv": "Väntande bussar syns kvar",
+      "tr": "Bekleyen otobüsler görünür kalıyor",
+      "uk": "Автобуси на зупинках більше не зникають"
+     },
+     "text": {
+      "en": "A bus standing at a stop for a minute or two no longer vanishes from the map.",
+      "de": "Ein Bus, der ein, zwei Minuten an einer Haltestelle steht, verschwindet nicht mehr von der Karte.",
+      "cs": "Autobus, který stojí minutu či dvě na zastávce, už z mapy nezmizí.",
+      "el": "Ένα λεωφορείο που στέκεται σε στάση για ένα-δύο λεπτά δεν εξαφανίζεται πια από τον χάρτη.",
+      "es": "Un autobús parado un minuto o dos en una parada ya no desaparece del mapa.",
+      "fr": "Un bus arrêté une ou deux minutes à un arrêt ne disparaît plus de la carte.",
+      "hu": "Az egy-két percig megállóban álló busz már nem tűnik el a térképről.",
+      "it": "Un bus fermo a una fermata per un minuto o due non sparisce più dalla mappa.",
+      "nl": "Een bus die een minuut of twee bij een halte staat, verdwijnt niet meer van de kaart.",
+      "pl": "Autobus stojący minutę lub dwie na przystanku nie znika już z mapy.",
+      "pt-PT": "Um autocarro parado numa paragem durante um ou dois minutos já não desaparece do mapa.",
+      "ro": "Un autobuz care stă un minut sau două într-o stație nu mai dispare de pe hartă.",
+      "sv": "En buss som står en minut eller två vid en hållplats försvinner inte längre från kartan.",
+      "tr": "Bir durakta bir iki dakika bekleyen otobüs artık haritadan kaybolmuyor.",
+      "uk": "Автобус, що стоїть на зупинці хвилину-дві, більше не зникає з мапи."
+     }
+    },
+    {
+     "symbol": "list.bullet.rectangle",
+     "title": {
+      "en": "Clearer route list",
+      "de": "Übersichtlichere Routenliste",
+      "cs": "Přehlednější seznam spojení",
+      "el": "Πιο καθαρή λίστα διαδρομών",
+      "es": "Lista de rutas más clara",
+      "fr": "Liste d’itinéraires plus claire",
+      "hu": "Áttekinthetőbb útvonallista",
+      "it": "Elenco percorsi più chiaro",
+      "nl": "Overzichtelijkere routelijst",
+      "pl": "Czytelniejsza lista tras",
+      "pt-PT": "Lista de rotas mais clara",
+      "ro": "Listă de rute mai clară",
+      "sv": "Tydligare ruttlista",
+      "tr": "Daha anlaşılır rota listesi",
+      "uk": "Зрозуміліший список маршрутів"
+     },
+     "text": {
+      "en": "Each route now shows when to leave as a clock time, where to get on with the walk there, and how often you change, each in its own place.",
+      "de": "Jede Route zeigt jetzt die Uhrzeit zum Losgehen, wo du einsteigst samt Fußweg und wie oft du umsteigst, jeweils an einem festen Platz.",
+      "cs": "Každé spojení teď ukazuje čas odchodu, kde nastoupit i s cestou pěšky a počet přestupů, každé na svém místě.",
+      "el": "Κάθε διαδρομή δείχνει τώρα την ώρα αναχώρησης, πού επιβιβάζεσαι μαζί με το περπάτημα ως εκεί και πόσες αλλαγές έχει, το καθένα στη θέση του.",
+      "es": "Cada ruta muestra ahora la hora de salida, dónde subir con el trayecto a pie y cuántos transbordos hay, cada dato en su sitio.",
+      "fr": "Chaque itinéraire indique désormais l’heure de départ, où monter avec la marche jusque-là et le nombre de correspondances, chacun à sa place.",
+      "hu": "Minden útvonal most külön mutatja az indulás idejét, a felszállás helyét a gyalogúttal és az átszállások számát.",
+      "it": "Ogni percorso mostra ora l’orario per partire, dove salire con il tratto a piedi e quanti cambi ci sono, ognuno al suo posto.",
+      "nl": "Elke route toont nu het vertrektijdstip, waar je instapt met de wandeling ernaartoe en hoe vaak je overstapt, elk op een vaste plek.",
+      "pl": "Każda trasa pokazuje teraz godzinę wyjścia, miejsce wsiadania z dojściem pieszo i liczbę przesiadek, każde w swoim miejscu.",
+      "pt-PT": "Cada rota mostra agora a hora de saída, onde entrar com o percurso a pé e quantas mudanças há, cada um no seu lugar.",
+      "ro": "Fiecare rută arată acum ora de plecare, unde urci împreună cu drumul pe jos și câte schimbări are, fiecare la locul ei.",
+      "sv": "Varje rutt visar nu klockslaget att gå, var du kliver på med promenaden dit och hur många byten, var sak på sin plats.",
+      "tr": "Her rota artık çıkış saatini, yürüme süresiyle birlikte nereden bineceğini ve aktarma sayısını ayrı ayrı gösteriyor.",
+      "uk": "Кожен маршрут тепер показує час виходу, де сідати разом із пішою дорогою та кількість пересадок, кожне на своєму місці."
+     }
+    },
+    {
+     "symbol": "square.on.square",
+     "title": {
+      "en": "Fewer look-alike routes",
+      "de": "Weniger doppelte Verbindungen",
+      "cs": "Méně podobných spojení",
+      "el": "Λιγότερες παρόμοιες διαδρομές",
+      "es": "Menos rutas repetidas",
+      "fr": "Moins d’itinéraires en double",
+      "hu": "Kevesebb hasonló útvonal",
+      "it": "Meno percorsi doppi",
+      "nl": "Minder dubbele routes",
+      "pl": "Mniej podobnych tras",
+      "pt-PT": "Menos rotas repetidas",
+      "ro": "Mai puține rute duplicate",
+      "sv": "Färre likadana rutter",
+      "tr": "Daha az benzer rota",
+      "uk": "Менше схожих маршрутів"
+     },
+     "text": {
+      "en": "A route on the same rides that arrives much later no longer shows up next to the faster one.",
+      "de": "Eine Verbindung mit denselben Fahrten, die viel später ankommt, steht nicht mehr neben der schnelleren.",
+      "cs": "Spojení stejnými vozidly, které dorazí mnohem později, se už nezobrazuje vedle rychlejšího.",
+      "el": "Μια διαδρομή με τα ίδια οχήματα που φτάνει πολύ αργότερα δεν εμφανίζεται πια δίπλα στην πιο γρήγορη.",
+      "es": "Una ruta con los mismos trayectos que llega mucho más tarde ya no aparece junto a la más rápida.",
+      "fr": "Un itinéraire avec les mêmes trajets qui arrive bien plus tard n’apparaît plus à côté du plus rapide.",
+      "hu": "Az ugyanazokkal a járatokkal jóval később érkező útvonal már nem jelenik meg a gyorsabb mellett.",
+      "it": "Un percorso con le stesse corse che arriva molto più tardi non compare più accanto a quello più veloce.",
+      "nl": "Een route met dezelfde ritten die veel later aankomt, staat niet meer naast de snellere.",
+      "pl": "Trasa tymi samymi kursami, która dociera dużo później, nie pojawia się już obok szybszej.",
+      "pt-PT": "Uma rota com as mesmas viagens que chega muito mais tarde já não aparece ao lado da mais rápida.",
+      "ro": "O rută cu aceleași curse care ajunge mult mai târziu nu mai apare lângă cea mai rapidă.",
+      "sv": "En rutt med samma turer som kommer fram mycket senare visas inte längre bredvid den snabbare.",
+      "tr": "Aynı seferlerle çok daha geç varan bir rota artık daha hızlı olanın yanında görünmüyor.",
+      "uk": "Маршрут тими самими рейсами, що прибуває значно пізніше, більше не з’являється поруч зі швидшим."
+     }
+    }
+   ]
+  },
+  {
+   "build": 113,
+   "items": [
+    {
+     "symbol": "map",
+     "title": {
+      "en": "Map line follows your ride",
+      "de": "Linie auf der Karte folgt deiner Fahrt",
+      "cs": "Čára na mapě sleduje vaši jízdu",
+      "el": "Η γραμμή στον χάρτη ακολουθεί τη διαδρομή σας",
+      "es": "La línea del mapa sigue tu viaje",
+      "fr": "Le tracé suit votre trajet",
+      "hu": "A vonal a térképen az utadat követi",
+      "it": "La linea sulla mappa segue il tuo viaggio",
+      "nl": "Lijn op de kaart volgt je rit",
+      "pl": "Linia na mapie biegnie trasą przejazdu",
+      "pt-PT": "A linha no mapa segue a tua viagem",
+      "ro": "Linia de pe hartă urmează călătoria ta",
+      "sv": "Linjen på kartan följer din resa",
+      "tr": "Haritadaki hat yolculuğunuzu izler",
+      "uk": "Лінія на мапі йде за вашою поїздкою"
+     },
+     "text": {
+      "en": "Around large stations, the line on the map no longer runs over tracks your train never takes.",
+      "de": "An großen Bahnhöfen läuft die Linie auf der Karte nicht mehr über Gleise, die dein Zug gar nicht befährt.",
+      "cs": "U velkých nádraží už čára na mapě nevede po kolejích, kudy váš vlak vůbec nejede.",
+      "el": "Κοντά σε μεγάλους σταθμούς, η γραμμή στον χάρτη δεν περνά πια από γραμμές που το τρένο σας δεν χρησιμοποιεί.",
+      "es": "Cerca de las grandes estaciones, la línea del mapa ya no pasa por vías que tu tren no recorre.",
+      "fr": "Près des grandes gares, le tracé sur la carte ne passe plus par des voies que votre train n’emprunte pas.",
+      "hu": "Nagy állomások környékén a térképen a vonal már nem fut olyan vágányokon, amelyeken a vonatod nem is jár.",
+      "it": "Vicino alle grandi stazioni, la linea sulla mappa non passa più su binari che il tuo treno non percorre.",
+      "nl": "Bij grote stations loopt de lijn op de kaart niet meer over sporen waar je trein niet rijdt.",
+      "pl": "Przy dużych dworcach linia na mapie nie prowadzi już po torach, którymi Twój pociąg nie jedzie.",
+      "pt-PT": "Junto às grandes estações, a linha no mapa já não passa por vias que o teu comboio não percorre.",
+      "ro": "Lângă gările mari, linia de pe hartă nu mai trece pe șine pe care trenul tău nu circulă.",
+      "sv": "Vid stora stationer går linjen på kartan inte längre över spår som ditt tåg inte kör på.",
+      "tr": "Büyük istasyonların çevresinde haritadaki hat artık treninizin geçmediği raylardan geçmiyor.",
+      "uk": "Біля великих вокзалів лінія на мапі більше не проходить коліями, якими ваш потяг не їде."
+     }
+    },
+    {
+     "symbol": "ipad.landscape",
+     "title": {
+      "en": "iPad: map reaches the top",
+      "de": "iPad: Karte bis ganz oben",
+      "cs": "iPad: mapa až nahoru",
+      "el": "iPad: χάρτης μέχρι πάνω",
+      "es": "iPad: el mapa llega arriba",
+      "fr": "iPad : la carte jusqu’en haut",
+      "hu": "iPad: térkép a képernyő tetejéig",
+      "it": "iPad: mappa fino in alto",
+      "nl": "iPad: kaart tot bovenaan",
+      "pl": "iPad: mapa do samej góry",
+      "pt-PT": "iPad: mapa até ao topo",
+      "ro": "iPad: harta până sus",
+      "sv": "iPad: kartan når ända upp",
+      "tr": "iPad: harita en üste kadar",
+      "uk": "iPad: мапа до самого верху"
+     },
+     "text": {
+      "en": "On the iPad, the map now reaches the top edge instead of leaving a black band.",
+      "de": "Am iPad reicht die Karte jetzt bis zum oberen Rand, ohne schwarzen Streifen.",
+      "cs": "Na iPadu teď mapa sahá až k hornímu okraji, bez černého pruhu.",
+      "el": "Στο iPad ο χάρτης φτάνει πλέον μέχρι το πάνω άκρο, χωρίς μαύρη λωρίδα.",
+      "es": "En el iPad, el mapa llega ahora hasta el borde superior, sin franja negra.",
+      "fr": "Sur iPad, la carte atteint désormais le bord supérieur, sans bande noire.",
+      "hu": "iPaden a térkép most a felső szélig ér, fekete sáv nélkül.",
+      "it": "Su iPad la mappa arriva ora fino al bordo superiore, senza fascia nera.",
+      "nl": "Op de iPad loopt de kaart nu door tot de bovenrand, zonder zwarte balk.",
+      "pl": "Na iPadzie mapa sięga teraz do górnej krawędzi, bez czarnego pasa.",
+      "pt-PT": "No iPad, o mapa chega agora à margem superior, sem faixa preta.",
+      "ro": "Pe iPad, harta ajunge acum până la marginea de sus, fără bandă neagră.",
+      "sv": "På iPad når kartan nu ända upp till överkanten, utan svart rand.",
+      "tr": "iPad’de harita artık üst kenara kadar uzanıyor, siyah şerit kalmıyor.",
+      "uk": "На iPad мапа тепер доходить до верхнього краю, без чорної смуги."
+     }
+    }
+   ]
+  },
+  {
+   "build": 112,
+   "items": [
+    {
+     "symbol": "lock.iphone",
+     "title": {
+      "en": "Lock screen stays live on board",
+      "de": "Sperrbildschirm bleibt unterwegs live",
+      "cs": "Zamčená obrazovka zůstává živá i za jízdy",
+      "el": "Η οθόνη κλειδώματος μένει ζωντανή εν κινήσει",
+      "es": "La pantalla bloqueada sigue en directo a bordo",
+      "fr": "L’écran verrouillé reste en direct à bord",
+      "hu": "A zárolási képernyő útközben is élő marad",
+      "it": "La schermata di blocco resta in tempo reale a bordo",
+      "nl": "Toegangsscherm blijft live onderweg",
+      "pl": "Ekran blokady pozostaje na żywo w podróży",
+      "pt-PT": "O ecrã bloqueado continua em direto a bordo",
+      "ro": "Ecranul de blocare rămâne în timp real la bord",
+      "sv": "Låsskärmen fortsätter live ombord",
+      "tr": "Kilit ekranı yolda canlı kalır",
+      "uk": "Екран блокування лишається наживо в дорозі"
+     },
+     "text": {
+      "en": "While Publit follows your started trip, the lock screen and Dynamic Island keep showing delays, platforms and the next stop.",
+      "de": "Solange Publit deine gestartete Fahrt verfolgt, zeigen Sperrbildschirm und Dynamic Island weiter Verspätungen, Gleise und den nächsten Halt.",
+      "cs": "Dokud Publit sleduje tvou zahájenou cestu, zamčená obrazovka a Dynamic Island dál ukazují zpoždění, nástupiště a příští zastávku.",
+      "el": "Όσο το Publit ακολουθεί το ταξίδι που ξεκίνησες, η οθόνη κλειδώματος και το Dynamic Island συνεχίζουν να δείχνουν καθυστερήσεις, αποβάθρες και την επόμενη στάση.",
+      "es": "Mientras Publit sigue el viaje que has iniciado, la pantalla bloqueada y la Dynamic Island siguen mostrando retrasos, andenes y la próxima parada.",
+      "fr": "Tant que Publit suit le trajet que vous avez démarré, l’écran verrouillé et la Dynamic Island continuent d’afficher retards, quais et prochain arrêt.",
+      "hu": "Amíg a Publit követi az elindított utadat, a zárolási képernyő és a Dynamic Island továbbra is mutatja a késéseket, a vágányokat és a következő megállót.",
+      "it": "Finché Publit segue il viaggio che hai avviato, la schermata di blocco e la Dynamic Island continuano a mostrare ritardi, binari e la prossima fermata.",
+      "nl": "Zolang Publit je gestarte reis volgt, blijven het toegangsscherm en het Dynamic Island vertragingen, sporen en de volgende halte tonen.",
+      "pl": "Dopóki Publit śledzi rozpoczętą podróż, ekran blokady i Dynamic Island nadal pokazują opóźnienia, perony i następny przystanek.",
+      "pt-PT": "Enquanto o Publit segue a viagem que iniciaste, o ecrã bloqueado e a Dynamic Island continuam a mostrar atrasos, linhas e a próxima paragem.",
+      "ro": "Cât timp Publit urmărește călătoria pe care ai pornit-o, ecranul de blocare și Dynamic Island arată în continuare întârzierile, liniile și următoarea stație.",
+      "sv": "Så länge Publit följer resan du har startat fortsätter låsskärmen och Dynamic Island att visa förseningar, spår och nästa hållplats.",
+      "tr": "Publit başlattığın yolculuğu izlediği sürece kilit ekranı ve Dynamic Island gecikmeleri, peronları ve sonraki durağı göstermeye devam eder.",
+      "uk": "Поки Publit стежить за розпочатою поїздкою, екран блокування і Dynamic Island далі показують запізнення, платформи та наступну зупинку."
+     }
+    },
+    {
+     "symbol": "bell.badge",
+     "title": {
+      "en": "Get-off alert you can rely on",
+      "de": "Aussteige-Alarm, auf den Verlass ist",
+      "cs": "Upozornění na výstup, na které je spoleh",
+      "el": "Ειδοποίηση αποβίβασης που δεν σε αφήνει",
+      "es": "Aviso de bajada fiable",
+      "fr": "Une alerte de descente fiable",
+      "hu": "Megbízható leszállási jelzés",
+      "it": "Avviso di discesa affidabile",
+      "nl": "Uitstapmelding waarop je kunt rekenen",
+      "pl": "Alert o wysiadaniu, na którym można polegać",
+      "pt-PT": "Alerta de saída fiável",
+      "ro": "Alertă de coborâre pe care te poți baza",
+      "sv": "Avstigningslarm att lita på",
+      "tr": "Güvenebileceğin inme uyarısı",
+      "uk": "Сповіщення про висадку, на яке можна покластися"
+     },
+     "text": {
+      "en": "The alert by location now also works when you lock the phone well before boarding or have a longer change.",
+      "de": "Der Alarm nach Standort funktioniert jetzt auch, wenn du das iPhone lange vor dem Einsteigen sperrst oder länger umsteigst.",
+      "cs": "Upozornění podle polohy teď funguje i tehdy, když telefon zamkneš dlouho před nástupem nebo máš delší přestup.",
+      "el": "Η ειδοποίηση βάσει τοποθεσίας λειτουργεί τώρα και όταν κλειδώνεις το τηλέφωνο αρκετά πριν επιβιβαστείς ή έχεις μεγαλύτερη μετεπιβίβαση.",
+      "es": "El aviso por ubicación ahora también funciona si bloqueas el teléfono bastante antes de subir o tienes un transbordo más largo.",
+      "fr": "L’alerte par position fonctionne désormais aussi si vous verrouillez le téléphone bien avant de monter ou avez une correspondance plus longue.",
+      "hu": "A hely alapú jelzés mostantól akkor is működik, ha jóval felszállás előtt zárolod a telefont, vagy hosszabb az átszállásod.",
+      "it": "L’avviso in base alla posizione ora funziona anche se blocchi il telefono molto prima di salire o hai un cambio più lungo.",
+      "nl": "De melding op basis van locatie werkt nu ook als je de telefoon ruim voor het instappen vergrendelt of een langere overstap hebt.",
+      "pl": "Alert według lokalizacji działa teraz także wtedy, gdy zablokujesz telefon długo przed wsiadaniem albo masz dłuższą przesiadkę.",
+      "pt-PT": "O alerta por localização agora também funciona se bloqueares o telemóvel bem antes de embarcar ou tiveres um transbordo mais longo.",
+      "ro": "Alerta după localizare funcționează acum și dacă blochezi telefonul cu mult înainte de îmbarcare sau ai o legătură mai lungă.",
+      "sv": "Larmet via plats fungerar nu också när du låser telefonen långt före påstigning eller har ett längre byte.",
+      "tr": "Konuma göre uyarı artık telefonu binmeden epey önce kilitlediğinde veya aktarman uzun sürdüğünde de çalışır.",
+      "uk": "Сповіщення за геопозицією тепер працює й тоді, коли ви блокуєте телефон задовго до посадки або маєте довшу пересадку."
+     }
+    },
+    {
+     "symbol": "arrow.left.arrow.right",
+     "title": {
+      "en": "Live times from the right direction",
+      "de": "Live-Zeiten aus der richtigen Richtung",
+      "cs": "Živé časy ze správného směru",
+      "el": "Ζωντανοί χρόνοι από τη σωστή κατεύθυνση",
+      "es": "Horas en directo del sentido correcto",
+      "fr": "Horaires en direct dans le bon sens",
+      "hu": "Élő idők a jó irányból",
+      "it": "Orari in tempo reale della direzione giusta",
+      "nl": "Live tijden uit de juiste richting",
+      "pl": "Czasy na żywo z właściwego kierunku",
+      "pt-PT": "Horas em direto do sentido certo",
+      "ro": "Ore în timp real din direcția corectă",
+      "sv": "Livetider från rätt riktning",
+      "tr": "Doğru yönden canlı saatler",
+      "uk": "Час наживо з правильного напрямку"
+     },
+     "text": {
+      "en": "A ride no longer takes the delay of the same line going the other way, and reminders follow new live times with the screen locked too.",
+      "de": "Eine Fahrt übernimmt nicht mehr die Verspätung derselben Linie in der Gegenrichtung, und Erinnerungen folgen neuen Live-Zeiten auch bei gesperrtem Bildschirm.",
+      "cs": "Jízda už nepřebírá zpoždění stejné linky v opačném směru a připomenutí se řídí novými živými časy i se zamčenou obrazovkou.",
+      "el": "Μια διαδρομή δεν παίρνει πια την καθυστέρηση της ίδιας γραμμής προς την αντίθετη κατεύθυνση, και οι υπενθυμίσεις ακολουθούν τους νέους ζωντανούς χρόνους και με κλειδωμένη οθόνη.",
+      "es": "Un trayecto ya no toma el retraso de la misma línea en sentido contrario, y los avisos siguen las nuevas horas en directo también con la pantalla bloqueada.",
+      "fr": "Un trajet ne reprend plus le retard de la même ligne dans l’autre sens, et les rappels suivent les nouveaux horaires en direct même écran verrouillé.",
+      "hu": "Egy járat többé nem veszi át ugyanannak a vonalnak az ellenkező irányú késését, és az emlékeztetők zárolt képernyőnél is követik az új élő időket.",
+      "it": "Una corsa non prende più il ritardo della stessa linea nella direzione opposta, e i promemoria seguono i nuovi orari in tempo reale anche a schermo bloccato.",
+      "nl": "Een rit neemt niet langer de vertraging over van dezelfde lijn in de andere richting, en herinneringen volgen nieuwe live tijden ook met vergrendeld scherm.",
+      "pl": "Przejazd nie przejmuje już opóźnienia tej samej linii w przeciwnym kierunku, a przypomnienia podążają za nowymi czasami na żywo także przy zablokowanym ekranie.",
+      "pt-PT": "Uma viagem já não fica com o atraso da mesma linha no sentido oposto, e os lembretes seguem as novas horas em direto também com o ecrã bloqueado.",
+      "ro": "O cursă nu mai preia întârzierea aceleiași linii din sensul opus, iar mementourile urmează noile ore în timp real și cu ecranul blocat.",
+      "sv": "En resa tar inte längre över förseningen från samma linje åt andra hållet, och påminnelser följer nya livetider även med låst skärm.",
+      "tr": "Bir yolculuk artık aynı hattın ters yöndeki gecikmesini almaz ve hatırlatıcılar ekran kilitliyken de yeni canlı saatleri izler.",
+      "uk": "Поїздка більше не отримує запізнення тієї самої лінії у зворотному напрямку, а нагадування зважають на нові дані наживо і за заблокованого екрана."
+     }
+    }
+   ]
+  },
+  {
+   "build": 111,
+   "items": [
+    {
+     "symbol": "chevron.up",
+     "title": {
+      "en": "Earlier connections",
+      "de": "Frühere Verbindungen",
+      "cs": "Dřívější spojení",
+      "el": "Προηγούμενες συνδέσεις",
+      "es": "Opciones anteriores",
+      "fr": "Départs plus tôt",
+      "hu": "Korábbi járatok",
+      "it": "Soluzioni precedenti",
+      "nl": "Eerdere reizen",
+      "pl": "Wcześniejsze połączenia",
+      "pt-PT": "Ligações anteriores",
+      "ro": "Legături mai devreme",
+      "sv": "Tidigare resor",
+      "tr": "Daha erken seferler",
+      "uk": "Раніші рейси"
+     },
+     "text": {
+      "en": "Tap “Earlier connections” above the routes to see the trains before the time you searched for.",
+      "de": "Tippe über den Routen auf „Frühere Verbindungen“, um die Züge vor der gesuchten Zeit zu sehen.",
+      "cs": "Klepněte nahoře na „Dřívější spojení“ a uvidíte spoje před hledaným časem.",
+      "el": "Πατήστε «Προηγούμενες συνδέσεις» πάνω από τις διαδρομές για να δείτε τα δρομολόγια πριν από την ώρα που αναζητήσατε.",
+      "es": "Toca «Opciones anteriores» encima de las rutas para ver los trenes antes de la hora que buscaste.",
+      "fr": "Touchez « Départs plus tôt » au-dessus des itinéraires pour voir les trains avant l’heure recherchée.",
+      "hu": "Koppints az útvonalak felett a „Korábbi járatok” gombra, hogy lásd a keresett idő előtti járatokat.",
+      "it": "Tocca «Soluzioni precedenti» sopra i percorsi per vedere i treni prima dell’orario cercato.",
+      "nl": "Tik boven de routes op ‘Eerdere reizen’ om de treinen vóór de gezochte tijd te zien.",
+      "pl": "Stuknij „Wcześniejsze połączenia” nad trasami, aby zobaczyć pociągi przed szukaną godziną.",
+      "pt-PT": "Toque em «Ligações anteriores» acima dos percursos para ver os comboios antes da hora pesquisada.",
+      "ro": "Atinge „Legături mai devreme” deasupra rutelor ca să vezi trenurile dinaintea orei căutate.",
+      "sv": "Tryck på ”Tidigare resor” ovanför resvägarna för att se tågen före den tid du sökte.",
+      "tr": "Aradığın saatten önceki trenleri görmek için rotaların üstündeki “Daha erken seferler”e dokun.",
+      "uk": "Торкніться «Раніші рейси» над маршрутами, щоб побачити рейси до шуканого часу."
+     }
+    }
+   ]
+  },
+  {
+   "build": 110,
+   "items": [
+    {
+     "symbol": "clock.badge.exclamationmark",
+     "title": {
+      "en": "Late trains stay in the list",
+      "de": "Verspätete Züge bleiben in der Liste",
+      "cs": "Zpožděné vlaky zůstávají v seznamu",
+      "el": "Τα καθυστερημένα τρένα μένουν στη λίστα",
+      "es": "Los trenes con retraso siguen en la lista",
+      "fr": "Les trains en retard restent dans la liste",
+      "hu": "A késő vonatok a listában maradnak",
+      "it": "I treni in ritardo restano nella lista",
+      "nl": "Vertraagde treinen blijven in de lijst",
+      "pl": "Opóźnione pociągi zostają na liście",
+      "pt-PT": "Comboios atrasados ficam na lista",
+      "ro": "Trenurile întârziate rămân în listă",
+      "sv": "Försenade tåg finns kvar i listan",
+      "tr": "Geciken trenler listede kalır",
+      "uk": "Потяги із запізненням лишаються у списку"
+     },
+     "text": {
+      "en": "A late train you can still catch now shows up with its delay, and a refresh no longer shows it on time for a moment.",
+      "de": "Ein verspäteter Zug, den du noch erwischst, erscheint jetzt mit seiner Verspätung, und beim Aktualisieren springt er nicht mehr kurz auf pünktlich.",
+      "cs": "Zpožděný vlak, který ještě stihnete, se teď zobrazí se zpožděním a při obnovení už na chvíli neukazuje, že jede včas.",
+      "el": "Ένα καθυστερημένο τρένο που προλαβαίνετε ακόμα εμφανίζεται τώρα με την καθυστέρησή του, και η ανανέωση δεν το δείχνει πια για λίγο στην ώρα του.",
+      "es": "Un tren con retraso que aún puedes coger aparece ahora con su retraso, y al actualizar ya no se muestra un momento como puntual.",
+      "fr": "Un train en retard que vous pouvez encore prendre apparaît désormais avec son retard, et une actualisation ne l’affiche plus brièvement à l’heure.",
+      "hu": "A késő vonat, amelyet még eléred, most a késésével jelenik meg, és frissítéskor már nem mutatja egy pillanatra pontosnak.",
+      "it": "Un treno in ritardo che puoi ancora prendere ora compare con il suo ritardo, e un aggiornamento non lo mostra più per un attimo in orario.",
+      "nl": "Een vertraagde trein die je nog haalt, staat nu met zijn vertraging in de lijst, en bij verversen springt hij niet meer even op op tijd.",
+      "pl": "Opóźniony pociąg, na który jeszcze zdążysz, pojawia się teraz z opóźnieniem, a odświeżenie nie pokazuje go już na chwilę jako punktualnego.",
+      "pt-PT": "Um comboio atrasado que ainda apanhas aparece agora com o atraso, e ao atualizar já não aparece por instantes a horas.",
+      "ro": "Un tren întârziat pe care îl mai poți prinde apare acum cu întârzierea lui, iar la reîmprospătare nu mai apare o clipă la timp.",
+      "sv": "Ett försenat tåg som du fortfarande hinner med visas nu med sin försening, och en uppdatering visar det inte längre i tid en kort stund.",
+      "tr": "Hâlâ yetişebileceğin geciken bir tren artık gecikmesiyle görünür ve yenilemede bir anlığına zamanında görünmez.",
+      "uk": "Потяг із запізненням, на який ви ще встигаєте, тепер показується із запізненням, а оновлення більше не показує його на мить вчасним."
+     }
+    }
+   ]
+  },
+  {
+   "build": 109,
+   "items": [
+    {
+     "symbol": "clock.arrow.circlepath",
+     "title": {
+      "en": "Leave earlier, still catch it",
+      "de": "Früher los, Anschluss erwischt",
+      "cs": "Vyrazte dřív a stihněte to",
+      "el": "Φύγετε νωρίτερα, προλάβετε",
+      "es": "Sal antes y llega a tiempo",
+      "fr": "Partir plus tôt, ne rien rater",
+      "hu": "Indulj korábban, és eléred",
+      "it": "Parti prima e non perderlo",
+      "nl": "Eerder weg, toch op tijd",
+      "pl": "Wyjdź wcześniej i zdąż",
+      "pt-PT": "Sai mais cedo e apanha-o",
+      "ro": "Pleacă mai devreme și prinde-l",
+      "sv": "Gå tidigare och hinn med",
+      "tr": "Erken çık, yine yetiş",
+      "uk": "Вирушайте раніше й встигніть"
+     },
+     "text": {
+      "en": "If a delay breaks a change before you leave, Publit shows an earlier way that still catches the same train.",
+      "de": "Macht eine Verspätung einen Umstieg schon vor der Abfahrt unmöglich, zeigt Publit einen früheren Weg, mit dem du denselben Zug noch erwischst.",
+      "cs": "Když zpoždění zmaří přestup ještě před odjezdem, Publit ukáže dřívější cestu, se kterou stejný vlak stihnete.",
+      "el": "Αν μια καθυστέρηση χαλάσει μια μετεπιβίβαση πριν ξεκινήσετε, το Publit δείχνει μια νωρίτερη διαδρομή που προλαβαίνει το ίδιο τρένο.",
+      "es": "Si un retraso rompe un transbordo antes de salir, Publit muestra un camino anterior con el que aún llegas al mismo tren.",
+      "fr": "Si un retard fait échouer une correspondance avant votre départ, Publit propose un trajet plus tôt qui attrape quand même le même train.",
+      "hu": "Ha egy késés miatt indulás előtt meghiúsul egy átszállás, a Publit korábbi utat mutat, amellyel ugyanazt a vonatot eléred.",
+      "it": "Se un ritardo fa saltare una coincidenza prima della partenza, Publit mostra un percorso precedente che prende comunque lo stesso treno.",
+      "nl": "Maakt een vertraging een overstap al voor vertrek onmogelijk, dan toont Publit een eerdere route waarmee je dezelfde trein toch haalt.",
+      "pl": "Gdy opóźnienie psuje przesiadkę jeszcze przed wyjściem, Publit pokazuje wcześniejszą drogę, z którą zdążysz na ten sam pociąg.",
+      "pt-PT": "Se um atraso estragar uma ligação antes de saíres, o Publit mostra um caminho mais cedo que ainda apanha o mesmo comboio.",
+      "ro": "Dacă o întârziere strică o legătură înainte să pleci, Publit îți arată un drum mai devreme cu care prinzi totuși același tren.",
+      "sv": "Om en försening förstör ett byte innan du åker visar Publit en tidigare väg som ändå hinner med samma tåg.",
+      "tr": "Bir gecikme yola çıkmadan önce aktarmayı bozarsa Publit, aynı trene yine yetişen daha erken bir yol gösterir.",
+      "uk": "Якщо затримка зриває пересадку ще до виїзду, Publit покаже раніший шлях, з яким ви встигнете на той самий потяг."
+     }
+    }
+   ]
+  },
+  {
+   "build": 108,
+   "items": [
+    {
+     "symbol": "arrow.triangle.branch",
+     "title": {
+      "en": "Plan from your vehicle",
+      "de": "Planen vom Fahrzeug aus",
+      "cs": "Plánování z vozidla",
+      "el": "Σχεδιασμός από το όχημα",
+      "es": "Planifica desde tu vehículo",
+      "fr": "Planifier depuis votre véhicule",
+      "hu": "Tervezés a járműről",
+      "it": "Pianifica dal tuo mezzo",
+      "nl": "Plannen vanuit je voertuig",
+      "pl": "Planuj z pojazdu",
+      "pt-PT": "Planear a partir do veículo",
+      "ro": "Planifică din vehicul",
+      "sv": "Planera från fordonet",
+      "tr": "Araçtan planla",
+      "uk": "Плануйте з транспорту"
+     },
+     "text": {
+      "en": "Already on a tram, bus or train? Open it and tap “Plan from this vehicle”: stay on or change at a stop ahead, with live times (idea: BudapestGO).",
+      "de": "Schon in Tram, Bus oder Zug? Öffne die Fahrt und tippe „Vom Fahrzeug aus planen“: sitzen bleiben oder an einem der nächsten Halte umsteigen, mit Echtzeit (Idee: BudapestGO).",
+      "cs": "Už sedíte v tramvaji, autobusu nebo vlaku? Otevřete jízdu a klepněte na „Plánovat z tohoto vozidla“: zůstaňte sedět, nebo přestupte na některé z dalších zastávek, s aktuálními časy (nápad: BudapestGO).",
+      "el": "Είστε ήδη σε τραμ, λεωφορείο ή τρένο; Ανοίξτε το και πατήστε «Σχεδιασμός από αυτό το όχημα»: μείνετε μέσα ή αλλάξτε σε μια επόμενη στάση, με ζωντανούς χρόνους (ιδέα: BudapestGO).",
+      "es": "¿Ya vas en tranvía, autobús o tren? Ábrelo y toca «Planificar desde este vehículo»: sigue a bordo o haz transbordo en una próxima parada, con horarios en tiempo real (idea: BudapestGO).",
+      "fr": "Déjà dans un tram, un bus ou un train ? Ouvrez-le et touchez « Planifier depuis ce véhicule » : restez à bord ou changez à un prochain arrêt, avec les horaires en temps réel (idée : BudapestGO).",
+      "hu": "Már villamoson, buszon vagy vonaton ül? Nyissa meg a járatot, és koppintson a „Tervezés erről a járműről” gombra: maradjon, vagy szálljon át egy következő megállóban, valós idejű adatokkal (ötlet: BudapestGO).",
+      "it": "Sei già su un tram, un autobus o un treno? Aprilo e tocca «Pianifica da questo mezzo»: resta a bordo o cambia a una prossima fermata, con orari in tempo reale (idea: BudapestGO).",
+      "nl": "Zit je al in een tram, bus of trein? Open de rit en tik op ‘Plannen vanuit dit voertuig’: blijf zitten of stap over bij een volgende halte, met actuele tijden (idee: BudapestGO).",
+      "pl": "Jedziesz już tramwajem, autobusem lub pociągiem? Otwórz kurs i stuknij „Planuj z tego pojazdu”: zostań albo przesiądź się na jednym z kolejnych przystanków, z czasami na żywo (pomysł: BudapestGO).",
+      "pt-PT": "Já vai num elétrico, autocarro ou comboio? Abra-o e toque em «Planear a partir deste veículo»: fique a bordo ou mude numa próxima paragem, com horários em tempo real (ideia: BudapestGO).",
+      "ro": "Ești deja în tramvai, autobuz sau tren? Deschide cursa și atinge „Planifică din acest vehicul”: rămâi sau schimbă la o stație următoare, cu ore în timp real (idee: BudapestGO).",
+      "sv": "Sitter du redan på en spårvagn, buss eller ett tåg? Öppna resan och tryck på ”Planera från det här fordonet”: sitt kvar eller byt vid en kommande hållplats, med realtid (idé: BudapestGO).",
+      "tr": "Zaten tramvayda, otobüste ya da trende misiniz? Seferi açıp “Bu araçtan planla”ya dokunun: araçta kalın ya da sonraki bir durakta aktarma yapın, canlı saatlerle (fikir: BudapestGO).",
+      "uk": "Уже в трамваї, автобусі чи поїзді? Відкрийте рейс і торкніться «Планувати з цього транспорту»: залишайтеся або пересядьте на одній із наступних зупинок, з часом у реальному часі (ідея: BudapestGO)."
+     }
+    }
+   ]
+  },
+  {
+   "build": 107,
+   "items": [
+    {
+     "symbol": "arrow.triangle.turn.up.right.diamond",
+     "title": {
+      "en": "Arrive by: only routes your way",
+      "de": "Ankunft bis: nur in deine Richtung",
+      "cs": "Příjezd do: jen správným směrem",
+      "el": "Άφιξη έως: μόνο προς τη σωστή κατεύθυνση",
+      "es": "Llegar antes de: solo en tu dirección",
+      "fr": "Arriver avant : seulement dans votre sens",
+      "hu": "Érkezés legkésőbb: csak a jó irányban",
+      "it": "Arrivo entro: solo nella tua direzione",
+      "nl": "Aankomen vóór: alleen jouw kant op",
+      "pl": "Przyjazd do: tylko w Twoją stronę",
+      "pt-PT": "Chegar até: só na sua direção",
+      "ro": "Sosire până la: doar în direcția ta",
+      "sv": "Framme senast: bara åt ditt håll",
+      "tr": "En geç varış: yalnızca sizin yönünüzde",
+      "uk": "Прибути до: лише у вашому напрямку"
+     },
+     "text": {
+      "en": "With “Arrive by”, Plan no longer lists a route that runs from your destination back to your start.",
+      "de": "Mit „Ankunft bis“ zeigt Planen keine Route mehr, die vom Ziel zurück zum Start führt.",
+      "cs": "S volbou „Příjezd do“ už Plánování neukáže trasu, která vede z cíle zpět na start.",
+      "el": "Με το «Άφιξη έως», ο Σχεδιασμός δεν δείχνει πια διαδρομή που πηγαίνει από τον προορισμό πίσω στην αφετηρία.",
+      "es": "Con «Llegar antes de», Planificar ya no muestra rutas que van de tu destino de vuelta a tu origen.",
+      "fr": "Avec « Arriver avant », Planifier n’affiche plus d’itinéraire qui va de votre destination vers votre point de départ.",
+      "hu": "Az „Érkezés legkésőbb” beállítással a Tervezés már nem mutat olyan útvonalat, amely a céltól vissza az indulási helyre vezet.",
+      "it": "Con “Arrivo entro”, Pianifica non mostra più percorsi che vanno dalla destinazione di nuovo alla partenza.",
+      "nl": "Met ‘Aankomen vóór’ toont Plannen geen route meer die van je bestemming terug naar je vertrekpunt gaat.",
+      "pl": "Przy opcji „Przyjazd do” Planowanie nie pokazuje już trasy, która prowadzi z celu z powrotem do miejsca startu.",
+      "pt-PT": "Com «Chegar até», Planear já não mostra percursos que vão do destino de volta ao ponto de partida.",
+      "ro": "Cu „Sosire până la”, Planificare nu mai arată rute care merg de la destinație înapoi la punctul de plecare.",
+      "sv": "Med ”Framme senast” visar Planera inte längre rutter som går från målet tillbaka till starten.",
+      "tr": "“En geç varış” ile Planla artık varış noktanızdan başlangıca geri giden rotaları göstermiyor.",
+      "uk": "З опцією «Прибути до» Планування більше не показує маршрут, який веде від пункту призначення назад до початку."
+     }
+    }
+   ]
+  },
+  {
+   "build": 106,
+   "items": [
+    {
+     "symbol": "capsule.portrait",
+     "title": {
+      "en": "Dynamic Island opens again",
+      "de": "Dynamic Island öffnet sich wieder",
+      "cs": "Dynamic Island se znovu otevírá",
+      "el": "Το Dynamic Island ανοίγει ξανά",
+      "es": "La Dynamic Island vuelve a abrirse",
+      "fr": "La Dynamic Island s'ouvre à nouveau",
+      "hu": "A Dynamic Island újra kinyílik",
+      "it": "La Dynamic Island si apre di nuovo",
+      "nl": "Dynamic Island gaat weer open",
+      "pl": "Dynamic Island znów się otwiera",
+      "pt-PT": "A Dynamic Island volta a abrir",
+      "ro": "Dynamic Island se deschide din nou",
+      "sv": "Dynamic Island öppnas igen",
+      "tr": "Dynamic Island yeniden açılıyor",
+      "uk": "Dynamic Island знову відкривається"
+     },
+     "text": {
+      "en": "Hold the Dynamic Island during a trip to see the next step, your vehicle and when you arrive.",
+      "de": "Halte während einer Fahrt die Dynamic Island gedrückt, um den nächsten Schritt, dein Fahrzeug und deine Ankunft zu sehen.",
+      "cs": "Během cesty podržte Dynamic Island a uvidíte další krok, svůj spoj a čas příjezdu.",
+      "el": "Κράτησε πατημένο το Dynamic Island κατά τη διαδρομή για να δεις το επόμενο βήμα, το όχημά σου και πότε φτάνεις.",
+      "es": "Mantén pulsada la Dynamic Island durante un viaje para ver el siguiente paso, tu vehículo y cuándo llegas.",
+      "fr": "Pendant un trajet, maintenez la Dynamic Island pour voir la prochaine étape, votre véhicule et votre heure d'arrivée.",
+      "hu": "Utazás közben tartsd lenyomva a Dynamic Islandet, és látod a következő lépést, a járművedet és az érkezésed idejét.",
+      "it": "Durante un viaggio tieni premuta la Dynamic Island per vedere il prossimo passo, il tuo mezzo e quando arrivi.",
+      "nl": "Houd tijdens een reis de Dynamic Island ingedrukt om de volgende stap, je voertuig en je aankomst te zien.",
+      "pl": "Podczas podróży przytrzymaj Dynamic Island, aby zobaczyć następny krok, swój pojazd i godzinę przyjazdu.",
+      "pt-PT": "Durante uma viagem, mantenha a Dynamic Island premida para ver o próximo passo, o seu veículo e quando chega.",
+      "ro": "În timpul călătoriei, ține apăsat pe Dynamic Island ca să vezi pasul următor, vehiculul tău și când ajungi.",
+      "sv": "Håll in Dynamic Island under en resa för att se nästa steg, ditt fordon och när du är framme.",
+      "tr": "Yolculuk sırasında Dynamic Island'a basılı tutarak sonraki adımı, aracını ve ne zaman varacağını gör.",
+      "uk": "Під час поїздки утримуйте Dynamic Island, щоб побачити наступний крок, свій транспорт і час прибуття."
+     }
+    }
+   ]
+  },
+  {
+   "build": 105,
+   "items": [
+    {
+     "symbol": "figure.walk",
+     "title": {
+      "en": "Faster way while you walk",
+      "de": "Schnellerer Weg beim Gehen",
+      "cs": "Rychlejší cesta během chůze",
+      "el": "Ταχύτερη διαδρομή ενώ περπατάτε",
+      "es": "Una opción más rápida al caminar",
+      "fr": "Plus rapide pendant la marche",
+      "hu": "Gyorsabb út gyaloglás közben",
+      "it": "Più veloce mentre cammini",
+      "nl": "Sneller terwijl je loopt",
+      "pl": "Szybciej w drodze na przystanek",
+      "pt-PT": "Mais rápido enquanto caminha",
+      "ro": "Mai rapid în timp ce mergi",
+      "sv": "Snabbare väg medan du går",
+      "tr": "Yürürken daha hızlı yol",
+      "uk": "Швидший шлях під час ходьби"
+     },
+     "text": {
+      "en": "On the walk to your stop, Publit shows another way that arrives earlier.",
+      "de": "Auf dem Weg zur Haltestelle zeigt Publit eine andere Verbindung, die früher ankommt.",
+      "cs": "Cestou na zastávku Publit ukáže jiné spojení, které dorazí dříve.",
+      "el": "Στον δρόμο προς τη στάση, το Publit δείχνει άλλη διαδρομή που φτάνει νωρίτερα.",
+      "es": "De camino a tu parada, Publit muestra otra opción que llega antes.",
+      "fr": "En marchant vers votre arrêt, Publit montre un autre trajet qui arrive plus tôt.",
+      "hu": "A megálló felé gyalogolva a Publit másik utat mutat, amely korábban érkezik.",
+      "it": "Mentre vai alla fermata, Publit mostra un'altra soluzione che arriva prima.",
+      "nl": "Onderweg naar je halte toont Publit een andere verbinding die eerder aankomt.",
+      "pl": "W drodze na przystanek Publit pokazuje inne połączenie, które dojeżdża wcześniej.",
+      "pt-PT": "A caminho da paragem, a Publit mostra outra ligação que chega mais cedo.",
+      "ro": "În drum spre stație, Publit îți arată altă legătură care ajunge mai devreme.",
+      "sv": "På väg till hållplatsen visar Publit en annan förbindelse som kommer fram tidigare.",
+      "tr": "Durağa yürürken Publit, daha erken varan başka bir bağlantı gösterir.",
+      "uk": "Дорогою до зупинки Publit показує інший маршрут, який прибуває раніше."
+     }
+    },
+    {
+     "symbol": "applewatch",
+     "title": {
+      "en": "Readable on Apple Watch",
+      "de": "Auf der Apple Watch lesbar",
+      "cs": "Čitelné na Apple Watch",
+      "el": "Ευανάγνωστο στο Apple Watch",
+      "es": "Legible en el Apple Watch",
+      "fr": "Lisible sur l'Apple Watch",
+      "hu": "Olvasható az Apple Watchon",
+      "it": "Leggibile su Apple Watch",
+      "nl": "Leesbaar op de Apple Watch",
+      "pl": "Czytelne na Apple Watch",
+      "pt-PT": "Legível no Apple Watch",
+      "ro": "Lizibil pe Apple Watch",
+      "sv": "Läsbart på Apple Watch",
+      "tr": "Apple Watch'ta okunaklı",
+      "uk": "Розбірливо на Apple Watch"
+     },
+     "text": {
+      "en": "Your trip on the Apple Watch now has light text on a dark card.",
+      "de": "Deine Fahrt zeigt auf der Apple Watch jetzt helle Schrift auf dunklem Grund.",
+      "cs": "Vaše jízda má teď na Apple Watch světlý text na tmavé kartě.",
+      "el": "Το ταξίδι σας στο Apple Watch έχει τώρα ανοιχτόχρωμο κείμενο σε σκούρα κάρτα.",
+      "es": "Tu viaje en el Apple Watch tiene ahora texto claro sobre una tarjeta oscura.",
+      "fr": "Votre trajet sur l'Apple Watch s'affiche désormais en texte clair sur une carte sombre.",
+      "hu": "Az utazás az Apple Watchon mostantól világos szöveggel, sötét kártyán jelenik meg.",
+      "it": "Il tuo viaggio su Apple Watch ora ha testo chiaro su una scheda scura.",
+      "nl": "Je reis op de Apple Watch heeft nu lichte tekst op een donkere kaart.",
+      "pl": "Podróż na Apple Watch ma teraz jasny tekst na ciemnej karcie.",
+      "pt-PT": "A sua viagem no Apple Watch tem agora texto claro num cartão escuro.",
+      "ro": "Călătoria ta pe Apple Watch are acum text deschis pe un card închis.",
+      "sv": "Din resa på Apple Watch har nu ljus text på ett mörkt kort.",
+      "tr": "Apple Watch'taki yolculuğun artık koyu kartta açık renkli yazıyla görünüyor.",
+      "uk": "Ваша поїздка на Apple Watch тепер має світлий текст на темній картці."
+     }
+    }
+   ]
+  },
+  {
+   "build": 104,
+   "items": [
+    {
+     "symbol": "door.left.hand.open",
+     "title": {
+      "en": "Exit numbers more often",
+      "de": "Ausgangsnummern öfter",
+      "cs": "Čísla výstupů častěji",
+      "el": "Αριθμοί εξόδων πιο συχνά",
+      "es": "Números de salida más a menudo",
+      "fr": "Numéros de sortie plus souvent",
+      "hu": "Kijáratszámok gyakrabban",
+      "it": "Numeri delle uscite più spesso",
+      "nl": "Vaker uitgangsnummers",
+      "pl": "Numery wyjść częściej",
+      "pt-PT": "Números de saída mais vezes",
+      "ro": "Numerele ieșirilor mai des",
+      "sv": "Utgångsnummer oftare",
+      "tr": "Çıkış numaraları daha sık",
+      "uk": "Номери виходів частіше"
+     },
+     "text": {
+      "en": "Routes and live trips now show the exit number of metro stations more often, also when the walk only passes near the exit.",
+      "de": "Routen und Live-Fahrten zeigen die Ausgangsnummer von U-Bahn-Stationen jetzt öfter, auch wenn der Fußweg nur in der Nähe des Ausgangs vorbeiführt.",
+      "cs": "Trasy a živé jízdy teď častěji ukazují číslo výstupu ze stanic metra, i když cesta pěšky jen vede kolem výstupu.",
+      "el": "Οι διαδρομές και τα ζωντανά ταξίδια δείχνουν τώρα πιο συχνά τον αριθμό εξόδου των σταθμών μετρό, ακόμη κι όταν η διαδρομή με τα πόδια απλώς περνά κοντά από την έξοδο.",
+      "es": "Las rutas y los viajes en directo muestran ahora más a menudo el número de salida de las estaciones de metro, también cuando el camino a pie solo pasa cerca de la salida.",
+      "fr": "Les itinéraires et les trajets en direct affichent désormais plus souvent le numéro de sortie des stations de métro, même quand le trajet à pied passe seulement près de la sortie.",
+      "hu": "Az útvonalak és az élő utak most gyakrabban mutatják a metróállomások kijáratának számát, akkor is, ha a gyalogút csak a kijárat közelében halad el.",
+      "it": "Percorsi e viaggi in diretta mostrano ora più spesso il numero di uscita delle stazioni della metro, anche quando il tragitto a piedi passa solo vicino all'uscita.",
+      "nl": "Routes en live ritten tonen nu vaker het uitgangsnummer van metrostations, ook als de looproute alleen langs de uitgang loopt.",
+      "pl": "Trasy i przejazdy na żywo częściej pokazują teraz numer wyjścia ze stacji metra, także gdy droga pieszo tylko przechodzi obok wyjścia.",
+      "pt-PT": "As rotas e as viagens em direto mostram agora mais vezes o número de saída das estações de metro, também quando o percurso a pé só passa perto da saída.",
+      "ro": "Rutele și călătoriile live arată acum mai des numărul ieșirii din stațiile de metrou, și atunci când drumul pe jos doar trece pe lângă ieșire.",
+      "sv": "Rutter och liveresor visar nu oftare utgångsnumret på tunnelbanestationer, även när promenaden bara går nära utgången.",
+      "tr": "Rotalar ve canlı yolculuklar artık metro istasyonlarının çıkış numarasını daha sık gösteriyor; yürüyüş yolu çıkışın yalnızca yakınından geçse bile.",
+      "uk": "Маршрути й поїздки наживо тепер частіше показують номер виходу зі станцій метро, навіть коли пішохідний шлях лише проходить поруч із виходом."
+     }
+    },
+    {
+     "symbol": "ticket",
+     "title": {
+      "en": "Deleted tickets stay deleted",
+      "de": "Gelöschte Tickets bleiben weg",
+      "cs": "Smazané jízdenky zůstanou smazané",
+      "el": "Τα διαγραμμένα εισιτήρια μένουν διαγραμμένα",
+      "es": "Los billetes borrados siguen borrados",
+      "fr": "Les billets supprimés le restent",
+      "hu": "A törölt jegyek törölve maradnak",
+      "it": "I biglietti eliminati restano eliminati",
+      "nl": "Verwijderde tickets blijven weg",
+      "pl": "Usunięte bilety pozostają usunięte",
+      "pt-PT": "Os bilhetes apagados ficam apagados",
+      "ro": "Biletele șterse rămân șterse",
+      "sv": "Raderade biljetter förblir raderade",
+      "tr": "Silinen biletler silinmiş kalır",
+      "uk": "Видалені квитки більше не з'являються"
+     },
+     "text": {
+      "en": "A ticket you deleted no longer comes back after an update.",
+      "de": "Ein gelöschtes Ticket taucht nach einem Update nicht mehr wieder auf.",
+      "cs": "Smazaná jízdenka se po aktualizaci už nevrátí.",
+      "el": "Ένα εισιτήριο που διαγράψατε δεν επιστρέφει πια μετά από ενημέρωση.",
+      "es": "Un billete que borraste ya no vuelve a aparecer tras una actualización.",
+      "fr": "Un billet supprimé ne revient plus après une mise à jour.",
+      "hu": "A törölt jegy frissítés után már nem jelenik meg újra.",
+      "it": "Un biglietto eliminato non ricompare più dopo un aggiornamento.",
+      "nl": "Een ticket dat je hebt verwijderd, komt na een update niet meer terug.",
+      "pl": "Usunięty bilet nie wraca już po aktualizacji.",
+      "pt-PT": "Um bilhete que apagou já não volta depois de uma atualização.",
+      "ro": "Un bilet pe care l-ai șters nu mai revine după o actualizare.",
+      "sv": "En biljett du har raderat kommer inte tillbaka efter en uppdatering.",
+      "tr": "Sildiğiniz bir bilet güncellemeden sonra artık geri gelmez.",
+      "uk": "Видалений квиток більше не повертається після оновлення."
+     }
+    }
+   ]
+  },
+  {
+   "build": 103,
+   "items": [
+    {
+     "symbol": "map",
+     "title": {
+      "en": "Station map opens again",
+      "de": "Stationskarte geht wieder auf",
+      "cs": "Mapa stanic se znovu otevírá",
+      "el": "Ο χάρτης σταθμών ανοίγει ξανά",
+      "es": "El mapa de estaciones vuelve a abrirse",
+      "fr": "La carte des stations s’ouvre à nouveau",
+      "hu": "Az állomástérkép újra megnyílik",
+      "it": "La mappa delle stazioni si apre di nuovo",
+      "nl": "De stationskaart gaat weer open",
+      "pl": "Mapa stacji znów się otwiera",
+      "pt-PT": "O mapa de estações volta a abrir",
+      "ro": "Harta stațiilor se deschide din nou",
+      "sv": "Stationskartan öppnas igen",
+      "tr": "İstasyon haritası yeniden açılıyor",
+      "uk": "Карта станцій знову відкривається"
+     },
+     "text": {
+      "en": "Pull the list in Nearby far down and let go: the station map opens again, as it should.",
+      "de": "Zieh die Liste in „In der Nähe“ weit nach unten und lass los: Die Stationskarte öffnet sich wieder, wie sie soll.",
+      "cs": "Stáhněte seznam v Okolí hodně dolů a pusťte: mapa stanic se zase otevře, jak má.",
+      "el": "Σύρετε τη λίστα στο Κοντά πολύ προς τα κάτω και αφήστε: ο χάρτης σταθμών ανοίγει ξανά, όπως πρέπει.",
+      "es": "Desliza la lista de Cerca bien hacia abajo y suelta: el mapa de estaciones vuelve a abrirse, como debe.",
+      "fr": "Tirez la liste de À proximité bien vers le bas et relâchez : la carte des stations s’ouvre de nouveau, comme prévu.",
+      "hu": "Húzza le jó messzire a Közelben listáját, és engedje el: az állomástérkép újra megnyílik, ahogy kell.",
+      "it": "Trascina molto in basso la lista di Nelle vicinanze e rilascia: la mappa delle stazioni si apre di nuovo, come previsto.",
+      "nl": "Trek de lijst bij In de buurt ver omlaag en laat los: de stationskaart gaat weer open, zoals het hoort.",
+      "pl": "Przeciągnij listę w W pobliżu daleko w dół i puść: mapa stacji znów się otwiera, tak jak powinna.",
+      "pt-PT": "Puxe bem para baixo a lista de Perto e solte: o mapa de estações volta a abrir, como deve.",
+      "ro": "Trage lista din În apropiere mult în jos și eliberează: harta stațiilor se deschide din nou, cum trebuie.",
+      "sv": "Dra listan i I närheten långt ner och släpp: stationskartan öppnas igen, som den ska.",
+      "tr": "Yakında listesini iyice aşağı çekip bırakın: istasyon haritası olması gerektiği gibi yeniden açılır.",
+      "uk": "Потягніть список у «Поруч» далеко вниз і відпустіть: карта станцій знову відкривається, як і має."
+     }
+    }
+   ]
+  },
+  {
+   "build": 102,
+   "items": [
+    {
+     "symbol": "map",
+     "title": {
+      "en": "Smoother station map",
+      "de": "Stationskarte flüssiger",
+      "cs": "Plynulejší mapa stanic",
+      "el": "Πιο ομαλός χάρτης σταθμών",
+      "es": "Mapa de estaciones más fluido",
+      "fr": "Carte des stations plus fluide",
+      "hu": "Gördülékenyebb állomástérkép",
+      "it": "Mappa delle stazioni più fluida",
+      "nl": "Vloeiendere stationskaart",
+      "pl": "Płynniejsza mapa stacji",
+      "pt-PT": "Mapa de estações mais fluido",
+      "ro": "Hartă a stațiilor mai fluidă",
+      "sv": "Smidigare stationskarta",
+      "tr": "Daha akıcı istasyon haritası",
+      "uk": "Плавніша карта станцій"
+     },
+     "text": {
+      "en": "Pull the list in Nearby far down and let go: the station map opens right out of the map at the top.",
+      "de": "Zieh die Liste in „In der Nähe“ weit nach unten und lass los: Die Stationskarte öffnet sich direkt aus der Karte oben.",
+      "cs": "Stáhněte seznam v části „V okolí“ hodně dolů a pusťte: mapa stanic se otevře přímo z mapy nahoře.",
+      "el": "Τραβήξτε τη λίστα στο «Κοντά» πολύ προς τα κάτω και αφήστε την: ο χάρτης σταθμών ανοίγει απευθείας από τον χάρτη στην κορυφή.",
+      "es": "Desliza la lista de «Cerca» bien hacia abajo y suelta: el mapa de estaciones se abre directamente desde el mapa de arriba.",
+      "fr": "Tirez la liste de « À proximité » bien vers le bas et relâchez : la carte des stations s'ouvre directement depuis la carte en haut.",
+      "hu": "Húzd a „Közelben” listát jó messzire lefelé, és engedd el: az állomástérkép közvetlenül a felső térképből nyílik meg.",
+      "it": "Trascina molto in basso l'elenco in «Nelle vicinanze» e rilascia: la mappa delle stazioni si apre direttamente dalla mappa in alto.",
+      "nl": "Trek de lijst in ‘In de buurt’ ver omlaag en laat los: de stationskaart opent direct vanuit de kaart bovenaan.",
+      "pl": "Przeciągnij listę w „W pobliżu” mocno w dół i puść: mapa stacji otworzy się prosto z mapy u góry.",
+      "pt-PT": "Puxe a lista em «Por perto» bem para baixo e solte: o mapa de estações abre-se diretamente a partir do mapa no topo.",
+      "ro": "Trage lista din „În apropiere” mult în jos și dă drumul: harta stațiilor se deschide direct din harta de sus.",
+      "sv": "Dra listan i ”I närheten” långt ned och släpp: stationskartan öppnas direkt ur kartan överst.",
+      "tr": "Yakında listesini iyice aşağı çekip bırakın: istasyon haritası doğrudan üstteki haritadan açılır.",
+      "uk": "Потягніть список у «Поруч» далеко вниз і відпустіть: карта станцій відкриється просто з карти вгорі."
+     }
+    }
+   ]
+  },
+  {
+   "build": 101,
+   "items": [
+    {
+     "symbol": "mappin.and.ellipse",
+     "title": {
+      "en": "Change where you want",
+      "de": "Umsteigen, wo du willst",
+      "cs": "Přestupuj, kde chceš",
+      "el": "Αλλαγή όπου θέλεις",
+      "es": "Transborda donde quieras",
+      "fr": "Change où tu veux",
+      "hu": "Szállj át, ahol szeretnél",
+      "it": "Cambia dove vuoi",
+      "nl": "Overstappen waar je wilt",
+      "pl": "Przesiadaj się, gdzie chcesz",
+      "pt-PT": "Muda onde quiseres",
+      "ro": "Schimbă unde vrei",
+      "sv": "Byt där du vill",
+      "tr": "İstediğin yerde aktarma yap",
+      "uk": "Пересідайте, де хочете"
+     },
+     "text": {
+      "en": "Open a ride in a route and choose another stop or any place to change; Publit plans the way on from there.",
+      "de": "Öffne eine Fahrt in einer Route und wähle einen anderen Halt oder irgendeinen Ort zum Umsteigen; Publit plant ab dort weiter.",
+      "cs": "Otevři jízdu v trase a vyber jinou zastávku nebo libovolné místo k přestupu; Publit odtud naplánuje další cestu.",
+      "el": "Άνοιξε ένα δρομολόγιο σε μια διαδρομή και διάλεξε άλλη στάση ή οποιοδήποτε μέρος για αλλαγή· το Publit σχεδιάζει τη συνέχεια από εκεί.",
+      "es": "Abre un viaje en una ruta y elige otra parada o cualquier lugar para transbordar; Publit planifica el resto desde allí.",
+      "fr": "Ouvre un trajet dans un itinéraire et choisis un autre arrêt ou n'importe quel lieu pour changer ; Publit planifie la suite depuis là.",
+      "hu": "Nyiss meg egy járatot egy útvonalon, és válassz másik megállót vagy bármilyen helyet az átszálláshoz; a Publit onnan tervezi tovább.",
+      "it": "Apri una corsa in un percorso e scegli un'altra fermata o un luogo qualsiasi per cambiare; Publit pianifica il resto da lì.",
+      "nl": "Open een rit in een route en kies een andere halte of een willekeurige plek om over te stappen; Publit plant vanaf daar verder.",
+      "pl": "Otwórz przejazd na trasie i wybierz inny przystanek lub dowolne miejsce przesiadki; Publit zaplanuje dalszą drogę stamtąd.",
+      "pt-PT": "Abre uma viagem num percurso e escolhe outra paragem ou qualquer local para mudar; o Publit planeia o resto a partir daí.",
+      "ro": "Deschide o cursă dintr-un traseu și alege altă stație sau orice loc pentru schimbare; Publit planifică restul de acolo.",
+      "sv": "Öppna en resa i en rutt och välj en annan hållplats eller valfri plats att byta på; Publit planerar vidare därifrån.",
+      "tr": "Bir rotadaki yolculuğu aç ve aktarma için başka bir durak ya da herhangi bir yer seç; Publit oradan devamını planlar.",
+      "uk": "Відкрийте поїздку в маршруті й виберіть іншу зупинку чи будь-яке місце для пересадки; Publit спланує шлях звідти."
+     }
+    }
+   ]
+  },
+  {
+   "build": 100,
+   "items": [
+    {
+     "symbol": "square.grid.2x2",
+     "title": {
+      "en": "Widgets and complications",
+      "de": "Widgets und Komplikationen",
+      "cs": "Widgety a komplikace",
+      "el": "Widget και επιπλοκές",
+      "es": "Widgets y complicaciones",
+      "fr": "Widgets et complications",
+      "hu": "Widgetek és komplikációk",
+      "it": "Widget e complicazioni",
+      "nl": "Widgets en complicaties",
+      "pl": "Widżety i komplikacje",
+      "pt-PT": "Widgets e complicações",
+      "ro": "Widgeturi și complicații",
+      "sv": "Widgetar och komplikationer",
+      "tr": "Widget'lar ve komplikasyonlar",
+      "uk": "Віджети та ускладнення"
+     },
+     "text": {
+      "en": "Home, Work, your own shortcuts and departures near you, on the Home Screen and on the Apple Watch face.",
+      "de": "Zuhause, Arbeit, eigene Kurzbefehle und Abfahrten in deiner Nähe auf dem Home-Bildschirm und dem Zifferblatt der Apple Watch.",
+      "cs": "Domov, práce, vlastní zkratky a odjezdy v okolí na ploše a na ciferníku Apple Watch.",
+      "el": "Σπίτι, Εργασία, οι συντομεύσεις σας και αναχωρήσεις κοντά σας, στην οθόνη Αφετηρίας και στην πρόσοψη του Apple Watch.",
+      "es": "Casa, Trabajo, tus atajos y las salidas cercanas, en la pantalla de inicio y en la esfera del Apple Watch.",
+      "fr": "Domicile, Travail, vos raccourcis et les départs proches, sur l’écran d’accueil et le cadran de l’Apple Watch.",
+      "hu": "Otthon, Munkahely, saját parancsikonok és közeli indulások a Főképernyőn és az Apple Watch számlapján.",
+      "it": "Casa, Lavoro, le tue scorciatoie e le partenze vicine, nella schermata Home e sul quadrante di Apple Watch.",
+      "nl": "Thuis, Werk, je eigen snelkoppelingen en vertrekken in de buurt, op het beginscherm en de wijzerplaat van de Apple Watch.",
+      "pl": "Dom, praca, własne skróty i odjazdy w pobliżu na ekranie początkowym i tarczy Apple Watch.",
+      "pt-PT": "Casa, Trabalho, os seus atalhos e partidas próximas, no ecrã principal e no mostrador do Apple Watch.",
+      "ro": "Acasă, Serviciu, scurtăturile tale și plecările din apropiere, pe ecranul principal și pe cadranul Apple Watch.",
+      "sv": "Hem, Jobb, egna genvägar och avgångar i närheten, på hemskärmen och på Apple Watch-urtavlan.",
+      "tr": "Ev, İş, kendi kısayollarınız ve yakındaki kalkışlar ana ekranda ve Apple Watch kadranında.",
+      "uk": "Дім, робота, ваші ярлики та відправлення поруч на початковому екрані й циферблаті Apple Watch."
+     }
+    },
+    {
+     "symbol": "star",
+     "title": {
+      "en": "Save connections and lines",
+      "de": "Verbindungen und Linien speichern",
+      "cs": "Ukládejte spojení a linky",
+      "el": "Αποθηκεύστε διαδρομές και γραμμές",
+      "es": "Guarda conexiones y líneas",
+      "fr": "Enregistrez trajets et lignes",
+      "hu": "Ments járatokat és vonalakat",
+      "it": "Salva collegamenti e linee",
+      "nl": "Bewaar verbindingen en lijnen",
+      "pl": "Zapisuj połączenia i linie",
+      "pt-PT": "Guarde ligações e linhas",
+      "ro": "Salvează conexiuni și linii",
+      "sv": "Spara förbindelser och linjer",
+      "tr": "Bağlantıları ve hatları kaydet",
+      "uk": "Зберігайте маршрути й лінії"
+     },
+     "text": {
+      "en": "Save a connection or a line in one direction, and see right away when the next one leaves.",
+      "de": "Speichere eine Verbindung oder eine Linie in einer Richtung und sieh sofort, wann die nächste fährt.",
+      "cs": "Uložte spojení nebo linku v jednom směru a hned uvidíte, kdy jede další.",
+      "el": "Αποθηκεύστε μια διαδρομή ή μια γραμμή προς μία κατεύθυνση και δείτε αμέσως πότε φεύγει η επόμενη.",
+      "es": "Guarda una conexión o una línea en un sentido y ve al instante cuándo sale la próxima.",
+      "fr": "Enregistrez un trajet ou une ligne dans un sens et voyez tout de suite quand part le prochain.",
+      "hu": "Ments egy járatot vagy egy vonalat egy irányban, és rögtön látod, mikor indul a következő.",
+      "it": "Salva un collegamento o una linea in una direzione e vedi subito quando parte il prossimo.",
+      "nl": "Bewaar een verbinding of een lijn in één richting en zie meteen wanneer de volgende vertrekt.",
+      "pl": "Zapisz połączenie lub linię w jednym kierunku i od razu zobacz, kiedy odjeżdża następny.",
+      "pt-PT": "Guarde uma ligação ou uma linha num sentido e veja logo quando parte a próxima.",
+      "ro": "Salvează o conexiune sau o linie într-o direcție și vezi imediat când pleacă următoarea.",
+      "sv": "Spara en förbindelse eller en linje i en riktning och se direkt när nästa går.",
+      "tr": "Bir bağlantıyı veya tek yönde bir hattı kaydedin, bir sonrakinin ne zaman kalktığını hemen görün.",
+      "uk": "Збережіть маршрут або лінію в одному напрямку й одразу бачте, коли наступне відправлення."
+     }
+    },
+    {
+     "symbol": "ticket",
+     "title": {
+      "en": "Wallet passes and your own ticket",
+      "de": "Wallet-Pässe und dein eigenes Ticket",
+      "cs": "Karty Wallet a vlastní jízdenka",
+      "el": "Κάρτες Wallet και το δικό σας εισιτήριο",
+      "es": "Pases de Wallet y tu propio billete",
+      "fr": "Cartes Wallet et votre propre billet",
+      "hu": "Wallet-kártyák és saját jegyed",
+      "it": "Pass Wallet e il tuo biglietto",
+      "nl": "Wallet-passen en je eigen ticket",
+      "pl": "Karty Wallet i twój własny bilet",
+      "pt-PT": "Passes da Wallet e o seu bilhete",
+      "ro": "Carduri Wallet și biletul tău",
+      "sv": "Wallet-kort och din egen biljett",
+      "tr": "Wallet kartları ve kendi biletiniz",
+      "uk": "Картки Wallet і ваш власний квиток"
+     },
+     "text": {
+      "en": "Add tickets from Wallet pass files, and plan your journey around a ticket you already have.",
+      "de": "Füge Tickets aus Wallet-Pass-Dateien hinzu und plane deine Reise rund um ein Ticket, das du schon hast.",
+      "cs": "Přidávejte jízdenky ze souborů karet Wallet a plánujte cestu kolem jízdenky, kterou už máte.",
+      "el": "Προσθέστε εισιτήρια από αρχεία καρτών Wallet και σχεδιάστε το ταξίδι γύρω από ένα εισιτήριο που ήδη έχετε.",
+      "es": "Añade billetes desde archivos de pase de Wallet y planifica tu viaje en torno a un billete que ya tienes.",
+      "fr": "Ajoutez des billets depuis des fichiers Wallet et planifiez votre voyage autour d’un billet que vous avez déjà.",
+      "hu": "Adj hozzá jegyeket Wallet-kártyafájlokból, és tervezd az utad egy meglévő jegyed köré.",
+      "it": "Aggiungi biglietti da file pass Wallet e pianifica il viaggio intorno a un biglietto che hai già.",
+      "nl": "Voeg tickets toe uit Wallet-pasbestanden en plan je reis rond een ticket dat je al hebt.",
+      "pl": "Dodawaj bilety z plików kart Wallet i planuj podróż wokół biletu, który już masz.",
+      "pt-PT": "Adicione bilhetes a partir de ficheiros da Wallet e planeie a viagem à volta de um bilhete que já tem.",
+      "ro": "Adaugă bilete din fișiere de card Wallet și planifică-ți călătoria în jurul unui bilet pe care îl ai deja.",
+      "sv": "Lägg till biljetter från Wallet-kortfiler och planera resan runt en biljett du redan har.",
+      "tr": "Wallet kart dosyalarından bilet ekleyin ve yolculuğunuzu zaten sahip olduğunuz bir bilete göre planlayın.",
+      "uk": "Додавайте квитки з файлів карток Wallet і плануйте подорож навколо квитка, який уже маєте."
+     }
+    }
+   ]
+  },
+  {
+   "build": 99,
+   "items": [
+    {
+     "symbol": "arrow.up.arrow.down",
+     "title": {
+      "en": "Sections in your order",
+      "de": "Abschnitte in deiner Reihenfolge",
+      "cs": "Úseky ve vašem pořadí",
+      "el": "Τμήματα με τη δική σας σειρά",
+      "es": "Tramos en tu orden",
+      "fr": "Les étapes dans votre ordre",
+      "hu": "Szakaszok a te sorrendedben",
+      "it": "Tratte nel tuo ordine",
+      "nl": "Delen in jouw volgorde",
+      "pl": "Odcinki w twojej kolejności",
+      "pt-PT": "Troços pela sua ordem",
+      "ro": "Secțiuni în ordinea ta",
+      "sv": "Delsträckor i din ordning",
+      "tr": "Bölümler senin sıranla",
+      "uk": "Відрізки у вашому порядку"
+     },
+     "text": {
+      "en": "In Plan in sections, hold a place and drag it to put your stops in another order.",
+      "de": "In „In Abschnitten planen“ hältst du einen Ort gedrückt und ziehst ihn, um deine Stopps umzuordnen.",
+      "cs": "V plánování po úsecích podržte místo a přetáhněte ho, abyste změnili pořadí zastávek.",
+      "el": "Στον σχεδιασμό σε τμήματα, κρατήστε πατημένο ένα μέρος και σύρετέ το για να αλλάξετε τη σειρά των στάσεων.",
+      "es": "En Planificar por tramos, mantén pulsado un lugar y arrástralo para cambiar el orden de tus paradas.",
+      "fr": "Dans Planifier par étapes, maintenez un lieu appuyé et faites-le glisser pour changer l’ordre de vos arrêts.",
+      "hu": "A szakaszos tervezésben tarts lenyomva egy helyet, és húzd el a megállók sorrendjének módosításához.",
+      "it": "In Pianifica a tratte, tieni premuto un luogo e trascinalo per cambiare l’ordine delle fermate.",
+      "nl": "Houd in Plannen in delen een plaats ingedrukt en sleep hem om je stops anders te ordenen.",
+      "pl": "W planowaniu odcinkami przytrzymaj miejsce i przeciągnij je, aby zmienić kolejność przystanków.",
+      "pt-PT": "Em Planear por troços, mantenha um local premido e arraste-o para mudar a ordem das paragens.",
+      "ro": "În Planificare pe secțiuni, ține apăsat un loc și trage-l pentru a schimba ordinea opririlor.",
+      "sv": "I Planera i delsträckor håller du in en plats och drar den för att ändra ordningen på dina stopp.",
+      "tr": "Bölümlerle planlamada bir yeri basılı tutup sürükleyerek duraklarının sırasını değiştir.",
+      "uk": "У плануванні відрізками утримуйте місце й перетягніть його, щоб змінити порядок зупинок."
+     }
+    },
+    {
+     "symbol": "percent",
+     "title": {
+      "en": "Chances for every change",
+      "de": "Chancen für jeden Umstieg",
+      "cs": "Šance pro každý přestup",
+      "el": "Πιθανότητες για κάθε μετεπιβίβαση",
+      "es": "Probabilidad de cada transbordo",
+      "fr": "Les chances de chaque correspondance",
+      "hu": "Esély minden átszállásra",
+      "it": "Probabilità per ogni cambio",
+      "nl": "Kans voor elke overstap",
+      "pl": "Szanse na każdą przesiadkę",
+      "pt-PT": "Probabilidade de cada transbordo",
+      "ro": "Șanse pentru fiecare schimbare",
+      "sv": "Chans för varje byte",
+      "tr": "Her aktarma için olasılık",
+      "uk": "Шанси для кожної пересадки"
+     },
+     "text": {
+      "en": "Routes show how likely each change works, also with smart routing turned off.",
+      "de": "Routen zeigen, wie wahrscheinlich jeder Umstieg klappt, auch mit ausgeschaltetem Smart Routing.",
+      "cs": "Trasy ukazují, jak pravděpodobně každý přestup vyjde, i s vypnutým chytrým plánováním.",
+      "el": "Οι διαδρομές δείχνουν πόσο πιθανό είναι να πετύχει κάθε μετεπιβίβαση, ακόμη και με απενεργοποιημένη την έξυπνη δρομολόγηση.",
+      "es": "Las rutas muestran la probabilidad de que salga bien cada transbordo, también con el enrutamiento inteligente desactivado.",
+      "fr": "Les itinéraires indiquent la probabilité de réussir chaque correspondance, même avec l’itinéraire intelligent désactivé.",
+      "hu": "Az útvonalak megmutatják, mennyire valószínű, hogy minden átszállás sikerül, kikapcsolt okos útvonaltervezéssel is.",
+      "it": "I percorsi mostrano quanto è probabile che ogni cambio riesca, anche con il routing intelligente disattivato.",
+      "nl": "Routes laten zien hoe waarschijnlijk elke overstap lukt, ook als slimme routes uit staan.",
+      "pl": "Trasy pokazują, jak prawdopodobne jest powodzenie każdej przesiadki, także przy wyłączonym inteligentnym planowaniu.",
+      "pt-PT": "Os percursos mostram a probabilidade de cada transbordo resultar, mesmo com o encaminhamento inteligente desligado.",
+      "ro": "Rutele arată cât de probabil reușește fiecare schimbare, chiar și cu rutarea inteligentă oprită.",
+      "sv": "Rutter visar hur troligt det är att varje byte fungerar, även med smart ruttplanering avstängd.",
+      "tr": "Rotalar, akıllı rota kapalıyken de her aktarmanın tutma olasılığını gösterir.",
+      "uk": "Маршрути показують, наскільки ймовірно вдасться кожна пересадка, навіть із вимкненою розумною маршрутизацією."
+     }
+    },
+    {
+     "symbol": "map",
+     "title": {
+      "en": "All routes on one map",
+      "de": "Alle Routen auf einer Karte",
+      "cs": "Všechny trasy na jedné mapě",
+      "el": "Όλες οι διαδρομές σε έναν χάρτη",
+      "es": "Todas las rutas en un mapa",
+      "fr": "Tous les itinéraires sur une carte",
+      "hu": "Minden útvonal egy térképen",
+      "it": "Tutti i percorsi su una mappa",
+      "nl": "Alle routes op één kaart",
+      "pl": "Wszystkie trasy na jednej mapie",
+      "pt-PT": "Todos os percursos num mapa",
+      "ro": "Toate rutele pe o singură hartă",
+      "sv": "Alla rutter på en karta",
+      "tr": "Tüm rotalar tek haritada",
+      "uk": "Усі маршрути на одній карті"
+     },
+     "text": {
+      "en": "In Plan, the map button shows every route found on one map, so you can compare where they go.",
+      "de": "In Planen zeigt die Karten-Taste alle gefundenen Routen auf einer Karte, so kannst du vergleichen, wo sie langgehen.",
+      "cs": "V plánování ukáže tlačítko mapy všechny nalezené trasy na jedné mapě, takže je můžete porovnat.",
+      "el": "Στον Σχεδιασμό, το κουμπί του χάρτη δείχνει όλες τις διαδρομές σε έναν χάρτη, ώστε να συγκρίνετε από πού περνούν.",
+      "es": "En Planificar, el botón del mapa muestra todas las rutas encontradas en un mapa para que compares por dónde van.",
+      "fr": "Dans Planifier, le bouton carte affiche tous les itinéraires trouvés sur une seule carte pour comparer leur tracé.",
+      "hu": "A Tervezésben a térkép gomb minden talált útvonalat egy térképen mutat, így összehasonlíthatod, merre mennek.",
+      "it": "In Pianifica, il pulsante mappa mostra tutti i percorsi trovati su una mappa, così puoi confrontare dove passano.",
+      "nl": "In Plannen toont de kaartknop alle gevonden routes op één kaart, zodat je kunt vergelijken waar ze langs gaan.",
+      "pl": "W planowaniu przycisk mapy pokazuje wszystkie znalezione trasy na jednej mapie, aby porównać, którędy prowadzą.",
+      "pt-PT": "Em Planear, o botão do mapa mostra todos os percursos encontrados num mapa, para comparar por onde passam.",
+      "ro": "În Planificare, butonul hartă arată toate rutele găsite pe o singură hartă, ca să compari pe unde trec.",
+      "sv": "I Planera visar kartknappen alla hittade rutter på en karta, så att du kan jämföra var de går.",
+      "tr": "Planla’da harita düğmesi bulunan tüm rotaları tek haritada gösterir, nereden geçtiklerini karşılaştırabilirsin.",
+      "uk": "У плануванні кнопка карти показує всі знайдені маршрути на одній карті, щоб порівняти, куди вони йдуть."
+     }
+    }
+   ]
+  },
+  {
+   "build": 98,
+   "items": [
+    {
+     "symbol": "point.topleft.down.to.point.bottomright.curvepath",
+     "title": {
+      "en": "Plan in sections",
+      "de": "In Abschnitten planen",
+      "cs": "Plánovat po úsecích",
+      "el": "Σχεδιασμός ανά τμήμα",
+      "es": "Planificar por tramos",
+      "fr": "Planifier par sections",
+      "hu": "Tervezés szakaszonként",
+      "it": "Pianifica a tratti",
+      "nl": "In delen plannen",
+      "pl": "Planuj odcinkami",
+      "pt-PT": "Planear por troços",
+      "ro": "Planifică pe secțiuni",
+      "sv": "Planera i delsträckor",
+      "tr": "Bölüm bölüm planla",
+      "uk": "Планувати відрізками"
+     },
+     "text": {
+      "en": "Add stops in between and choose for each section how you travel and which departure you take.",
+      "de": "Füge Zwischenstopps hinzu und wähle für jeden Abschnitt, wie du fährst und welche Abfahrt du nimmst.",
+      "cs": "Přidejte zastávky po cestě a u každého úseku zvolte, jak pojedete a kterým spojem.",
+      "el": "Προσθέστε ενδιάμεσες στάσεις και επιλέξτε για κάθε τμήμα πώς θα ταξιδέψετε και ποια αναχώρηση θα πάρετε.",
+      "es": "Añade paradas intermedias y elige para cada tramo cómo viajas y qué salida tomas.",
+      "fr": "Ajoutez des étapes et choisissez pour chaque section comment vous voyagez et quel départ vous prenez.",
+      "hu": "Adjon hozzá köztes megállókat, és szakaszonként válassza ki, mivel utazik és melyik indulással.",
+      "it": "Aggiungi tappe intermedie e scegli per ogni tratto come viaggi e quale partenza prendi.",
+      "nl": "Voeg tussenstops toe en kies per deel hoe je reist en welk vertrek je neemt.",
+      "pl": "Dodaj przystanki po drodze i wybierz dla każdego odcinka, czym jedziesz i którym odjazdem.",
+      "pt-PT": "Adicione paragens intermédias e escolha para cada troço como viaja e que partida apanha.",
+      "ro": "Adaugă opriri intermediare și alege pentru fiecare porțiune cum călătorești și ce plecare iei.",
+      "sv": "Lägg till stopp på vägen och välj för varje delsträcka hur du reser och vilken avgång du tar.",
+      "tr": "Ara duraklar ekleyin ve her bölüm için nasıl gideceğinizi ve hangi kalkışı kullanacağınızı seçin.",
+      "uk": "Додайте проміжні зупинки й оберіть для кожної ділянки, чим їхати та яким рейсом."
+     }
+    },
+    {
+     "symbol": "door.left.hand.open",
+     "title": {
+      "en": "Your way out",
+      "de": "Dein Weg nach draußen",
+      "cs": "Vaše cesta ven",
+      "el": "Η έξοδός σας",
+      "es": "Tu salida",
+      "fr": "Votre sortie",
+      "hu": "A kijárat",
+      "it": "La tua uscita",
+      "nl": "Jouw uitgang",
+      "pl": "Twoje wyjście",
+      "pt-PT": "A sua saída",
+      "ro": "Ieșirea ta",
+      "sv": "Din väg ut",
+      "tr": "Çıkışınız",
+      "uk": "Ваш вихід"
+     },
+     "text": {
+      "en": "For metro and train rides Publit says where to board and which exit to take; you can also pick your own exit.",
+      "de": "Bei U-Bahn und Zug sagt Publit, wo du einsteigst und welchen Ausgang du nimmst; den Ausgang kannst du auch selbst wählen.",
+      "cs": "U metra a vlaků Publit říká, kam nastoupit a kterým východem jít; východ si můžete zvolit i sami.",
+      "el": "Στο μετρό και στα τρένα το Publit λέει πού να επιβιβαστείτε και ποια έξοδο να πάρετε· μπορείτε να επιλέξετε και δική σας έξοδο.",
+      "es": "En metro y tren, Publit dice dónde subir y qué salida tomar; también puedes elegir tu propia salida.",
+      "fr": "En métro et en train, Publit indique où monter et quelle sortie prendre ; vous pouvez aussi choisir votre sortie.",
+      "hu": "Metrónál és vonatnál a Publit megmondja, hol szálljon fel és melyik kijáratot válassza; a kijáratot saját maga is megadhatja.",
+      "it": "Per metro e treni Publit dice dove salire e quale uscita prendere; puoi anche scegliere tu l’uscita.",
+      "nl": "Bij metro en trein zegt Publit waar je instapt en welke uitgang je neemt; je kunt de uitgang ook zelf kiezen.",
+      "pl": "W metrze i pociągach Publit podpowiada, gdzie wsiąść i którym wyjściem wyjść; wyjście możesz też wybrać samodzielnie.",
+      "pt-PT": "No metro e no comboio, o Publit diz onde embarcar e que saída usar; também pode escolher a sua saída.",
+      "ro": "La metrou și tren, Publit spune unde să urci și ce ieșire să iei; poți alege și tu ieșirea.",
+      "sv": "För tunnelbana och tåg säger Publit var du ska kliva på och vilken utgång du ska ta; du kan också välja utgång själv.",
+      "tr": "Metro ve trenlerde Publit nereden bineceğinizi ve hangi çıkışı kullanacağınızı söyler; çıkışı kendiniz de seçebilirsiniz.",
+      "uk": "Для метро й поїздів Publit підказує, де сідати та яким виходом іти; вихід можна обрати й самостійно."
+     }
+    },
+    {
+     "symbol": "moon.stars",
+     "title": {
+      "en": "Last connection",
+      "de": "Letzte Verbindung",
+      "cs": "Poslední spoj",
+      "el": "Τελευταία σύνδεση",
+      "es": "Última conexión",
+      "fr": "Dernière liaison",
+      "hu": "Utolsó járat",
+      "it": "Ultima corsa",
+      "nl": "Laatste verbinding",
+      "pl": "Ostatnie połączenie",
+      "pt-PT": "Última ligação",
+      "ro": "Ultima legătură",
+      "sv": "Sista förbindelsen",
+      "tr": "Son bağlantı",
+      "uk": "Останнє сполучення"
+     },
+     "text": {
+      "en": "In Plan, the new time option “Last” shows the latest connections that still get you there tonight.",
+      "de": "In Planen zeigt die neue Zeitoption „Letzte“ die letzten Verbindungen, mit denen du heute Nacht noch ankommst.",
+      "cs": "V Plánování ukáže nová volba času „Poslední“ poslední spoje, kterými se tam dnes v noci ještě dostanete.",
+      "el": "Στον Σχεδιασμό, η νέα επιλογή ώρας «Τελευταίο» δείχνει τις τελευταίες συνδέσεις που σας πηγαίνουν ακόμη εκεί απόψε.",
+      "es": "En Planificar, la nueva opción de hora «Último» muestra las últimas conexiones con las que aún llegas esta noche.",
+      "fr": "Dans Planifier, la nouvelle option d’heure « Dernier » montre les dernières correspondances qui vous y amènent encore cette nuit.",
+      "hu": "A Tervezésben az új „Utolsó” időbeállítás megmutatja az utolsó járatokat, amelyekkel ma éjjel még odaér.",
+      "it": "In Pianifica, la nuova opzione di orario “Ultimo” mostra gli ultimi collegamenti con cui arrivi ancora stanotte.",
+      "nl": "In Plannen toont de nieuwe tijdoptie ‘Laatste’ de laatste verbindingen waarmee je er vannacht nog komt.",
+      "pl": "W Planowaniu nowa opcja czasu „Ostatnie” pokazuje ostatnie połączenia, którymi dotrzesz tam jeszcze dziś w nocy.",
+      "pt-PT": "Em Planear, a nova opção de hora «Último» mostra as últimas ligações que ainda o levam lá esta noite.",
+      "ro": "În Planificare, noua opțiune de timp „Ultima” arată ultimele legături cu care mai ajungi acolo în noaptea asta.",
+      "sv": "I Planera visar det nya tidsvalet ”Sista” de sista förbindelserna som fortfarande tar dig dit i natt.",
+      "tr": "Planla’da yeni zaman seçeneği “Son”, bu gece sizi oraya hâlâ ulaştıran son bağlantıları gösterir.",
+      "uk": "У Плануванні новий варіант часу «Останній» показує останні сполучення, якими ще можна дістатися туди цієї ночі."
+     }
+    }
+   ]
+  },
+  {
+   "build": 97,
+   "items": [
+    {
+     "symbol": "arrow.triangle.branch",
+     "title": {
+      "en": "Go on another way",
+      "de": "Anders weiterfahren",
+      "cs": "Pokračovat jinak",
+      "el": "Συνέχεια με άλλο τρόπο",
+      "es": "Seguir de otra forma",
+      "fr": "Continuer autrement",
+      "hu": "Folytatás másképp",
+      "it": "Prosegui in altro modo",
+      "nl": "Anders verder reizen",
+      "pl": "Jedź dalej inaczej",
+      "pt-PT": "Seguir de outra forma",
+      "ro": "Continuă altfel",
+      "sv": "Fortsätt på annat sätt",
+      "tr": "Başka şekilde devam et",
+      "uk": "Їхати далі інакше"
+     },
+     "text": {
+      "en": "Open a ride in a route and choose another way to go on from there; the way up to it stays.",
+      "de": "Öffne in einer Route eine Fahrt und wähle, wie du von dort anders weiterfährst; der Weg bis dahin bleibt.",
+      "cs": "Otevřete v trase jízdu a zvolte, jak odtud pokračovat jinak; cesta až k ní zůstává.",
+      "el": "Άνοιξε μια διαδρομή με όχημα μέσα στη διαδρομή σου και διάλεξε άλλο τρόπο να συνεχίσεις από εκεί· το κομμάτι μέχρι εκεί μένει.",
+      "es": "Abre un trayecto de una ruta y elige otra forma de seguir desde ahí; el camino hasta ese punto no cambia.",
+      "fr": "Ouvrez un trajet dans un itinéraire et choisissez une autre façon de continuer à partir de là ; le début reste inchangé.",
+      "hu": "Nyiss meg egy járatot az útvonalban, és válassz másik folytatást onnan; az addigi út megmarad.",
+      "it": "Apri una corsa in un percorso e scegli un altro modo per proseguire da lì; il tratto precedente resta com’è.",
+      "nl": "Open een rit in een route en kies een andere manier om vanaf daar verder te reizen; de reis tot daar blijft gelijk.",
+      "pl": "Otwórz przejazd w trasie i wybierz inny sposób dalszej jazdy z tego miejsca; wcześniejsza część zostaje.",
+      "pt-PT": "Abre uma viagem numa rota e escolhe outra forma de seguir a partir daí; o percurso até lá mantém-se.",
+      "ro": "Deschide o cursă dintr-o rută și alege altă variantă de a continua de acolo; drumul până acolo rămâne.",
+      "sv": "Öppna en resa i en rutt och välj ett annat sätt att fortsätta därifrån; vägen dit ändras inte.",
+      "tr": "Bir rotadaki yolculuğu aç ve oradan başka şekilde devam etmeyi seç; oraya kadarki yol aynı kalır.",
+      "uk": "Відкрийте поїздку в маршруті та виберіть інший спосіб їхати далі; шлях до неї не змінюється."
+     }
+    },
+    {
+     "symbol": "calendar.badge.clock",
+     "title": {
+      "en": "Appointments as destinations",
+      "de": "Termine als Ziele",
+      "cs": "Schůzky jako cíle",
+      "el": "Ραντεβού ως προορισμοί",
+      "es": "Citas como destinos",
+      "fr": "Rendez-vous comme destinations",
+      "hu": "Időpontok úti célként",
+      "it": "Appuntamenti come destinazioni",
+      "nl": "Afspraken als bestemming",
+      "pl": "Spotkania jako cele",
+      "pt-PT": "Compromissos como destinos",
+      "ro": "Programări ca destinații",
+      "sv": "Möten som resmål",
+      "tr": "Varış noktası olarak randevular",
+      "uk": "Події як пункти призначення"
+     },
+     "text": {
+      "en": "Turn on calendar suggestions and Publit offers routes to your next events that arrive a few minutes early.",
+      "de": "Schalte Kalendervorschläge ein und Publit bietet dir Verbindungen zu deinen nächsten Terminen an, die ein paar Minuten früher ankommen.",
+      "cs": "Zapněte návrhy z kalendáře a Publit nabídne spojení k dalším událostem, která dorazí o pár minut dřív.",
+      "el": "Ενεργοποιήστε τις προτάσεις ημερολογίου και το Publit προσφέρει διαδρομές προς τα επόμενα γεγονότα που φτάνουν λίγα λεπτά νωρίτερα.",
+      "es": "Activa las sugerencias del calendario y Publit te ofrece rutas a tus próximos eventos que llegan unos minutos antes.",
+      "fr": "Activez les suggestions du calendrier et Publit propose des itinéraires vers vos prochains événements, avec quelques minutes d’avance.",
+      "hu": "Kapcsold be a naptárjavaslatokat, és a Publit útvonalakat kínál a következő eseményeidhez, amelyek pár perccel korábban érkeznek.",
+      "it": "Attiva i suggerimenti dal calendario e Publit ti propone percorsi verso i prossimi eventi che arrivano qualche minuto prima.",
+      "nl": "Zet agendasuggesties aan en Publit biedt routes naar je volgende afspraken die een paar minuten eerder aankomen.",
+      "pl": "Włącz sugestie z kalendarza, a Publit zaproponuje trasy do kolejnych wydarzeń, które docierają kilka minut wcześniej.",
+      "pt-PT": "Ative as sugestões do calendário e o Publit oferece percursos para os próximos eventos que chegam alguns minutos antes.",
+      "ro": "Activați sugestiile din calendar și Publit vă oferă rute către următoarele evenimente, care ajung cu câteva minute mai devreme.",
+      "sv": "Slå på kalenderförslag så erbjuder Publit resor till dina nästa händelser som kommer fram några minuter tidigare.",
+      "tr": "Takvim önerilerini açın, Publit sonraki etkinliklerinize birkaç dakika erken varan rotalar sunsun.",
+      "uk": "Увімкніть пропозиції з календаря, і Publit запропонує маршрути до наступних подій, що прибувають на кілька хвилин раніше."
+     }
+    },
+    {
+     "symbol": "train.side.rear.car",
+     "title": {
+      "en": "Without long-distance trains",
+      "de": "Ohne Fernverkehrszüge",
+      "cs": "Bez dálkových vlaků",
+      "el": "Χωρίς τρένα μεγάλων αποστάσεων",
+      "es": "Sin trenes de larga distancia",
+      "fr": "Sans trains grandes lignes",
+      "hu": "Távolsági vonatok nélkül",
+      "it": "Senza treni a lunga percorrenza",
+      "nl": "Zonder langeafstandstreinen",
+      "pl": "Bez pociągów dalekobieżnych",
+      "pt-PT": "Sem comboios de longo curso",
+      "ro": "Fără trenuri de lung parcurs",
+      "sv": "Utan fjärrtåg",
+      "tr": "Uzun mesafe trenleri olmadan",
+      "uk": "Без поїздів далекого сполучення"
+     },
+     "text": {
+      "en": "A new switch in Route options leaves out high-speed, intercity and night trains.",
+      "de": "Ein neuer Schalter in den Routenoptionen lässt Hochgeschwindigkeits-, Intercity- und Nachtzüge weg.",
+      "cs": "Nový přepínač v možnostech trasy vynechá vysokorychlostní, meziměstské a noční vlaky.",
+      "el": "Ένας νέος διακόπτης στις επιλογές διαδρομής εξαιρεί τα τρένα υψηλής ταχύτητας, τα υπεραστικά και τα νυχτερινά.",
+      "es": "Un nuevo interruptor en las opciones de ruta deja fuera los trenes de alta velocidad, interurbanos y nocturnos.",
+      "fr": "Un nouveau réglage dans les options d’itinéraire écarte les trains à grande vitesse, Intercités et de nuit.",
+      "hu": "Az útvonal-beállítások új kapcsolója kihagyja a nagysebességű, az InterCity- és az éjszakai vonatokat.",
+      "it": "Un nuovo interruttore nelle opzioni di percorso esclude i treni ad alta velocità, Intercity e notturni.",
+      "nl": "Een nieuwe schakelaar in de route-opties laat hogesnelheids-, intercity- en nachttreinen weg.",
+      "pl": "Nowy przełącznik w opcjach trasy pomija pociągi dużych prędkości, międzymiastowe i nocne.",
+      "pt-PT": "Um novo interruptor nas opções de rota deixa de fora os comboios de alta velocidade, intercidades e noturnos.",
+      "ro": "Un comutator nou în opțiunile de rută lasă deoparte trenurile de mare viteză, interurbane și de noapte.",
+      "sv": "Ett nytt reglage i ruttalternativen utesluter höghastighetståg, intercitytåg och nattåg.",
+      "tr": "Rota seçeneklerindeki yeni anahtar yüksek hızlı, şehirler arası ve gece trenlerini dışarıda bırakır.",
+      "uk": "Новий перемикач у параметрах маршруту прибирає швидкісні, міжміські та нічні поїзди."
+     }
+    }
+   ]
+  },
+  {
+   "build": 95,
+   "items": [
+    {
+     "symbol": "location.fill",
+     "title": {
+      "en": "Your position, as before",
+      "de": "Dein Standort wie früher",
+      "cs": "Vaše poloha jako dřív",
+      "el": "Η θέση σας, όπως πριν",
+      "es": "Tu posición, como antes",
+      "fr": "Votre position, comme avant",
+      "hu": "A helyzeted, mint régen",
+      "it": "La tua posizione, come prima",
+      "nl": "Je positie, zoals vroeger",
+      "pl": "Twoja pozycja, jak dawniej",
+      "pt-PT": "A sua posição, como antes",
+      "ro": "Poziția ta, ca înainte",
+      "sv": "Din position, som förut",
+      "tr": "Konumun, eskisi gibi",
+      "uk": "Ваше місце, як раніше"
+     },
+     "text": {
+      "en": "The blue dot shows the way you face with a soft beam again, on every map.",
+      "de": "Der blaue Punkt zeigt wieder mit einem weichen Lichtkegel, wohin du schaust, auf jeder Karte.",
+      "cs": "Modrá tečka opět ukazuje jemným kuželem, kam se díváte, na každé mapě.",
+      "el": "Η μπλε κουκκίδα δείχνει ξανά με μια απαλή δέσμη προς τα πού κοιτάτε, σε κάθε χάρτη.",
+      "es": "El punto azul vuelve a mostrar con un haz suave hacia dónde miras, en todos los mapas.",
+      "fr": "Le point bleu montre à nouveau, avec un faisceau doux, la direction dans laquelle vous regardez, sur chaque carte.",
+      "hu": "A kék pont ismét lágy fénykúppal mutatja, merre nézel, minden térképen.",
+      "it": "Il punto blu mostra di nuovo con un fascio morbido dove guardi, su ogni mappa.",
+      "nl": "De blauwe stip laat weer met een zachte lichtbundel zien welke kant je op kijkt, op elke kaart.",
+      "pl": "Niebieska kropka znów pokazuje miękkim stożkiem, w którą stronę patrzysz, na każdej mapie.",
+      "pt-PT": "O ponto azul volta a mostrar com um feixe suave para onde está virado, em todos os mapas.",
+      "ro": "Punctul albastru arată din nou, cu un fascicul discret, încotro privești, pe fiecare hartă.",
+      "sv": "Den blå pricken visar åter med en mjuk ljuskägla åt vilket håll du tittar, på varje karta.",
+      "tr": "Mavi nokta, baktığın yönü yine yumuşak bir ışık hüzmesiyle gösteriyor, her haritada.",
+      "uk": "Синя крапка знову показує м'яким променем, куди ви дивитеся, на кожній мапі."
+     }
+    },
+    {
+     "symbol": "arrow.triangle.swap",
+     "title": {
+      "en": "Changes up close",
+      "de": "Umstiege aus der Nähe",
+      "cs": "Přestupy zblízka",
+      "el": "Μετεπιβιβάσεις από κοντά",
+      "es": "Transbordos de cerca",
+      "fr": "Correspondances de près",
+      "hu": "Átszállások közelről",
+      "it": "Cambi da vicino",
+      "nl": "Overstappen van dichtbij",
+      "pl": "Przesiadki z bliska",
+      "pt-PT": "Transbordos de perto",
+      "ro": "Schimbări de aproape",
+      "sv": "Byten på nära håll",
+      "tr": "Aktarmalar yakından",
+      "uk": "Пересадки зблизька"
+     },
+     "text": {
+      "en": "During a live trip, the change map opens right on the platforms where you get off and board.",
+      "de": "In der Live-Fahrt öffnet die Umstiegskarte direkt bei den Bahnsteigen, wo du aus- und einsteigst.",
+      "cs": "Během živé jízdy se mapa přestupu otevře přímo na nástupištích, kde vystupujete a nastupujete.",
+      "el": "Σε ζωντανή διαδρομή, ο χάρτης μετεπιβίβασης ανοίγει ακριβώς στις αποβάθρες όπου αποβιβάζεστε και επιβιβάζεστε.",
+      "es": "En un viaje en vivo, el mapa del transbordo se abre justo en los andenes donde bajas y subes.",
+      "fr": "Pendant un trajet en direct, la carte de correspondance s’ouvre directement sur les quais où vous descendez et montez.",
+      "hu": "Élő utazás közben az átszállási térkép pont azoknál a peronoknál nyílik meg, ahol leszállsz és felszállsz.",
+      "it": "Durante un viaggio live, la mappa del cambio si apre proprio sui binari dove scendi e sali.",
+      "nl": "Tijdens een live rit opent de overstapkaart direct bij de perrons waar je uit- en instapt.",
+      "pl": "Podczas podróży na żywo mapa przesiadki otwiera się dokładnie przy peronach, gdzie wysiadasz i wsiadasz.",
+      "pt-PT": "Durante uma viagem em direto, o mapa do transbordo abre logo nas plataformas onde sai e entra.",
+      "ro": "În timpul unei călătorii live, harta schimbării se deschide chiar la peroanele unde cobori și urci.",
+      "sv": "Under en liveresa öppnas bytekartan direkt vid plattformarna där du kliver av och på.",
+      "tr": "Canlı yolculukta aktarma haritası, indiğin ve bindiğin perona doğrudan açılıyor.",
+      "uk": "Під час живої поїздки мапа пересадки відкривається просто біля платформ, де ви виходите й сідаєте."
+     }
+    }
+   ]
+  },
+  {
+   "build": 94,
+   "items": [
+    {
+     "symbol": "map",
+     "title": {
+      "en": "Maps scroll along",
+      "de": "Karten scrollen mit",
+      "cs": "Mapy se posouvají s vámi",
+      "el": "Οι χάρτες κυλούν μαζί",
+      "es": "Los mapas se desplazan contigo",
+      "fr": "Les cartes défilent avec",
+      "hu": "A térképek együtt görgetnek",
+      "it": "Le mappe scorrono insieme",
+      "nl": "Kaarten scrollen mee",
+      "pl": "Mapy przewijają się razem",
+      "pt-PT": "Os mapas deslizam junto",
+      "ro": "Hărțile se derulează odată",
+      "sv": "Kartor scrollar med",
+      "tr": "Haritalar birlikte kayıyor",
+      "uk": "Мапи гортаються разом"
+     },
+     "text": {
+      "en": "The map at the top now moves up with the list, so nothing slides under it.",
+      "de": "Die Karte oben geht jetzt mit der Liste nach oben, nichts rutscht mehr darunter.",
+      "cs": "Mapa nahoře se teď posouvá nahoru spolu se seznamem, takže pod ni nic nezajede.",
+      "el": "Ο χάρτης στην κορυφή ανεβαίνει πλέον μαζί με τη λίστα, έτσι τίποτα δεν γλιστράει από κάτω.",
+      "es": "El mapa de arriba ahora sube con la lista, así que nada se desliza por debajo.",
+      "fr": "La carte en haut remonte désormais avec la liste, plus rien ne glisse dessous.",
+      "hu": "A felső térkép most együtt mozog felfelé a listával, így semmi sem csúszik alá.",
+      "it": "La mappa in alto ora sale insieme all'elenco, così niente le scivola sotto.",
+      "nl": "De kaart bovenaan schuift nu mee omhoog met de lijst, er glijdt niets meer onder.",
+      "pl": "Mapa u góry przesuwa się teraz w górę razem z listą, więc nic pod nią nie wjeżdża.",
+      "pt-PT": "O mapa no topo agora sobe com a lista, por isso nada desliza por baixo dele.",
+      "ro": "Harta de sus urcă acum odată cu lista, așa că nimic nu mai alunecă sub ea.",
+      "sv": "Kartan högst upp följer nu med listan uppåt, så inget glider in under den.",
+      "tr": "Üstteki harita artık listeyle birlikte yukarı kayıyor, altına hiçbir şey girmiyor.",
+      "uk": "Мапа вгорі тепер рухається вгору разом зі списком, тож під неї нічого не заїжджає."
+     }
+    },
+    {
+     "symbol": "person.3.fill",
+     "title": {
+      "en": "Community, rearranged",
+      "de": "Community, neu angeordnet",
+      "cs": "Komunita v novém uspořádání",
+      "el": "Κοινότητα, σε νέα διάταξη",
+      "es": "Comunidad, reorganizada",
+      "fr": "Communauté, réorganisée",
+      "hu": "Közösség, új elrendezésben",
+      "it": "Community, riorganizzata",
+      "nl": "Community, opnieuw ingedeeld",
+      "pl": "Społeczność w nowym układzie",
+      "pt-PT": "Comunidade, reorganizada",
+      "ro": "Comunitate, reorganizată",
+      "sv": "Community, ny ordning",
+      "tr": "Topluluk, yeniden düzenlendi",
+      "uk": "Спільнота в новому вигляді"
+     },
+     "text": {
+      "en": "In Settings, voting and supporting Publit sit side by side and are easier to find.",
+      "de": "In den Einstellungen stehen Abstimmen und Publit unterstützen nebeneinander und sind leichter zu finden.",
+      "cs": "V Nastavení jsou hlasování a podpora Publitu vedle sebe a snáz se najdou.",
+      "el": "Στις Ρυθμίσεις, η ψηφοφορία και η υποστήριξη του Publit βρίσκονται δίπλα-δίπλα και εντοπίζονται πιο εύκολα.",
+      "es": "En Ajustes, votar y apoyar Publit están uno al lado del otro y son más fáciles de encontrar.",
+      "fr": "Dans les Réglages, voter et soutenir Publit sont côte à côte et plus faciles à trouver.",
+      "hu": "A Beállításokban a szavazás és a Publit támogatása egymás mellett van, könnyebb megtalálni.",
+      "it": "Nelle Impostazioni, votare e sostenere Publit sono uno accanto all'altro e più facili da trovare.",
+      "nl": "In Instellingen staan stemmen en Publit steunen naast elkaar en zijn makkelijker te vinden.",
+      "pl": "W Ustawieniach głosowanie i wsparcie Publit są obok siebie i łatwiej je znaleźć.",
+      "pt-PT": "Nas Definições, votar e apoiar o Publit estão lado a lado e são mais fáceis de encontrar.",
+      "ro": "În Setări, votul și susținerea Publit stau unul lângă altul și se găsesc mai ușor.",
+      "sv": "I Inställningar ligger röstning och stöd för Publit bredvid varandra och är lättare att hitta.",
+      "tr": "Ayarlar'da oylama ve Publit'i destekleme yan yana duruyor ve bulmak daha kolay.",
+      "uk": "У Налаштуваннях голосування й підтримка Publit стоять поруч, і їх легше знайти."
+     }
+    }
+   ]
+  },
+  {
+   "build": 91,
+   "items": [
+    {
+     "symbol": "map",
+     "title": {
+      "en": "Maps from edge to edge",
+      "de": "Karten von Rand zu Rand",
+      "cs": "Mapy od okraje k okraji",
+      "el": "Χάρτες από άκρη σε άκρη",
+      "es": "Mapas de borde a borde",
+      "fr": "Des cartes bord à bord",
+      "hu": "Térképek széltől szélig",
+      "it": "Mappe da bordo a bordo",
+      "nl": "Kaarten van rand tot rand",
+      "pl": "Mapy od krawędzi do krawędzi",
+      "pt-PT": "Mapas de ponta a ponta",
+      "ro": "Hărți de la margine la margine",
+      "sv": "Kartor från kant till kant",
+      "tr": "Kenardan kenara haritalar",
+      "uk": "Мапи від краю до краю"
+     },
+     "text": {
+      "en": "Nearby, routes, trips and lines show their map across the whole top again, and you can still move and zoom it right there.",
+      "de": "In der Nähe, Verbindungen, Fahrten und Linien zeigen ihre Karte wieder über die ganze Breite oben, und du kannst sie trotzdem direkt dort verschieben und zoomen.",
+      "cs": "V okolí, trasy, jízdy a linky opět ukazují mapu přes celou horní část a stále ji můžete přímo tam posouvat a přibližovat.",
+      "el": "Το Κοντά, οι διαδρομές, τα δρομολόγια και οι γραμμές δείχνουν ξανά τον χάρτη σε όλο το πάνω μέρος και μπορείτε ακόμα να τον μετακινείτε και να κάνετε ζουμ εκεί.",
+      "es": "Cerca, las rutas, los viajes y las líneas vuelven a mostrar el mapa en toda la parte superior, y puedes seguir moviéndolo y haciendo zoom ahí mismo.",
+      "fr": "À proximité, les itinéraires, les trajets et les lignes affichent à nouveau leur carte sur tout le haut, et vous pouvez toujours la déplacer et zoomer sur place.",
+      "hu": "A Közelben, az útvonalak, a járatok és a vonalak ismét a teljes felső részen mutatják a térképet, és továbbra is ott helyben mozgathatod és nagyíthatod.",
+      "it": "Nelle vicinanze, percorsi, corse e linee mostrano di nuovo la mappa su tutta la parte alta, e puoi comunque spostarla e ingrandirla lì.",
+      "nl": "In de buurt, routes, ritten en lijnen tonen hun kaart weer over de hele bovenkant, en je kunt hem nog steeds daar verschuiven en zoomen.",
+      "pl": "W pobliżu, trasy, kursy i linie znów pokazują mapę na całej górze, a nadal możesz ją tam przesuwać i powiększać.",
+      "pt-PT": "Perto, os percursos, as viagens e as linhas voltam a mostrar o mapa em todo o topo, e continua a poder movê-lo e ampliá-lo ali mesmo.",
+      "ro": "În apropiere, rutele, cursele și liniile arată din nou harta pe toată partea de sus, iar tu o poți muta și mări chiar acolo.",
+      "sv": "I närheten, rutter, turer och linjer visar kartan över hela toppen igen, och du kan fortfarande flytta och zooma den direkt där.",
+      "tr": "Yakında, rotalar, seferler ve hatlar haritayı yine üstte tüm genişlikte gösteriyor; onu orada kaydırıp yakınlaştırmaya devam edebilirsin.",
+      "uk": "Поруч, маршрути, поїздки й лінії знову показують мапу на весь верх, і її досі можна пересувати й масштабувати просто там."
+     }
+    },
+    {
+     "symbol": "mappin",
+     "title": {
+      "en": "A better pin on the map",
+      "de": "Eine bessere Stecknadel",
+      "cs": "Lepší špendlík na mapě",
+      "el": "Καλύτερη καρφίτσα στον χάρτη",
+      "es": "Un pin mejor en el mapa",
+      "fr": "Une meilleure épingle sur la carte",
+      "hu": "Jobb gombostű a térképen",
+      "it": "Un segnaposto migliore",
+      "nl": "Een betere speld op de kaart",
+      "pl": "Lepsza pinezka na mapie",
+      "pt-PT": "Um pin melhor no mapa",
+      "ro": "Un pin mai bun pe hartă",
+      "sv": "En bättre nål på kartan",
+      "tr": "Haritada daha iyi bir iğne",
+      "uk": "Краща шпилька на мапі"
+     },
+     "text": {
+      "en": "Choose on map has a new pin that lifts while you move the map, and double-tap to zoom works.",
+      "de": "„Auf Karte wählen“ hat eine neue Stecknadel, die sich beim Verschieben der Karte hebt, und Doppeltippen zum Zoomen funktioniert.",
+      "cs": "Výběr na mapě má nový špendlík, který se při posouvání mapy zvedne, a dvojité klepnutí pro přiblížení funguje.",
+      "el": "Η Επιλογή στον χάρτη έχει νέα καρφίτσα που ανασηκώνεται όσο μετακινείτε τον χάρτη, και το διπλό πάτημα για ζουμ λειτουργεί.",
+      "es": "Elegir en el mapa tiene un pin nuevo que se levanta mientras mueves el mapa, y tocar dos veces para hacer zoom funciona.",
+      "fr": "Choisir sur la carte a une nouvelle épingle qui se soulève quand vous déplacez la carte, et le double-toucher pour zoomer fonctionne.",
+      "hu": "A Kiválasztás a térképen új gombostűt kapott, amely felemelkedik, amíg mozgatod a térképet, és a dupla koppintásos nagyítás működik.",
+      "it": "Scegli sulla mappa ha un nuovo segnaposto che si solleva mentre sposti la mappa, e il doppio tocco per ingrandire funziona.",
+      "nl": "Kiezen op kaart heeft een nieuwe speld die omhoog komt terwijl je de kaart verschuift, en dubbeltikken om te zoomen werkt.",
+      "pl": "Wybór na mapie ma nową pinezkę, która unosi się podczas przesuwania mapy, a dwukrotne stuknięcie powiększa.",
+      "pt-PT": "Escolher no mapa tem um novo pin que se levanta enquanto move o mapa, e tocar duas vezes para ampliar funciona.",
+      "ro": "Alegerea pe hartă are un pin nou care se ridică în timp ce muți harta, iar atingerea dublă pentru zoom funcționează.",
+      "sv": "Välj på kartan har en ny nål som lyfter medan du flyttar kartan, och dubbeltryck för att zooma fungerar.",
+      "tr": "Haritada seç'te, haritayı kaydırırken kalkan yeni bir iğne var ve yakınlaştırmak için çift dokunma çalışıyor.",
+      "uk": "«Вибрати на мапі» має нову шпильку, що піднімається, поки ви пересуваєте мапу, і подвійний дотик для масштабування працює."
+     }
+    }
+   ]
+  },
+  {
+   "build": 90,
+   "items": [
+    {
+     "symbol": "hand.draw",
+     "title": {
+      "en": "Maps you can move",
+      "de": "Karten zum Anfassen",
+      "cs": "Mapy, se kterými pohnete",
+      "el": "Χάρτες που κινούνται",
+      "es": "Mapas que puedes mover",
+      "fr": "Des cartes à manipuler",
+      "hu": "Mozgatható térképek",
+      "it": "Mappe da muovere",
+      "nl": "Kaarten die je kunt bewegen",
+      "pl": "Mapy, które przesuniesz",
+      "pt-PT": "Mapas que pode mover",
+      "ro": "Hărți pe care le poți muta",
+      "sv": "Kartor du kan flytta",
+      "tr": "Hareket ettirilebilen haritalar",
+      "uk": "Мапи, які можна рухати"
+     },
+     "text": {
+      "en": "Move and zoom the maps at the top of Nearby, routes and departures right where they are, and tap a station on Nearby to see its departures.",
+      "de": "Verschiebe und zoome die Karten oben in In der Nähe, bei Routen und Abfahrten direkt dort, und tippe in In der Nähe auf eine Station für ihre Abfahrten.",
+      "cs": "Mapy nahoře v Okolí, u tras a odjezdů posouvejte a přibližujte přímo na místě a klepnutím na stanici v Okolí uvidíte její odjezdy.",
+      "el": "Μετακινήστε και μεγεθύνετε τους χάρτες στην κορυφή του Κοντά, των διαδρομών και των αναχωρήσεων επιτόπου, και πατήστε έναν σταθμό στο Κοντά για τις αναχωρήσεις του.",
+      "es": "Mueve y amplía los mapas de arriba en Cerca, en las rutas y en las salidas ahí mismo, y toca una estación en Cerca para ver sus salidas.",
+      "fr": "Déplacez et zoomez les cartes en haut de À proximité, des itinéraires et des départs sur place, et touchez une station dans À proximité pour voir ses départs.",
+      "hu": "A Közelben, az útvonalak és az indulások tetején lévő térképeket helyben mozgathatod és nagyíthatod, a Közelben pedig egy állomásra koppintva látod az indulásait.",
+      "it": "Sposta e ingrandisci le mappe in cima a Nelle vicinanze, ai percorsi e alle partenze direttamente lì, e tocca una stazione in Nelle vicinanze per vederne le partenze.",
+      "nl": "Verschuif en zoom de kaarten bovenaan In de buurt, routes en vertrekken ter plekke, en tik in In de buurt op een station voor zijn vertrekken.",
+      "pl": "Przesuwaj i powiększaj mapy u góry W pobliżu, tras i odjazdów od razu na miejscu, a w W pobliżu dotknij stacji, by zobaczyć jej odjazdy.",
+      "pt-PT": "Mova e amplie os mapas no topo de Perto, das rotas e das partidas ali mesmo, e toque numa estação em Perto para ver as partidas.",
+      "ro": "Mută și mărește hărțile din partea de sus din În apropiere, la rute și plecări chiar acolo, și atinge o stație în În apropiere pentru plecările ei.",
+      "sv": "Flytta och zooma kartorna högst upp i I närheten, vid rutter och avgångar direkt där, och tryck på en station i I närheten för dess avgångar.",
+      "tr": "Yakında, rotalar ve kalkışların üstündeki haritaları olduğu yerde kaydırıp yakınlaştır; Yakında'da bir istasyona dokunarak kalkışlarını gör.",
+      "uk": "Рухайте й масштабуйте мапи вгорі розділу Поруч, маршрутів і відправлень просто на місці, а в Поруч торкніться станції, щоб побачити її відправлення."
+     }
+    },
+    {
+     "symbol": "figure.walk",
+     "title": {
+      "en": "Walking navigation fixed",
+      "de": "Fußnavigation repariert",
+      "cs": "Opravená pěší navigace",
+      "el": "Η πλοήγηση με τα πόδια διορθώθηκε",
+      "es": "Navegación a pie corregida",
+      "fr": "Navigation à pied corrigée",
+      "hu": "Javított gyalogos navigáció",
+      "it": "Navigazione a piedi corretta",
+      "nl": "Wandelnavigatie hersteld",
+      "pl": "Naprawiona nawigacja piesza",
+      "pt-PT": "Navegação a pé corrigida",
+      "ro": "Navigarea pe jos reparată",
+      "sv": "Gångnavigering fixad",
+      "tr": "Yürüyüş navigasyonu düzeltildi",
+      "uk": "Піша навігація виправлена"
+     },
+     "text": {
+      "en": "Starting a walk now opens the route you just planned, not an old one.",
+      "de": "Ein gestarteter Fußweg öffnet jetzt die gerade geplante Route, keine alte.",
+      "cs": "Spuštění chůze teď otevře právě naplánovanou trasu, ne nějakou starou.",
+      "el": "Η έναρξη διαδρομής με τα πόδια ανοίγει τώρα τη διαδρομή που μόλις σχεδιάσατε, όχι μια παλιά.",
+      "es": "Al empezar a caminar se abre ahora la ruta que acabas de planificar, no una antigua.",
+      "fr": "Démarrer une marche ouvre désormais l'itinéraire que vous venez de planifier, pas un ancien.",
+      "hu": "A gyaloglás indítása most a most tervezett útvonalat nyitja meg, nem egy régit.",
+      "it": "Avviare una camminata ora apre il percorso appena pianificato, non uno vecchio.",
+      "nl": "Een wandeling starten opent nu de route die je net hebt gepland, geen oude.",
+      "pl": "Rozpoczęcie marszu otwiera teraz właśnie zaplanowaną trasę, a nie starą.",
+      "pt-PT": "Iniciar uma caminhada abre agora a rota que acabou de planear, não uma antiga.",
+      "ro": "Pornirea unei plimbări deschide acum ruta tocmai planificată, nu una veche.",
+      "sv": "Att starta en promenad öppnar nu rutten du just planerat, inte en gammal.",
+      "tr": "Yürüyüş başlatmak artık eski bir rotayı değil, az önce planladığın rotayı açıyor.",
+      "uk": "Початок пішої прогулянки тепер відкриває щойно спланований маршрут, а не старий."
+     }
+    }
+   ]
+  },
+  {
+   "build": 89,
+   "items": [
+    {
+     "symbol": "arrow.triangle.swap",
+     "title": {
+      "en": "Honest change chances",
+      "de": "Ehrliche Umstiegs-Chancen",
+      "cs": "Poctivé šance na přestup",
+      "el": "Ειλικρινείς πιθανότητες μετεπιβίβασης",
+      "es": "Probabilidades de transbordo honestas",
+      "fr": "Des correspondances évaluées honnêtement",
+      "hu": "Őszinte átszállási esélyek",
+      "it": "Probabilità di cambio oneste",
+      "nl": "Eerlijke overstapkansen",
+      "pl": "Uczciwe szanse przesiadki",
+      "pt-PT": "Probabilidades de transbordo honestas",
+      "ro": "Șanse de schimbare oneste",
+      "sv": "Ärliga bytessannolikheter",
+      "tr": "Dürüst aktarma olasılıkları",
+      "uk": "Чесні шанси пересадки"
+     },
+     "text": {
+      "en": "Changes get a percentage only where Publit has measured how late the vehicles really run; elsewhere it says Estimate.",
+      "de": "Umstiege bekommen nur dort eine Prozentzahl, wo Publit gemessen hat, wie spät die Fahrzeuge wirklich fahren; sonst steht da Schätzung.",
+      "cs": "Přestupy mají procenta jen tam, kde Publit změřil skutečná zpoždění; jinde uvidíte Odhad.",
+      "el": "Οι μετεπιβιβάσεις δείχνουν ποσοστό μόνο όπου το Publit έχει μετρήσει τις πραγματικές καθυστερήσεις· αλλού γράφει Εκτίμηση.",
+      "es": "Los transbordos solo muestran un porcentaje donde Publit ha medido los retrasos reales; en el resto indica Estimación.",
+      "fr": "Les correspondances n'affichent un pourcentage que là où Publit a mesuré les retards réels ; ailleurs, il indique Estimation.",
+      "hu": "Az átszállásoknál csak ott jelenik meg százalék, ahol a Publit mérte a valódi késéseket; máshol Becslés áll.",
+      "it": "I cambi mostrano una percentuale solo dove Publit ha misurato i ritardi reali dei mezzi; altrove indica Stima.",
+      "nl": "Overstappen krijgen alleen een percentage waar Publit heeft gemeten hoe laat voertuigen echt rijden; elders staat er Schatting.",
+      "pl": "Przesiadki mają procent tylko tam, gdzie Publit zmierzył rzeczywiste opóźnienia; gdzie indziej widać Szacunek.",
+      "pt-PT": "Os transbordos só mostram uma percentagem onde o Publit mediu os atrasos reais; nos outros casos diz Estimativa.",
+      "ro": "Schimbările primesc un procent doar unde Publit a măsurat întârzierile reale; în rest scrie Estimare.",
+      "sv": "Byten får en procentsats bara där Publit har mätt hur sent fordonen faktiskt går; annars står det Uppskattning.",
+      "tr": "Aktarmalar yalnızca Publit'in gerçek gecikmeleri ölçtüğü yerlerde yüzde gösterir; diğer yerlerde Tahmin yazar.",
+      "uk": "Відсоток для пересадки з’являється лише там, де Publit виміряв реальні запізнення; деінде — Оцінка."
+     }
+    },
+    {
+     "symbol": "bell.badge",
+     "title": {
+      "en": "Warned before a change breaks",
+      "de": "Gewarnt, bevor ein Umstieg platzt",
+      "cs": "Varování dřív, než přestup uteče",
+      "el": "Ειδοποίηση πριν χαθεί μια μετεπιβίβαση",
+      "es": "Aviso antes de perder un transbordo",
+      "fr": "Prévenu avant qu'une correspondance ne saute",
+      "hu": "Figyelmeztetés, mielőtt egy átszállás elúszik",
+      "it": "Avvisato prima che un cambio salti",
+      "nl": "Gewaarschuwd voordat een overstap mislukt",
+      "pl": "Ostrzeżenie, zanim przesiadka przepadnie",
+      "pt-PT": "Aviso antes de perder um transbordo",
+      "ro": "Avertizat înainte să pierzi o schimbare",
+      "sv": "Varnad innan ett byte spricker",
+      "tr": "Aktarma kaçmadan önce uyarı",
+      "uk": "Попередження, перш ніж пересадка зірветься"
+     },
+     "text": {
+      "en": "On a started trip Publit rechecks each change with live times and warns you, with alternatives, when it becomes unlikely.",
+      "de": "Auf einer gestarteten Fahrt prüft Publit jeden Umstieg mit Live-Zeiten neu und warnt dich mit Alternativen, wenn er unwahrscheinlich wird.",
+      "cs": "Na spuštěné cestě Publit znovu kontroluje každý přestup podle živých časů a upozorní vás i s alternativami, když začne být nepravděpodobný.",
+      "el": "Σε μια διαδρομή που ξεκινήσατε, το Publit ελέγχει ξανά κάθε μετεπιβίβαση με ζωντανές ώρες και σας ειδοποιεί, με εναλλακτικές, όταν γίνει απίθανη.",
+      "es": "En un viaje iniciado, Publit revisa cada transbordo con horarios en tiempo real y te avisa, con alternativas, si se vuelve improbable.",
+      "fr": "Pendant un trajet démarré, Publit revérifie chaque correspondance avec les horaires en direct et vous prévient, avec des alternatives, si elle devient improbable.",
+      "hu": "Elindított utazásnál a Publit élő időkkel újraellenőriz minden átszállást, és alternatívákkal figyelmeztet, ha valószínűtlenné válik.",
+      "it": "In un viaggio avviato Publit ricontrolla ogni cambio con gli orari in tempo reale e ti avvisa, con alternative, quando diventa improbabile.",
+      "nl": "Tijdens een gestarte reis controleert Publit elke overstap opnieuw met live tijden en waarschuwt je, met alternatieven, als die onwaarschijnlijk wordt.",
+      "pl": "W rozpoczętej podróży Publit sprawdza każdą przesiadkę na bieżąco i ostrzega, podając alternatywy, gdy staje się mało prawdopodobna.",
+      "pt-PT": "Numa viagem iniciada, o Publit volta a verificar cada transbordo com horários em tempo real e avisa-o, com alternativas, quando se torna improvável.",
+      "ro": "Într-o călătorie pornită, Publit reverifică fiecare schimbare cu orele în timp real și te avertizează, cu alternative, când devine puțin probabilă.",
+      "sv": "På en startad resa kontrollerar Publit varje byte med realtid och varnar dig, med alternativ, när det blir osannolikt.",
+      "tr": "Başlatılmış bir yolculukta Publit her aktarmayı canlı saatlerle yeniden kontrol eder ve olasılığı düştüğünde alternatiflerle seni uyarır.",
+      "uk": "Під час розпочатої поїздки Publit перевіряє кожну пересадку за даними в реальному часі й попереджає з альтернативами, коли вона стає малоймовірною."
+     }
+    },
+    {
+     "symbol": "figure.walk",
+     "title": {
+      "en": "Learns how you change",
+      "de": "Lernt, wie du umsteigst",
+      "cs": "Učí se, jak přestupujete",
+      "el": "Μαθαίνει πώς αλλάζετε",
+      "es": "Aprende cómo haces transbordo",
+      "fr": "Apprend comment vous changez",
+      "hu": "Megtanulja, hogyan szállsz át",
+      "it": "Impara come cambi",
+      "nl": "Leert hoe jij overstapt",
+      "pl": "Uczy się, jak się przesiadasz",
+      "pt-PT": "Aprende como faz transbordo",
+      "ro": "Învață cum schimbi",
+      "sv": "Lär sig hur du byter",
+      "tr": "Nasıl aktarma yaptığını öğrenir",
+      "uk": "Вивчає, як ви пересідаєте"
+     },
+     "text": {
+      "en": "Turn on Learn from my trips and Publit learns how long your changes take, on your iPhone only.",
+      "de": "Schalte „Aus meinen Fahrten lernen“ ein und Publit lernt, wie lange deine Umstiege dauern – nur auf deinem iPhone.",
+      "cs": "Zapněte „Učit se z mých cest“ a Publit se naučí, jak dlouho vám trvají přestupy – jen ve vašem iPhonu.",
+      "el": "Ενεργοποιήστε «Μάθηση από τις διαδρομές μου» και το Publit μαθαίνει πόσο διαρκούν οι μετεπιβιβάσεις σας, μόνο στο iPhone σας.",
+      "es": "Activa «Aprender de mis viajes» y Publit aprende cuánto tardan tus transbordos, solo en tu iPhone.",
+      "fr": "Activez « Apprendre de mes trajets » et Publit apprend la durée de vos correspondances, uniquement sur votre iPhone.",
+      "hu": "Kapcsold be a „Tanulás az utazásaimból” opciót, és a Publit megtanulja, mennyi ideig tartanak az átszállásaid – csak az iPhone-odon.",
+      "it": "Attiva «Impara dai miei viaggi» e Publit impara quanto durano i tuoi cambi, solo sul tuo iPhone.",
+      "nl": "Zet ‘Leren van mijn reizen’ aan en Publit leert hoe lang je overstappen duren, alleen op je iPhone.",
+      "pl": "Włącz „Ucz się z moich podróży”, a Publit nauczy się, ile trwają Twoje przesiadki – tylko na iPhonie.",
+      "pt-PT": "Ative «Aprender com as minhas viagens» e o Publit aprende quanto demoram os seus transbordos, só no seu iPhone.",
+      "ro": "Activează „Învață din călătoriile mele” și Publit învață cât durează schimbările tale, doar pe iPhone-ul tău.",
+      "sv": "Slå på ”Lär av mina resor” så lär sig Publit hur lång tid dina byten tar, bara på din iPhone.",
+      "tr": "\"Yolculuklarımdan öğren\"i aç; Publit aktarmalarının ne kadar sürdüğünü yalnızca iPhone'unda öğrenir.",
+      "uk": "Увімкніть «Навчатися з моїх поїздок», і Publit дізнається, скільки тривають ваші пересадки, лише на вашому iPhone."
+     }
+    }
+   ]
+  },
+  {
+   "build": 87,
+   "items": [
+    {
+     "symbol": "location.north.line",
+     "title": {
+      "en": "Clearer live trips",
+      "de": "Klarere Live-Fahrt",
+      "cs": "Přehlednější živá jízda",
+      "el": "Πιο καθαρό ζωντανό ταξίδι",
+      "es": "Viaje en directo más claro",
+      "fr": "Trajet en direct plus clair",
+      "hu": "Áttekinthetőbb élő utazás",
+      "it": "Viaggio live più chiaro",
+      "nl": "Duidelijkere live-reis",
+      "pl": "Czytelniejsza podróż na żywo",
+      "pt-PT": "Viagem em direto mais clara",
+      "ro": "Călătorie live mai clară",
+      "sv": "Tydligare liveresa",
+      "tr": "Daha net canlı yolculuk",
+      "uk": "Зрозуміліша поїздка наживо"
+     },
+     "text": {
+      "en": "Each stage starts at its own place on the map; the whole trip is one tap away under Trip overview.",
+      "de": "Jede Etappe beginnt auf der Karte an ihrem eigenen Ort; die ganze Fahrt ist einen Tipp entfernt unter Fahrtübersicht.",
+      "cs": "Každá etapa začíná na mapě na svém místě; celá jízda je jedním klepnutím v Přehledu jízdy.",
+      "el": "Κάθε σκέλος ξεκινά στη δική του θέση στον χάρτη· όλο το ταξίδι είναι ένα πάτημα μακριά στην Επισκόπηση ταξιδιού.",
+      "es": "Cada etapa empieza en su propio lugar del mapa; el viaje completo está a un toque en Resumen del viaje.",
+      "fr": "Chaque étape commence à son propre endroit sur la carte ; le trajet entier est à un toucher dans Aperçu du trajet.",
+      "hu": "Minden szakasz a saját helyén kezdődik a térképen; a teljes út egy koppintásra van az Út áttekintésében.",
+      "it": "Ogni tappa parte dal suo luogo sulla mappa; l'intero viaggio è a un tocco in Panoramica viaggio.",
+      "nl": "Elke etappe begint op de kaart op zijn eigen plek; de hele reis staat één tik verder onder Reisoverzicht.",
+      "pl": "Każdy etap zaczyna się na mapie we własnym miejscu; cała podróż jest jedno dotknięcie dalej w Przeglądzie podróży.",
+      "pt-PT": "Cada etapa começa no seu próprio local no mapa; a viagem completa está a um toque em Resumo da viagem.",
+      "ro": "Fiecare etapă începe pe hartă în locul ei; întreaga călătorie e la o atingere în Prezentarea călătoriei.",
+      "sv": "Varje etapp börjar på sin egen plats på kartan; hela resan finns ett tryck bort under Resöversikt.",
+      "tr": "Her aşama haritada kendi yerinde başlar; tüm yolculuk Yolculuk özeti'nde bir dokunuş uzakta.",
+      "uk": "Кожен етап починається на мапі у своєму місці; уся поїздка — одним дотиком в Огляді поїздки."
+     }
+    },
+    {
+     "symbol": "list.bullet.rectangle",
+     "title": {
+      "en": "Calmer route list",
+      "de": "Ruhigere Routenliste",
+      "cs": "Klidnější seznam tras",
+      "el": "Πιο ήρεμη λίστα διαδρομών",
+      "es": "Lista de rutas más tranquila",
+      "fr": "Liste d'itinéraires plus calme",
+      "hu": "Nyugodtabb útvonallista",
+      "it": "Elenco percorsi più ordinato",
+      "nl": "Rustigere routelijst",
+      "pl": "Spokojniejsza lista tras",
+      "pt-PT": "Lista de percursos mais calma",
+      "ro": "Listă de rute mai aerisită",
+      "sv": "Lugnare ruttlista",
+      "tr": "Daha sade rota listesi",
+      "uk": "Спокійніший список маршрутів"
+     },
+     "text": {
+      "en": "Every route shows its times, its lines, one line of facts and only the note that matters.",
+      "de": "Jede Route zeigt Zeiten, Linien, eine Zeile mit dem Wichtigsten und nur den Hinweis, der zählt.",
+      "cs": "Každá trasa ukazuje časy, linky, jeden řádek údajů a jen tu poznámku, na které záleží.",
+      "el": "Κάθε διαδρομή δείχνει ώρες, γραμμές, μία γραμμή στοιχείων και μόνο τη σημείωση που μετράει.",
+      "es": "Cada ruta muestra sus horas, sus líneas, una línea de datos y solo el aviso que importa.",
+      "fr": "Chaque itinéraire montre ses horaires, ses lignes, une ligne d'infos et seulement la remarque qui compte.",
+      "hu": "Minden útvonal mutatja az időket, a járatokat, egy sor adatot és csak a fontos megjegyzést.",
+      "it": "Ogni percorso mostra orari, linee, una riga di informazioni e solo l'avviso che conta.",
+      "nl": "Elke route toont tijden, lijnen, één regel feiten en alleen de melding die ertoe doet.",
+      "pl": "Każda trasa pokazuje godziny, linie, jeden wiersz informacji i tylko ważną uwagę.",
+      "pt-PT": "Cada percurso mostra horas, linhas, uma linha de dados e só o aviso que importa.",
+      "ro": "Fiecare rută arată orele, liniile, un rând de informații și doar nota care contează.",
+      "sv": "Varje rutt visar tider, linjer, en rad med fakta och bara den notis som spelar roll.",
+      "tr": "Her rota saatlerini, hatlarını, tek satır bilgiyi ve yalnızca önemli notu gösterir.",
+      "uk": "Кожен маршрут показує час, лінії, один рядок фактів і лише важливу примітку."
+     }
+    },
+    {
+     "symbol": "star",
+     "title": {
+      "en": "Saved trips at a glance",
+      "de": "Gespeicherte Fahrten auf einen Blick",
+      "cs": "Uložené jízdy na první pohled",
+      "el": "Αποθηκευμένα ταξίδια με μια ματιά",
+      "es": "Viajes guardados de un vistazo",
+      "fr": "Trajets enregistrés en un coup d'œil",
+      "hu": "Mentett utak egy pillantással",
+      "it": "Viaggi salvati a colpo d'occhio",
+      "nl": "Opgeslagen reizen in één oogopslag",
+      "pl": "Zapisane podróże na pierwszy rzut oka",
+      "pt-PT": "Viagens guardadas num relance",
+      "ro": "Călătorii salvate dintr-o privire",
+      "sv": "Sparade resor i en blick",
+      "tr": "Kayıtlı yolculuklar bir bakışta",
+      "uk": "Збережені поїздки з першого погляду"
+     },
+     "text": {
+      "en": "Saved trips show their lines like in Plan and open on the route details.",
+      "de": "Gespeicherte Fahrten zeigen ihre Linien wie in Plan und öffnen sich in den Routendetails.",
+      "cs": "Uložené jízdy ukazují své linky jako v Plánu a otevírají se v podrobnostech trasy.",
+      "el": "Τα αποθηκευμένα ταξίδια δείχνουν τις γραμμές τους όπως στο Σχέδιο και ανοίγουν στις λεπτομέρειες διαδρομής.",
+      "es": "Los viajes guardados muestran sus líneas como en Planificar y se abren en los detalles de la ruta.",
+      "fr": "Les trajets enregistrés affichent leurs lignes comme dans Planifier et s'ouvrent sur le détail de l'itinéraire.",
+      "hu": "A mentett utak a Tervezéshez hasonlóan mutatják a járatokat, és az útvonal részleteinél nyílnak meg.",
+      "it": "I viaggi salvati mostrano le linee come in Pianifica e si aprono sui dettagli del percorso.",
+      "nl": "Opgeslagen reizen tonen hun lijnen zoals in Plannen en openen op de routedetails.",
+      "pl": "Zapisane podróże pokazują linie jak w Planowaniu i otwierają się w szczegółach trasy.",
+      "pt-PT": "As viagens guardadas mostram as linhas como em Planear e abrem nos detalhes do percurso.",
+      "ro": "Călătoriile salvate își arată liniile ca în Planificare și se deschid la detaliile rutei.",
+      "sv": "Sparade resor visar sina linjer som i Planera och öppnas på ruttdetaljerna.",
+      "tr": "Kayıtlı yolculuklar hatlarını Planla'daki gibi gösterir ve rota ayrıntılarında açılır.",
+      "uk": "Збережені поїздки показують лінії як у Плані й відкриваються на деталях маршруту."
+     }
+    }
+   ]
+  },
+  {
+   "build": 86,
+   "items": [
+    {
+     "symbol": "map",
+     "title": {
+      "en": "The Nearby map everywhere",
+      "de": "Die Nearby-Karte überall",
+      "cs": "Mapa z okolí všude",
+      "el": "Ο χάρτης του Κοντά παντού",
+      "es": "El mapa de Cerca en todas partes",
+      "fr": "La carte À proximité partout",
+      "hu": "A Közelben térkép mindenhol",
+      "it": "La mappa Nelle vicinanze ovunque",
+      "nl": "De kaart van In de buurt overal",
+      "pl": "Mapa z W pobliżu wszędzie",
+      "pt-PT": "O mapa de Perto em todo o lado",
+      "ro": "Harta din În apropiere peste tot",
+      "sv": "Kartan från I närheten överallt",
+      "tr": "Yakındaki haritası her yerde",
+      "uk": "Мапа «Поруч» усюди"
+     },
+     "text": {
+      "en": "Trips, lines and stations show you with your direction, the stops by name and the location button.",
+      "de": "Fahrten, Linien und Stationen zeigen dich mit Blickrichtung, die Halte mit Namen und den Standort-Knopf.",
+      "cs": "Jízdy, linky a stanice ukazují vás se směrem pohledu, zastávky podle jména a tlačítko polohy.",
+      "el": "Διαδρομές, γραμμές και σταθμοί δείχνουν εσάς με την κατεύθυνσή σας, τις στάσεις με όνομα και το κουμπί τοποθεσίας.",
+      "es": "Trayectos, líneas y estaciones te muestran con tu dirección, las paradas con nombre y el botón de ubicación.",
+      "fr": "Trajets, lignes et stations vous montrent avec votre direction, les arrêts par leur nom et le bouton de position.",
+      "hu": "A járatok, vonalak és állomások mutatják, merre nézel, a megállók nevét és a helymeghatározás gombot.",
+      "it": "Corse, linee e stazioni mostrano te con la tua direzione, le fermate per nome e il pulsante posizione.",
+      "nl": "Ritten, lijnen en stations tonen jou met je kijkrichting, de haltes met naam en de locatieknop.",
+      "pl": "Przejazdy, linie i stacje pokazują ciebie z kierunkiem, przystanki z nazwami i przycisk lokalizacji.",
+      "pt-PT": "Viagens, linhas e estações mostram-no com a sua direção, as paragens pelo nome e o botão de localização.",
+      "ro": "Cursele, liniile și stațiile te arată cu direcția ta, stațiile după nume și butonul de locație.",
+      "sv": "Resor, linjer och stationer visar dig med din riktning, hållplatserna med namn och platsknappen.",
+      "tr": "Seferler, hatlar ve istasyonlar seni yönünle, durakları adlarıyla ve konum düğmesini gösteriyor.",
+      "uk": "Поїздки, лінії та станції показують вас із напрямком, зупинки з назвами й кнопку геопозиції."
+     }
+    }
+   ]
+  },
+  {
+   "build": 85,
+   "items": [
+    {
+     "symbol": "sparkles",
+     "title": {
+      "en": "Your update, explained",
+      "de": "Dein Update, erklärt",
+      "cs": "Vaše aktualizace, vysvětlená",
+      "el": "Η ενημέρωσή σας, εξηγημένη",
+      "es": "Tu actualización, explicada",
+      "fr": "Votre mise à jour, expliquée",
+      "hu": "A frissítésed, elmagyarázva",
+      "it": "Il tuo aggiornamento, spiegato",
+      "nl": "Je update, uitgelegd",
+      "pl": "Twoja aktualizacja, wyjaśniona",
+      "pt-PT": "A sua atualização, explicada",
+      "ro": "Actualizarea ta, explicată",
+      "sv": "Din uppdatering, förklarad",
+      "tr": "Güncellemen, anlatıldı",
+      "uk": "Ваше оновлення, пояснене"
+     },
+     "text": {
+      "en": "Swipe through what's new and try each feature with one tap.",
+      "de": "Wisch durch die Neuerungen und probier jede Funktion mit einem Tipp aus.",
+      "cs": "Projděte si novinky a každou funkci vyzkoušejte jedním klepnutím.",
+      "el": "Σαρώστε τα νέα και δοκιμάστε κάθε λειτουργία με ένα πάτημα.",
+      "es": "Desliza por las novedades y prueba cada función con un toque.",
+      "fr": "Faites défiler les nouveautés et essayez chaque fonction d'un toucher.",
+      "hu": "Lapozz végig az újdonságokon, és próbálj ki mindent egy koppintással.",
+      "it": "Scorri le novità e prova ogni funzione con un tocco.",
+      "nl": "Swipe door wat nieuw is en probeer elke functie met één tik.",
+      "pl": "Przesuń przez nowości i wypróbuj każdą funkcję jednym dotknięciem.",
+      "pt-PT": "Deslize pelas novidades e experimente cada função com um toque.",
+      "ro": "Glisează prin noutăți și încearcă fiecare funcție cu o atingere.",
+      "sv": "Svep genom nyheterna och testa varje funktion med ett tryck.",
+      "tr": "Yeniliklere göz at, her özelliği tek dokunuşla dene.",
+      "uk": "Гортайте новинки й пробуйте кожну функцію одним дотиком."
+     }
+    }
+   ]
+  },
+  {
+   "build": 84,
+   "items": [
+    {
+     "symbol": "car",
+     "title": {
+      "en": "Park & Ride: more stations",
+      "de": "Park & Ride: mehr Bahnhöfe",
+      "cs": "P+R: více nádraží",
+      "el": "Park & Ride: περισσότεροι σταθμοί",
+      "es": "Park & Ride: más estaciones",
+      "fr": "Parking relais : plus de gares",
+      "hu": "P+R: több állomás",
+      "it": "Park & Ride: più stazioni",
+      "nl": "P+R: meer stations",
+      "pl": "Parkuj i jedź: więcej stacji",
+      "pt-PT": "Park & Ride: mais estações",
+      "ro": "Park & Ride: mai multe gări",
+      "sv": "Infartsparkering: fler stationer",
+      "tr": "Park & Ride: daha fazla istasyon",
+      "uk": "Park & Ride: більше станцій"
+     },
+     "text": {
+      "en": "Stations a few minutes further away, for example on another line, now compete too.",
+      "de": "Auch Bahnhöfe ein paar Minuten weiter weg, etwa an einer anderen Linie, kommen jetzt in Frage.",
+      "cs": "Nově se počítá i s nádražími o pár minut dál, třeba na jiné trati.",
+      "el": "Τώρα μετρούν και σταθμοί λίγα λεπτά πιο μακριά, για παράδειγμα σε άλλη γραμμή.",
+      "es": "Ahora también cuentan las estaciones unos minutos más lejos, por ejemplo en otra línea.",
+      "fr": "Les gares quelques minutes plus loin, par exemple sur une autre ligne, sont désormais aussi prises en compte.",
+      "hu": "Már a néhány perccel távolabbi állomások is számítanak, például egy másik vonalon.",
+      "it": "Ora contano anche le stazioni qualche minuto più lontane, ad esempio su un'altra linea.",
+      "nl": "Stations een paar minuten verder, bijvoorbeeld aan een andere lijn, tellen nu ook mee.",
+      "pl": "Teraz liczą się też stacje kilka minut dalej, np. na innej linii.",
+      "pt-PT": "Agora também contam estações a alguns minutos mais longe, por exemplo noutra linha.",
+      "ro": "Acum contează și gările aflate cu câteva minute mai departe, de exemplu pe altă linie.",
+      "sv": "Nu räknas även stationer några minuter längre bort, till exempel på en annan linje.",
+      "tr": "Artık birkaç dakika daha uzaktaki istasyonlar da, örneğin başka bir hatta, hesaba katılıyor.",
+      "uk": "Тепер враховуються й станції на кілька хвилин далі, наприклад на іншій лінії."
+     }
+    }
+   ]
+  },
+  {
+   "build": 83,
+   "items": [
+    {
+     "symbol": "bell.badge",
+     "title": {
+      "en": "Get off on time",
+      "de": "Pünktlich aussteigen",
+      "cs": "Vystupte včas",
+      "el": "Κατεβείτε έγκαιρα",
+      "es": "Baja a tiempo",
+      "fr": "Descendez à temps",
+      "hu": "Szállj le időben",
+      "it": "Scendi in tempo",
+      "nl": "Op tijd uitstappen",
+      "pl": "Wysiądź na czas",
+      "pt-PT": "Saia a tempo",
+      "ro": "Coboară la timp",
+      "sv": "Kliv av i tid",
+      "tr": "Zamanında in",
+      "uk": "Виходьте вчасно"
+     },
+     "text": {
+      "en": "On a started trip Publit follows your ride and alerts you one stop before yours.",
+      "de": "Bei einer gestarteten Fahrt verfolgt Publit deine Fahrt und erinnert dich eine Station vor deiner.",
+      "cs": "Při spuštěné cestě Publit sleduje vaši jízdu a upozorní vás zastávku před tou vaší.",
+      "el": "Σε μια διαδρομή που ξεκινήσατε, το Publit παρακολουθεί τη διαδρομή σας και σας ειδοποιεί μία στάση πριν από τη δική σας.",
+      "es": "En un viaje iniciado, Publit sigue tu trayecto y te avisa una parada antes de la tuya.",
+      "fr": "Pendant un trajet démarré, Publit suit votre parcours et vous prévient un arrêt avant le vôtre.",
+      "hu": "Elindított utazásnál a Publit követi az utat, és egy megállóval előtte szól.",
+      "it": "In un viaggio avviato Publit segue il tuo percorso e ti avvisa una fermata prima della tua.",
+      "nl": "Bij een gestarte reis volgt Publit je rit en waarschuwt je één halte voor de jouwe.",
+      "pl": "Podczas rozpoczętej podróży Publit śledzi przejazd i przypomina przystanek przed Twoim.",
+      "pt-PT": "Numa viagem iniciada, a Publit acompanha o percurso e avisa-o uma paragem antes da sua.",
+      "ro": "La o călătorie pornită, Publit îți urmărește drumul și te anunță cu o stație înainte de a ta.",
+      "sv": "Under en startad resa följer Publit din färd och påminner dig en hållplats före din.",
+      "tr": "Başlatılan yolculukta Publit yolculuğunu izler ve durağından bir önce seni uyarır.",
+      "uk": "Під час розпочатої поїздки Publit стежить за маршрутом і нагадує за одну зупинку до вашої."
+     }
+    },
+    {
+     "symbol": "scope",
+     "title": {
+      "en": "Track your vehicle",
+      "de": "Fahrzeug verfolgen",
+      "cs": "Sledujte své vozidlo",
+      "el": "Παρακολουθήστε το όχημά σας",
+      "es": "Sigue tu vehículo",
+      "fr": "Suivez votre véhicule",
+      "hu": "Kövesd a járművet",
+      "it": "Segui il tuo veicolo",
+      "nl": "Volg je voertuig",
+      "pl": "Śledź swój pojazd",
+      "pt-PT": "Acompanhe o seu veículo",
+      "ro": "Urmărește-ți vehiculul",
+      "sv": "Följ ditt fordon",
+      "tr": "Aracını izle",
+      "uk": "Стежте за транспортом"
+     },
+     "text": {
+      "en": "Follow a departure on the map and see where its position comes from.",
+      "de": "Verfolge eine Abfahrt auf der Karte und sieh, woher ihre Position kommt.",
+      "cs": "Sledujte odjezd na mapě a podívejte se, odkud pochází jeho poloha.",
+      "el": "Ακολουθήστε μια αναχώρηση στον χάρτη και δείτε από πού προέρχεται η θέση της.",
+      "es": "Sigue una salida en el mapa y mira de dónde viene su posición.",
+      "fr": "Suivez un départ sur la carte et voyez d’où vient sa position.",
+      "hu": "Kövess egy indulást a térképen, és nézd meg, honnan származik a helyzete.",
+      "it": "Segui una partenza sulla mappa e scopri da dove viene la sua posizione.",
+      "nl": "Volg een vertrek op de kaart en zie waar de positie vandaan komt.",
+      "pl": "Śledź odjazd na mapie i zobacz, skąd pochodzi jego pozycja.",
+      "pt-PT": "Siga uma partida no mapa e veja de onde vem a posição.",
+      "ro": "Urmărește o plecare pe hartă și vezi de unde vine poziția ei.",
+      "sv": "Följ en avgång på kartan och se var positionen kommer ifrån.",
+      "tr": "Bir kalkışı haritada izle ve konumunun nereden geldiğini gör.",
+      "uk": "Стежте за відправленням на мапі й дивіться, звідки його розташування."
+     }
+    },
+    {
+     "symbol": "figure.walk",
+     "title": {
+      "en": "Easier on foot",
+      "de": "Einfacher zu Fuß",
+      "cs": "Snazší chůze",
+      "el": "Πιο εύκολα με τα πόδια",
+      "es": "Más fácil a pie",
+      "fr": "Plus simple à pied",
+      "hu": "Könnyebben gyalog",
+      "it": "Più facile a piedi",
+      "nl": "Makkelijker te voet",
+      "pl": "Łatwiej pieszo",
+      "pt-PT": "Mais fácil a pé",
+      "ro": "Mai ușor pe jos",
+      "sv": "Enklare till fots",
+      "tr": "Yürürken daha kolay",
+      "uk": "Простіше пішки"
+     },
+     "text": {
+      "en": "Start walking navigation in one tap, or pick From and To right on the map.",
+      "de": "Starte die Fußweg-Navigation mit einem Tipp oder wähle Von und Nach direkt auf der Karte.",
+      "cs": "Spusťte pěší navigaci jedním klepnutím nebo vyberte Odkud a Kam přímo na mapě.",
+      "el": "Ξεκινήστε την πλοήγηση με τα πόδια με ένα πάτημα ή επιλέξτε Από και Προς απευθείας στον χάρτη.",
+      "es": "Inicia la navegación a pie con un toque o elige Origen y Destino en el mapa.",
+      "fr": "Lancez le guidage à pied d’un geste ou choisissez Départ et Arrivée directement sur la carte.",
+      "hu": "Indítsd a gyalogos navigációt egy koppintással, vagy válaszd ki a Honnan és Hová pontot a térképen.",
+      "it": "Avvia la navigazione a piedi con un tocco o scegli Da e A direttamente sulla mappa.",
+      "nl": "Start wandelnavigatie met één tik, of kies Van en Naar direct op de kaart.",
+      "pl": "Uruchom nawigację pieszą jednym stuknięciem lub wybierz Skąd i Dokąd na mapie.",
+      "pt-PT": "Inicie a navegação a pé com um toque ou escolha De e Para diretamente no mapa.",
+      "ro": "Pornește navigarea pe jos dintr-o atingere sau alege De la și Până la direct pe hartă.",
+      "sv": "Starta gångnavigering med ett tryck eller välj Från och Till direkt på kartan.",
+      "tr": "Yürüyüş navigasyonunu tek dokunuşla başlat ya da Nereden ve Nereye'yi haritada seç.",
+      "uk": "Запускайте пішу навігацію одним дотиком або вибирайте Звідки й Куди прямо на мапі."
+     }
+    }
+   ]
+  },
+  {
+   "build": 82,
+   "items": [
+    {
+     "symbol": "ticket",
+     "title": {
+      "en": "Routes for your ticket",
+      "de": "Routen für dein Ticket",
+      "cs": "Trasy pro tvou jízdenku",
+      "el": "Διαδρομές για το εισιτήριό σας",
+      "es": "Rutas para tu billete",
+      "fr": "Itinéraires pour votre titre",
+      "hu": "Útvonalak a jegyedhez",
+      "it": "Percorsi per il tuo biglietto",
+      "nl": "Routes voor je kaartje",
+      "pl": "Trasy dla twojego biletu",
+      "pt-PT": "Rotas para o seu bilhete",
+      "ro": "Rute pentru biletul tău",
+      "sv": "Rutter för din biljett",
+      "tr": "Biletine göre rotalar",
+      "uk": "Маршрути для вашого квитка"
+     },
+     "text": {
+      "en": "Choose Deutschlandticket, KlimaTicket, GA and more in Route options; routes stay within what they cover.",
+      "de": "Wähle Deutschlandticket, KlimaTicket, GA und mehr in den Routenoptionen; Routen bleiben in ihrem Geltungsbereich.",
+      "cs": "Vyber Deutschlandticket, KlimaTicket, GA a další v možnostech trasy; trasy zůstanou v jejich platnosti.",
+      "el": "Επιλέξτε Deutschlandticket, KlimaTicket, GA και άλλα στις επιλογές διαδρομής· οι διαδρομές μένουν στην ισχύ τους.",
+      "es": "Elige Deutschlandticket, KlimaTicket, GA y más en Opciones de ruta; las rutas se quedan dentro de su validez.",
+      "fr": "Choisissez Deutschlandticket, KlimaTicket, AG et plus dans Options d’itinéraire ; les itinéraires restent dans leur validité.",
+      "hu": "Válaszd a Deutschlandticketet, KlimaTicketet, GA-t és másokat az útvonal-beállításokban; az útvonalak az érvényességükön belül maradnak.",
+      "it": "Scegli Deutschlandticket, KlimaTicket, AG e altri nelle opzioni del percorso; i percorsi restano nella loro validità.",
+      "nl": "Kies Deutschlandticket, KlimaTicket, GA en meer in Route-opties; routes blijven binnen hun geldigheid.",
+      "pl": "Wybierz Deutschlandticket, KlimaTicket, GA i inne w opcjach trasy; trasy pozostają w ich zakresie ważności.",
+      "pt-PT": "Escolha Deutschlandticket, KlimaTicket, GA e outros nas opções de rota; as rotas ficam dentro da sua validade.",
+      "ro": "Alege Deutschlandticket, KlimaTicket, GA și altele în opțiunile rutei; rutele rămân în aria lor de valabilitate.",
+      "sv": "Välj Deutschlandticket, KlimaTicket, GA med flera i Ruttalternativ; rutterna håller sig inom giltigheten.",
+      "tr": "Rota seçeneklerinden Deutschlandticket, KlimaTicket, GA ve daha fazlasını seç; rotalar geçerlilik alanında kalır.",
+      "uk": "Виберіть Deutschlandticket, KlimaTicket, GA та інші в параметрах маршруту; маршрути залишаються в межах їх дії."
+     }
+    },
+    {
+     "symbol": "map",
+     "title": {
+      "en": "Regional KlimaTickets",
+      "de": "Regionale KlimaTickets",
+      "cs": "Regionální KlimaTickety",
+      "el": "Περιφερειακά KlimaTicket",
+      "es": "KlimaTickets regionales",
+      "fr": "KlimaTickets régionaux",
+      "hu": "Regionális KlimaTicketek",
+      "it": "KlimaTicket regionali",
+      "nl": "Regionale KlimaTickets",
+      "pl": "Regionalne KlimaTickety",
+      "pt-PT": "KlimaTickets regionais",
+      "ro": "KlimaTicket-uri regionale",
+      "sv": "Regionala KlimaTickets",
+      "tr": "Bölgesel KlimaTicket'lar",
+      "uk": "Регіональні KlimaTicket"
+     },
+     "text": {
+      "en": "VOR, Vienna and each state's ticket only use rides in their region.",
+      "de": "VOR, Wien und die Tickets der Bundesländer nutzen nur Fahrten in ihrer Region.",
+      "cs": "VOR, Vídeň a jízdenky spolkových zemí používají jen jízdy ve svém regionu.",
+      "el": "Τα VOR, Βιέννη και τα εισιτήρια κάθε κρατιδίου χρησιμοποιούν μόνο μετακινήσεις στην περιοχή τους.",
+      "es": "VOR, Viena y el billete de cada estado solo usan trayectos en su región.",
+      "fr": "VOR, Vienne et les titres de chaque Land n’utilisent que les trajets de leur région.",
+      "hu": "A VOR, Bécs és a tartományok jegyei csak a saját régiójuk útjait használják.",
+      "it": "VOR, Vienna e i biglietti di ogni Land usano solo le corse nella loro regione.",
+      "nl": "VOR, Wenen en de kaartjes per deelstaat gebruiken alleen ritten in hun regio.",
+      "pl": "VOR, Wiedeń i bilety krajów związkowych używają tylko przejazdów w swoim regionie.",
+      "pt-PT": "VOR, Viena e o bilhete de cada estado só usam viagens na sua região.",
+      "ro": "VOR, Viena și biletul fiecărui land folosesc doar călătorii din regiunea lor.",
+      "sv": "VOR, Wien och varje förbundslands biljett använder bara resor i sin region.",
+      "tr": "VOR, Viyana ve her eyaletin bileti yalnızca kendi bölgesindeki yolculukları kullanır.",
+      "uk": "VOR, Відень і квитки кожної землі використовують лише поїздки у своєму регіоні."
+     }
+    }
+   ]
+  },
+  {
+   "build": 81,
+   "items": [
+    {
+     "symbol": "arrow.triangle.swap",
+     "title": {
+      "en": "Clearer changes",
+      "de": "Klarere Umstiege",
+      "cs": "Přehlednější přestupy",
+      "el": "Πιο καθαρές μετεπιβιβάσεις",
+      "es": "Transbordos más claros",
+      "fr": "Correspondances plus claires",
+      "hu": "Áttekinthetőbb átszállások",
+      "it": "Cambi più chiari",
+      "nl": "Duidelijkere overstappen",
+      "pl": "Czytelniejsze przesiadki",
+      "pt-PT": "Transbordos mais claros",
+      "ro": "Schimbări mai clare",
+      "sv": "Tydligare byten",
+      "tr": "Daha net aktarmalar",
+      "uk": "Зрозуміліші пересадки"
+     },
+     "text": {
+      "en": "Each change shows times, platforms and your buffer in one glance.",
+      "de": "Jeder Umstieg zeigt Zeiten, Steige und deinen Puffer auf einen Blick.",
+      "cs": "Každý přestup ukáže časy, nástupiště a rezervu na první pohled.",
+      "el": "Κάθε μετεπιβίβαση δείχνει ώρες, αποβάθρες και το περιθώριο με μια ματιά.",
+      "es": "Cada transbordo muestra horas, andenes y tu margen de un vistazo.",
+      "fr": "Chaque correspondance montre horaires, quais et marge d'un coup d'œil.",
+      "hu": "Minden átszállásnál egy pillantással látod az időket, vágányokat és a tartalékot.",
+      "it": "Ogni cambio mostra orari, binari e margine a colpo d'occhio.",
+      "nl": "Elke overstap toont tijden, sporen en je speling in één oogopslag.",
+      "pl": "Każda przesiadka pokazuje godziny, perony i zapas na pierwszy rzut oka.",
+      "pt-PT": "Cada transbordo mostra horas, linhas e margem num relance.",
+      "ro": "Fiecare schimbare arată orele, liniile și rezerva dintr-o privire.",
+      "sv": "Varje byte visar tider, lägen och marginal med en blick.",
+      "tr": "Her aktarma saatleri, peronları ve payını bir bakışta gösterir.",
+      "uk": "Кожна пересадка показує час, платформи й запас з першого погляду."
+     }
+    },
+    {
+     "symbol": "person.3",
+     "title": {
+      "en": "Community first",
+      "de": "Community zuerst",
+      "cs": "Komunita na prvním místě",
+      "el": "Πρώτα η κοινότητα",
+      "es": "Primero la comunidad",
+      "fr": "La communauté d'abord",
+      "hu": "Első a közösség",
+      "it": "Prima la community",
+      "nl": "Community voorop",
+      "pl": "Społeczność na pierwszym miejscu",
+      "pt-PT": "Comunidade primeiro",
+      "ro": "Comunitatea pe primul loc",
+      "sv": "Gemenskapen först",
+      "tr": "Önce topluluk",
+      "uk": "Спільнота на першому місці"
+     },
+     "text": {
+      "en": "Wishes, voting and support are now at the top of Settings.",
+      "de": "Wünsche, Abstimmung und Unterstützen stehen jetzt ganz oben in den Einstellungen.",
+      "cs": "Přání, hlasování a podpora jsou nyní nahoře v Nastavení.",
+      "el": "Οι επιθυμίες, η ψηφοφορία και η υποστήριξη είναι πλέον στην κορυφή των Ρυθμίσεων.",
+      "es": "Los deseos, las votaciones y el apoyo están ahora arriba en Ajustes.",
+      "fr": "Souhaits, votes et soutien sont désormais en haut des Réglages.",
+      "hu": "A kívánságok, a szavazás és a támogatás mostantól a Beállítások tetején vannak.",
+      "it": "Desideri, voti e sostegno sono ora in cima alle Impostazioni.",
+      "nl": "Wensen, stemmen en steunen staan nu bovenaan in Instellingen.",
+      "pl": "Życzenia, głosowanie i wsparcie są teraz na górze Ustawień.",
+      "pt-PT": "Desejos, votações e apoio estão agora no topo das Definições.",
+      "ro": "Dorințele, votul și sprijinul sunt acum sus în Setări.",
+      "sv": "Önskemål, röstning och stöd finns nu högst upp i Inställningar.",
+      "tr": "Dilekler, oylama ve destek artık Ayarlar'ın en üstünde.",
+      "uk": "Побажання, голосування й підтримка тепер угорі в Налаштуваннях."
+     }
+    },
+    {
+     "symbol": "heart",
+     "title": {
+      "en": "Support Publit",
+      "de": "Publit unterstützen",
+      "cs": "Podpořit Publit",
+      "el": "Υποστηρίξτε το Publit",
+      "es": "Apoya Publit",
+      "fr": "Soutenir Publit",
+      "hu": "Támogasd a Publitot",
+      "it": "Sostieni Publit",
+      "nl": "Steun Publit",
+      "pl": "Wesprzyj Publit",
+      "pt-PT": "Apoiar o Publit",
+      "ro": "Susține Publit",
+      "sv": "Stöd Publit",
+      "tr": "Publit'i destekle",
+      "uk": "Підтримати Publit"
+     },
+     "text": {
+      "en": "Monthly or once – every feature stays free for everyone.",
+      "de": "Monatlich oder einmalig – alle Funktionen bleiben für alle kostenlos.",
+      "cs": "Měsíčně nebo jednou – všechny funkce zůstávají zdarma pro všechny.",
+      "el": "Μηνιαία ή μία φορά – όλες οι λειτουργίες μένουν δωρεάν για όλους.",
+      "es": "Mensual o una vez: todas las funciones siguen gratis para todos.",
+      "fr": "Chaque mois ou une fois – toutes les fonctions restent gratuites pour tous.",
+      "hu": "Havonta vagy egyszer – minden funkció mindenkinek ingyenes marad.",
+      "it": "Ogni mese o una volta – tutte le funzioni restano gratuite per tutti.",
+      "nl": "Maandelijks of eenmalig – alle functies blijven gratis voor iedereen.",
+      "pl": "Co miesiąc lub jednorazowo – wszystkie funkcje pozostają darmowe dla wszystkich.",
+      "pt-PT": "Mensal ou uma vez – todas as funções continuam gratuitas para todos.",
+      "ro": "Lunar sau o dată – toate funcțiile rămân gratuite pentru toți.",
+      "sv": "Varje månad eller en gång – alla funktioner förblir gratis för alla.",
+      "tr": "Aylık ya da bir kez – tüm özellikler herkes için ücretsiz kalır.",
+      "uk": "Щомісяця або разово – усі функції лишаються безкоштовними для всіх."
+     }
+    }
+   ]
+  }
+ ]
+}
