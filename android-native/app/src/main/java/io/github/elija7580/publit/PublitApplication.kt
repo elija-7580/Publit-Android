@@ -55,7 +55,7 @@ class PublitApplication : Application() {
         val p = getSharedPreferences("publit", MODE_PRIVATE)
         // Demo data has no onboarding and no "What's new" note in front of the views.
         if (!p.contains("onboardingDone")) p.edit().putBoolean("onboardingDone", true).putBoolean("extraLiveSources", false)
-            .putInt(io.github.elija7580.publit.data.WhatsNew.SEEN_KEY, io.github.elija7580.publit.data.WhatsNew.latest).apply()
+            .putInt(io.github.elija7580.publit.data.ReleaseNotes.SEEN_BUILD_KEY, Int.MAX_VALUE).apply()
     }
 
     private fun version(): String? = packageManager.getPackageInfo(packageName, 0).versionName

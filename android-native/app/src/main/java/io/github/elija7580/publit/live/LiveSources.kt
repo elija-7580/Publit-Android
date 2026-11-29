@@ -338,16 +338,19 @@ class TTLCache<V : Any>(private val limit: Int = 200) {
 }
 
 object LiveHTTP {
-    suspend fun text(url: String, post: String? = null): String = withContext(Dispatchers.IO) {
+    /** [limitMs]: overall limit for the whole request, however slowly its answer arrives (Publit#218). */
+    suspend fun text(url: String, post: String? = null, limitMs: Long = io.github.elija7580.publit.data.HttpDeadline.LIVE_MS): String = withContext(Dispatchers.IO) {
         val c = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 6000; readTimeout = 6000; useCaches = false
             setRequestProperty("User-Agent", BuildConfigInfo.userAgent); setRequestProperty("Accept", "application/json")
             if (post != null) { requestMethod = "POST"; doOutput = true; setRequestProperty("Content-Type", "application/json") }
         }
         try {
-            post?.let { c.outputStream.use { o -> o.write(it.toByteArray()) } }
-            if (c.responseCode != 200) throw java.io.IOException("HTTP ${c.responseCode}")
-            c.inputStream.bufferedReader().use { it.readText() }
+            io.github.elija7580.publit.data.HttpDeadline.within(c, limitMs) {
+                post?.let { c.outputStream.use { o -> o.write(it.toByteArray()) } }
+                if (c.responseCode != 200) throw java.io.IOException("HTTP ${c.responseCode}")
+                c.inputStream.bufferedReader().use { it.readText() }
+            }
         } finally { c.disconnect() }
     }
 }

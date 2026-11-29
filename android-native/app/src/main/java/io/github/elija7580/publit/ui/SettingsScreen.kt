@@ -94,6 +94,8 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
     var page by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<SettingsCategory?>(null) }
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     if (page != null) androidx.activity.compose.BackHandler { page = null }
+    var whatsNew by remember { mutableStateOf(false) }
+    if (whatsNew) WhatsNewFromSettings(onWishes, onSupport) { whatsNew = false }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { if (page != null) page = null else onBack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
@@ -320,6 +322,8 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     Group(L10n.t("About"), footer = listOf(
                         L10n.t("Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device."),
                         "Publit ${BuildConfigInfo.version}")) {
+                        LinkRow(L10n.t("What's new in Publit")) { whatsNew = true }
+                        Line()
                         LinkRow(L10n.t("Source code and feedback")) { open(REPOSITORY) }
                         Line()
                         LinkRow(L10n.t("Privacy policy")) { open("https://elija-7580.github.io/publit-site/privacy/") }
