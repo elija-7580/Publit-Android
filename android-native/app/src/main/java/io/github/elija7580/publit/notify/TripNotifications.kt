@@ -191,7 +191,7 @@ object TripNotifications {
             .build()
         lastLive = n
         runCatching { ctx.getSystemService(NotificationManager::class.java).notify(LIVE_ID, n) }
-        // The same trip on a paired Wear OS watch (the Data Layer passes it on only when it changed).
+        // The same trip on the paired Wear OS watch over Bluetooth LE (WatchLink, Publit#242; passed on only when it changed).
         runCatching {
             val stageList = org.json.JSONArray()
             steps.forEachIndexed { i, _ -> stageList.put(org.json.JSONObject().put("done", i < current).put("now", i == current).put("text", stages[i].drop(2))) }
@@ -228,7 +228,7 @@ object TripNotifications {
 
     /**
      * The legs' shapes for the map on the watch: at most 80 points each, rounded to about a metre, so the whole trip
-     * stays a few kilobytes (Data Layer items are small and travel over Bluetooth).
+     * stays a few kilobytes (it travels to the watch over Bluetooth LE in 512-byte chunks).
      */
     private fun watchShapes(it: Itinerary): org.json.JSONArray {
         val out = org.json.JSONArray()

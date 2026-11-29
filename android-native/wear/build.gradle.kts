@@ -46,6 +46,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    // The Bluetooth protocol shared with the phone app (Publit#242).
+    sourceSets["main"].java.srcDir("../watchlink/src")
 }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
