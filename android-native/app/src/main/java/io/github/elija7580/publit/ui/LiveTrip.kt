@@ -168,9 +168,10 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
         else LiveGlance.freshness(trip.refreshedAt, trip.savedAt, failedAt, LiveGlance.hasLiveTimes(it), now)
     val sheet = rememberBottomSheetScaffoldState()
     var menu by remember { mutableStateOf(false) }
+    val peek = (if (nextChange != null) 264.dp else 188.dp) + (if (freshness != null) 30.dp else 0.dp)
     BottomSheetScaffold(
         scaffoldState = sheet,
-        sheetPeekHeight = (if (nextChange != null) 264.dp else 188.dp) + (if (freshness != null) 30.dp else 0.dp),
+        sheetPeekHeight = peek,
         sheetContainerColor = ink.ground,
         sheetShadowElevation = 8.dp,
         sheetContent = {
@@ -234,7 +235,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     ) { inner ->
         Box(Modifier.fillMaxSize()) {
             GuideMap(it, steps, live, shown, vehicle, if (index == live) here else null, mapBase,
-                follow = if (turnMap && index == live && here != null && heading != null && step.kind == GuideStep.Kind.WALK) here to heading!! else null, modifier = Modifier.fillMaxSize().padding(bottom = inner.calculateBottomPadding()),
+                follow = if (turnMap && index == live && here != null && heading != null && step.kind == GuideStep.Kind.WALK) here to heading!! else null, modifier = Modifier.fillMaxSize(), bottomInset = peek,
                 // Walking navigation: on the walk you are on and near its path the map goes with you;
                 // every other stage starts on its own place (the change, the ride), not on you.
                 walkWith = if (liveWalk && walkPos != null && !turnMap && !movedByHand) here else null,
@@ -692,7 +693,8 @@ private fun ArriveStage(it: Itinerary, destination: String, now: Instant, here: 
  */
 @Composable
 private fun GuideMap(it: Itinerary, steps: List<GuideStep>, live: Int, shown: Int?, vehicle: LatLon?, here: LatLon?, base: String, follow: Pair<LatLon, Double>? = null, modifier: Modifier,
-                     walkWith: LatLon? = null, recenter: Int = 0, onUserMove: (() -> Unit)? = null) {
+                     walkWith: LatLon? = null, recenter: Int = 0, onUserMove: (() -> Unit)? = null,
+                     bottomInset: androidx.compose.ui.unit.Dp = 0.dp) {
     val ink = LocalInk.current
     val ahead = if (ink.dark) Color(0xFF409CFF) else Color(0xFF0A7CFF)
     val done = if (ink.dark) Color(0xFF5A6B80) else Color(0xFFB7CDE6)
@@ -726,7 +728,7 @@ private fun GuideMap(it: Itinerary, steps: List<GuideStep>, live: Int, shown: In
             else MapCamera.Fit(l.mapPath + listOf(l.from.coordinate, l.to.coordinate))
         }
     }
-    PublitMap(content, camera, modifier, L10n.t("Trip overview"), base = base, onUserMove = onUserMove)
+    PublitMap(content, camera, modifier, L10n.t("Trip overview"), base = base, onUserMove = onUserMove, bottomInset = bottomInset)
 }
 
 

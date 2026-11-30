@@ -66,7 +66,8 @@ sealed class MapCamera {
 fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modifier, description: String? = null,
               onTap: ((String?) -> Unit)? = null, onRegion: ((MapRegion) -> Unit)? = null, base: String = "muted", onLongPress: ((LatLon) -> Unit)? = null,
               onTapAt: ((LatLon) -> Unit)? = null, onUserMove: (() -> Unit)? = null,
-              moving: List<MapContent.Dot> = emptyList(), railNetwork: Boolean = false) {
+              moving: List<MapContent.Dot> = emptyList(), railNetwork: Boolean = false,
+              bottomInset: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp(0f)) {
     val context = LocalContext.current
     val dark = LocalInk.current.dark
     val holder = remember { MapHolder(context) }
@@ -77,6 +78,7 @@ fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modif
         onDispose { lifecycle.removeObserver(observer); holder.destroy() }
     }
     AndroidView({ holder.view }, modifier.then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
+        holder.inset((bottomInset.value * holder.density).toInt())
         holder.onTap = onTap; holder.onTapAt = onTapAt; holder.onUserMove = onUserMove; holder.onLongPress = onLongPress; holder.onRegion = onRegion; holder.base = base
         holder.update(content, camera, dark, moving)
         holder.showRailNetwork(railNetwork)
@@ -116,7 +118,28 @@ private class MapHolder(ctx: Context) {
     private var shownCamera: MapCamera? = null
     private var dark = false
     private var destroyed = false
-    private val density = ctx.resources.displayMetrics.density
+    /** A finger moves the map: the vehicles wait (they were redrawn twice a second mid-pan, which stuttered). */
+    private var gesture = false
+    val density = ctx.resources.displayMetrics.density
+    /**
+     * Pixels at the bottom covered by a sheet: the camera frames the part above it. A map under a draggable
+     * sheet stays full size and gets this inset instead of being resized on every frame of the drag
+     * (a resized TextureView rebuilds its surface each time: the drag stuttered, feedback 2026-11-30).
+     */
+    var bottomInset = 0
+        private set
+
+    fun inset(px: Int) {
+        if (px == bottomInset) return
+        bottomInset = px
+        map?.let { m -> runCatching { attribution(m) } }
+    }
+
+    /** The licence key stays above the sheet. */
+    private fun attribution(m: MapLibreMap) {
+        val edge = (8 * density).toInt()
+        m.uiSettings.setAttributionMargins(edge, 0, 0, edge + bottomInset)
+    }
     var onTap: ((String?) -> Unit)? = null
     var onLongPress: ((LatLon) -> Unit)? = null
     /** A tap anywhere, as a point (the pin of "Choose on map"); wins over onTap. */
@@ -153,12 +176,19 @@ private class MapHolder(ctx: Context) {
             runCatching {
                 m.uiSettings.isLogoEnabled = false
                 m.uiSettings.isAttributionEnabled = true
+                if (bottomInset > 0) attribution(m)
                 m.uiSettings.isTiltGesturesEnabled = false
                 m.uiSettings.isCompassEnabled = true
                 m.addOnCameraMoveStartedListener { reason ->
-                    if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) onUserMove?.invoke()
+                    if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) { gesture = true; onUserMove?.invoke() }
                 }
-                m.addOnCameraIdleListener { region(m)?.let { r -> onRegion?.invoke(r) } }
+                m.addOnCameraIdleListener {
+                    if (gesture) {
+                        gesture = false
+                        style?.let { s -> runCatching { drawMoving(s) } }
+                    }
+                    region(m)?.let { r -> onRegion?.invoke(r) }
+                }
                 m.addOnMapLongClickListener { p -> onLongPress?.let { it(LatLon(p.latitude, p.longitude)); true } ?: false }
                 m.addOnMapClickListener { p ->
                     onTapAt?.let { it(LatLon(p.latitude, p.longitude)); return@addOnMapClickListener true }
@@ -201,7 +231,7 @@ private class MapHolder(ctx: Context) {
         val moved = moving !== this.moving
         this.content = content; this.camera = camera; this.dark = dark; this.moving = moving
         if (changed || camera != shownCamera) refresh()
-        else if (moved) style?.let { s -> runCatching { drawMoving(s) } }
+        else if (moved && !gesture) style?.let { s -> runCatching { drawMoving(s) } }
     }
 
     private fun refresh() {
@@ -326,24 +356,27 @@ private class MapHolder(ctx: Context) {
                     val pts = cam.points
                     when {
                         pts.isEmpty() -> null
-                        pts.size == 1 -> CameraUpdateFactory.newLatLngZoom(LatLng(pts[0].lat, pts[0].lon), 15.0)
+                        pts.size == 1 -> CameraUpdateFactory.newCameraPosition(
+                            org.maplibre.android.camera.CameraPosition.Builder().target(LatLng(pts[0].lat, pts[0].lon)).zoom(15.0)
+                                .padding(0.0, 0.0, 0.0, bottomInset.toDouble()).build())
                         else -> {
                             val b = LatLngBounds.Builder()
                             pts.forEach { b.include(LatLng(it.lat, it.lon)) }
                             val pad = (40 * density).toInt()
-                            CameraUpdateFactory.newLatLngBounds(b.build(), pad)
+                            CameraUpdateFactory.newLatLngBounds(b.build(), pad, pad, pad, pad + bottomInset)
                         }
                     }
                 }
                 is MapCamera.Follow -> CameraUpdateFactory.newCameraPosition(
-                    org.maplibre.android.camera.CameraPosition.Builder().target(LatLng(cam.center.lat, cam.center.lon)).zoom(17.0).bearing(cam.bearing).build())
+                    org.maplibre.android.camera.CameraPosition.Builder().target(LatLng(cam.center.lat, cam.center.lon)).zoom(17.0).bearing(cam.bearing)
+                        .padding(0.0, 0.0, 0.0, bottomInset.toDouble()).build())
                 is MapCamera.Around -> {
                     val dLat = cam.meters / 2 / 111_320
                     val dLon = dLat / max(cos(Math.toRadians(cam.center.lat)), 0.01)
                     val b = LatLngBounds.Builder()
                         .include(LatLng(cam.center.lat - dLat, cam.center.lon - dLon))
                         .include(LatLng(cam.center.lat + dLat, cam.center.lon + dLon)).build()
-                    CameraUpdateFactory.newLatLngBounds(b, 0)
+                    CameraUpdateFactory.newLatLngBounds(b, 0, 0, 0, bottomInset)
                 }
             }
         }.getOrNull() ?: return
