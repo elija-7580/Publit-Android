@@ -246,14 +246,15 @@ private class MapHolder(ctx: Context) {
         // 512 px tiles drawn as 256: sharp on dense screens, lines as wide as on their own map.
         s.addSource(org.maplibre.android.style.sources.RasterSource("pub-rail", rail, 256))
         val railLayer = org.maplibre.android.style.layers.RasterLayer("pub-rail", "pub-rail").withProperties(
-            P.rasterOpacity(0.85f), P.visibility(if (railNetwork) Property.VISIBLE else Property.NONE))
+            // In grey and lighter: only the live trains and their lines on top carry colour.
+            P.rasterOpacity(0.6f), P.rasterSaturation(-1f), P.visibility(if (railNetwork) Property.VISIBLE else Property.NONE))
         // Under the base map's place names, as on iOS (above the roads, below the labels).
         val firstLabel = s.layers.firstOrNull { it is org.maplibre.android.style.layers.SymbolLayer }?.id
         if (firstLabel != null) s.addLayerBelow(railLayer, firstLabel) else s.addLayer(railLayer)
         s.addSource(GeoJsonSource("pub-areas"))
         s.addLayer(org.maplibre.android.style.layers.FillLayer("pub-areas", "pub-areas").withProperties(
             P.fillColor(toColor(get("fill"))), P.fillOutlineColor(toColor(get("edge")))))
-        s.addLayer(LineLayer("pub-area-edges", "pub-areas").withProperties(P.lineColor(toColor(get("edge"))), P.lineWidth(1.5f)))
+        s.addLayer(LineLayer("pub-area-edges", "pub-areas").withProperties(P.lineColor(toColor(get("edge"))), P.lineWidth(1f)))
         s.addSource(GeoJsonSource("pub-lines"))
         s.addSource(GeoJsonSource("pub-dots"))
         s.addLayer(LineLayer("pub-lines", "pub-lines").withProperties(
@@ -290,7 +291,8 @@ private class MapHolder(ctx: Context) {
         val dots = content.dots.map(::feature)
         val areas = content.areas.map { a ->
             Feature.fromGeometry(org.maplibre.geojson.Polygon.fromLngLats(a.rings.map { r -> r.map { Point.fromLngLat(it.lon, it.lat) } + listOfNotNull(r.firstOrNull()?.let { Point.fromLngLat(it.lon, it.lat) }) })).apply {
-                addStringProperty("fill", if (a.strong) "rgba(178,80,0,0.26)" else "rgba(178,80,0,0.17)"); addStringProperty("edge", "rgba(178,80,0,0.9)")
+                // Neutral grey, not orange: orange is for delays, and orange areas read like closed zones.
+                addStringProperty("fill", if (a.strong) "rgba(142,142,147,0.22)" else "rgba(142,142,147,0.12)"); addStringProperty("edge", "rgba(142,142,147,0.7)")
             }
         }
         s.getSourceAs<GeoJsonSource>("pub-areas")?.setGeoJson(FeatureCollection.fromFeatures(areas))
