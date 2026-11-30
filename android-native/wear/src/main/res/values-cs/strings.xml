@@ -21,4 +21,8 @@
     <string name="from_stop">z %1$s</string>
     <string name="stages">Kroky</string>
     <string name="map">Mapa</string>
+    <string name="phone_link">Sleduje cestu v telefonu</string>
+    <string name="trips_from_phone">Cesty z telefonu</string>
+    <string name="trips_from_phone_note">Přes Bluetooth, bez služeb Google</string>
+    <string name="phone_away">Telefon mimo dosah · stav z %1$s</string>
 </resources>

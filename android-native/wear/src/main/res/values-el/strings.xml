@@ -21,4 +21,8 @@
     <string name="from_stop">από %1$s</string>
     <string name="stages">Βήματα</string>
     <string name="map">Χάρτης</string>
+    <string name="phone_link">Ακολουθεί τη διαδρομή στο τηλέφωνό σου</string>
+    <string name="trips_from_phone">Διαδρομές από το τηλέφωνο</string>
+    <string name="trips_from_phone_note">Μέσω Bluetooth, χωρίς υπηρεσίες Google</string>
+    <string name="phone_away">Τηλέφωνο εκτός εμβέλειας · στις %1$s</string>
 </resources>

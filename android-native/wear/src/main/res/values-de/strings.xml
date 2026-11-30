@@ -21,4 +21,8 @@
     <string name="from_stop">ab %1$s</string>
     <string name="stages">Schritte</string>
     <string name="map">Karte</string>
+    <string name="phone_link">Folgt der Fahrt auf deinem Handy</string>
+    <string name="trips_from_phone">Fahrten vom Handy</string>
+    <string name="trips_from_phone_note">Über Bluetooth, ohne Google-Dienste</string>
+    <string name="phone_away">Handy außer Reichweite · Stand %1$s</string>
 </resources>

@@ -47,6 +47,13 @@ object Fmt {
      * The day of a connection when it is not today in the stop's time zone ("Wednesday, November 4, 2026"),
      * null for today. Marks connections on the next day in the route list.
      */
+    /** Always the date itself, never "Yesterday"/"Tomorrow": "Sun, 29 Nov" (route lists; iOS Fmt.dayLabel, Publit#256). */
+    fun dayLabel(instant: Instant, tz: String? = null): String =
+        DateTimeFormatter.ofPattern("EEE, d MMM", L10n.locale).format(instant.atZone(zone(tz)))
+
+    /** The calendar day where the route starts. */
+    fun localDay(instant: Instant, tz: String? = null): java.time.LocalDate = instant.atZone(zone(tz)).toLocalDate()
+
     fun dayIfNotToday(instant: Instant, tz: String? = null, now: Instant = Instant.now()): String? {
         val zone = zone(tz)
         val day = instant.atZone(zone).toLocalDate()

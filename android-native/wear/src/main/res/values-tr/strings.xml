@@ -21,4 +21,8 @@
     <string name="from_stop">%1$s durağından</string>
     <string name="stages">Adımlar</string>
     <string name="map">Harita</string>
+    <string name="phone_link">Telefonundaki yolculuğu izliyor</string>
+    <string name="trips_from_phone">Telefondan yolculuklar</string>
+    <string name="trips_from_phone_note">Bluetooth ile, Google hizmetleri olmadan</string>
+    <string name="phone_away">Telefon kapsama dışında · %1$s itibarıyla</string>
 </resources>

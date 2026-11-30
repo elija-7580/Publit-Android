@@ -66,7 +66,8 @@ sealed class MapCamera {
 fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modifier, description: String? = null,
               onTap: ((String?) -> Unit)? = null, onRegion: ((MapRegion) -> Unit)? = null, base: String = "muted", onLongPress: ((LatLon) -> Unit)? = null,
               onTapAt: ((LatLon) -> Unit)? = null, onUserMove: (() -> Unit)? = null,
-              moving: List<MapContent.Dot> = emptyList()) {
+              moving: List<MapContent.Dot> = emptyList(), railNetwork: Boolean = false,
+              bottomInset: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp(0f)) {
     val context = LocalContext.current
     val dark = LocalInk.current.dark
     val holder = remember { MapHolder(context) }
@@ -77,9 +78,25 @@ fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modif
         onDispose { lifecycle.removeObserver(observer); holder.destroy() }
     }
     AndroidView({ holder.view }, modifier.then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
+        holder.inset((bottomInset.value * holder.density).toInt())
         holder.onTap = onTap; holder.onTapAt = onTapAt; holder.onUserMove = onUserMove; holder.onLongPress = onLongPress; holder.onRegion = onRegion; holder.base = base
         holder.update(content, camera, dark, moving)
+        holder.showRailNetwork(railNetwork)
     }
+}
+
+/**
+ * OpenRailwayMap's rail network (standard style, CC BY-SA) over the base map when zoomed out to a country or
+ * Europe (RailTiles on iOS): only zoom 3–10, the few tiles on screen, MapLibre's cache and its back-off on 429.
+ */
+object RailTiles {
+    const val URL = "https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png"
+    const val MIN_ZOOM = 3f
+    const val MAX_ZOOM = 10f
+    /** Drawn while the map shows at least this much (degrees latitude, about 45 km). */
+    const val MIN_SPAN = 0.4
+    const val ATTRIBUTION = "Rail network © OpenRailwayMap (CC BY-SA), © OpenStreetMap contributors"
+    fun shows(span: Double) = !span.isNaN() && span >= MIN_SPAN
 }
 
 /** Cloud-free Sentinel-2 imagery (EOX, CC BY 4.0), glyphs from OpenFreeMap for the labels. */
@@ -101,7 +118,28 @@ private class MapHolder(ctx: Context) {
     private var shownCamera: MapCamera? = null
     private var dark = false
     private var destroyed = false
-    private val density = ctx.resources.displayMetrics.density
+    /** A finger moves the map: the vehicles wait (they were redrawn twice a second mid-pan, which stuttered). */
+    private var gesture = false
+    val density = ctx.resources.displayMetrics.density
+    /**
+     * Pixels at the bottom covered by a sheet: the camera frames the part above it. A map under a draggable
+     * sheet stays full size and gets this inset instead of being resized on every frame of the drag
+     * (a resized TextureView rebuilds its surface each time: the drag stuttered, feedback 2026-11-30).
+     */
+    var bottomInset = 0
+        private set
+
+    fun inset(px: Int) {
+        if (px == bottomInset) return
+        bottomInset = px
+        map?.let { m -> runCatching { attribution(m) } }
+    }
+
+    /** The licence key stays above the sheet. */
+    private fun attribution(m: MapLibreMap) {
+        val edge = (8 * density).toInt()
+        m.uiSettings.setAttributionMargins(edge, 0, 0, edge + bottomInset)
+    }
     var onTap: ((String?) -> Unit)? = null
     var onLongPress: ((LatLon) -> Unit)? = null
     /** A tap anywhere, as a point (the pin of "Choose on map"); wins over onTap. */
@@ -109,6 +147,19 @@ private class MapHolder(ctx: Context) {
     /** The map was moved by hand (a gesture, not the app). */
     var onUserMove: (() -> Unit)? = null
     var onRegion: ((MapRegion) -> Unit)? = null
+    private var railNetwork = false
+
+    /** Shows or hides the rail network layer (added with the style, hidden until asked for). */
+    fun showRailNetwork(on: Boolean) {
+        if (on == railNetwork) return
+        railNetwork = on
+        style?.let { s -> runCatching { applyRail(s) } }
+    }
+
+    private fun applyRail(s: Style) {
+        s.getLayer("pub-rail")?.setProperties(P.visibility(if (railNetwork) Property.VISIBLE else Property.NONE))
+    }
+
     /** "muted" (pale Transit look), "standard" (OSM Liberty) or "satellite" (Sentinel-2 imagery), as MapBase on iOS. */
     var base = "muted"
 
@@ -125,12 +176,19 @@ private class MapHolder(ctx: Context) {
             runCatching {
                 m.uiSettings.isLogoEnabled = false
                 m.uiSettings.isAttributionEnabled = true
+                if (bottomInset > 0) attribution(m)
                 m.uiSettings.isTiltGesturesEnabled = false
                 m.uiSettings.isCompassEnabled = true
                 m.addOnCameraMoveStartedListener { reason ->
-                    if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) onUserMove?.invoke()
+                    if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) { gesture = true; onUserMove?.invoke() }
                 }
-                m.addOnCameraIdleListener { region(m)?.let { r -> onRegion?.invoke(r) } }
+                m.addOnCameraIdleListener {
+                    if (gesture) {
+                        gesture = false
+                        style?.let { s -> runCatching { drawMoving(s) } }
+                    }
+                    region(m)?.let { r -> onRegion?.invoke(r) }
+                }
                 m.addOnMapLongClickListener { p -> onLongPress?.let { it(LatLon(p.latitude, p.longitude)); true } ?: false }
                 m.addOnMapClickListener { p ->
                     onTapAt?.let { it(LatLon(p.latitude, p.longitude)); return@addOnMapClickListener true }
@@ -173,7 +231,7 @@ private class MapHolder(ctx: Context) {
         val moved = moving !== this.moving
         this.content = content; this.camera = camera; this.dark = dark; this.moving = moving
         if (changed || camera != shownCamera) refresh()
-        else if (moved) style?.let { s -> runCatching { drawMoving(s) } }
+        else if (moved && !gesture) style?.let { s -> runCatching { drawMoving(s) } }
     }
 
     private fun refresh() {
@@ -212,10 +270,21 @@ private class MapHolder(ctx: Context) {
     }.getOrNull()
 
     private fun setup(s: Style) {
+        val rail = org.maplibre.android.style.sources.TileSet("2.2.0", RailTiles.URL).apply {
+            minZoom = RailTiles.MIN_ZOOM; maxZoom = RailTiles.MAX_ZOOM; attribution = RailTiles.ATTRIBUTION
+        }
+        // 512 px tiles drawn as 256: sharp on dense screens, lines as wide as on their own map.
+        s.addSource(org.maplibre.android.style.sources.RasterSource("pub-rail", rail, 256))
+        val railLayer = org.maplibre.android.style.layers.RasterLayer("pub-rail", "pub-rail").withProperties(
+            // In grey and lighter: only the live trains and their lines on top carry colour.
+            P.rasterOpacity(0.6f), P.rasterSaturation(-1f), P.visibility(if (railNetwork) Property.VISIBLE else Property.NONE))
+        // Under the base map's place names, as on iOS (above the roads, below the labels).
+        val firstLabel = s.layers.firstOrNull { it is org.maplibre.android.style.layers.SymbolLayer }?.id
+        if (firstLabel != null) s.addLayerBelow(railLayer, firstLabel) else s.addLayer(railLayer)
         s.addSource(GeoJsonSource("pub-areas"))
         s.addLayer(org.maplibre.android.style.layers.FillLayer("pub-areas", "pub-areas").withProperties(
             P.fillColor(toColor(get("fill"))), P.fillOutlineColor(toColor(get("edge")))))
-        s.addLayer(LineLayer("pub-area-edges", "pub-areas").withProperties(P.lineColor(toColor(get("edge"))), P.lineWidth(1.5f)))
+        s.addLayer(LineLayer("pub-area-edges", "pub-areas").withProperties(P.lineColor(toColor(get("edge"))), P.lineWidth(1f)))
         s.addSource(GeoJsonSource("pub-lines"))
         s.addSource(GeoJsonSource("pub-dots"))
         s.addLayer(LineLayer("pub-lines", "pub-lines").withProperties(
@@ -252,7 +321,8 @@ private class MapHolder(ctx: Context) {
         val dots = content.dots.map(::feature)
         val areas = content.areas.map { a ->
             Feature.fromGeometry(org.maplibre.geojson.Polygon.fromLngLats(a.rings.map { r -> r.map { Point.fromLngLat(it.lon, it.lat) } + listOfNotNull(r.firstOrNull()?.let { Point.fromLngLat(it.lon, it.lat) }) })).apply {
-                addStringProperty("fill", if (a.strong) "rgba(178,80,0,0.26)" else "rgba(178,80,0,0.17)"); addStringProperty("edge", "rgba(178,80,0,0.9)")
+                // Neutral grey, not orange: orange is for delays, and orange areas read like closed zones.
+                addStringProperty("fill", if (a.strong) "rgba(142,142,147,0.22)" else "rgba(142,142,147,0.12)"); addStringProperty("edge", "rgba(142,142,147,0.7)")
             }
         }
         s.getSourceAs<GeoJsonSource>("pub-areas")?.setGeoJson(FeatureCollection.fromFeatures(areas))
@@ -286,24 +356,27 @@ private class MapHolder(ctx: Context) {
                     val pts = cam.points
                     when {
                         pts.isEmpty() -> null
-                        pts.size == 1 -> CameraUpdateFactory.newLatLngZoom(LatLng(pts[0].lat, pts[0].lon), 15.0)
+                        pts.size == 1 -> CameraUpdateFactory.newCameraPosition(
+                            org.maplibre.android.camera.CameraPosition.Builder().target(LatLng(pts[0].lat, pts[0].lon)).zoom(15.0)
+                                .padding(0.0, 0.0, 0.0, bottomInset.toDouble()).build())
                         else -> {
                             val b = LatLngBounds.Builder()
                             pts.forEach { b.include(LatLng(it.lat, it.lon)) }
                             val pad = (40 * density).toInt()
-                            CameraUpdateFactory.newLatLngBounds(b.build(), pad)
+                            CameraUpdateFactory.newLatLngBounds(b.build(), pad, pad, pad, pad + bottomInset)
                         }
                     }
                 }
                 is MapCamera.Follow -> CameraUpdateFactory.newCameraPosition(
-                    org.maplibre.android.camera.CameraPosition.Builder().target(LatLng(cam.center.lat, cam.center.lon)).zoom(17.0).bearing(cam.bearing).build())
+                    org.maplibre.android.camera.CameraPosition.Builder().target(LatLng(cam.center.lat, cam.center.lon)).zoom(17.0).bearing(cam.bearing)
+                        .padding(0.0, 0.0, 0.0, bottomInset.toDouble()).build())
                 is MapCamera.Around -> {
                     val dLat = cam.meters / 2 / 111_320
                     val dLon = dLat / max(cos(Math.toRadians(cam.center.lat)), 0.01)
                     val b = LatLngBounds.Builder()
                         .include(LatLng(cam.center.lat - dLat, cam.center.lon - dLon))
                         .include(LatLng(cam.center.lat + dLat, cam.center.lon + dLon)).build()
-                    CameraUpdateFactory.newLatLngBounds(b, 0)
+                    CameraUpdateFactory.newLatLngBounds(b, 0, 0, 0, bottomInset)
                 }
             }
         }.getOrNull() ?: return

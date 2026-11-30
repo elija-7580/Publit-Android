@@ -60,7 +60,7 @@ jobs:
           cp $OUT/app-armeabi-v7a-release.apk Publit-native-32bit.apk
           cp android-native/wear/build/outputs/apk/release/wear-release.apk Publit-wear.apk; ls -lh Publit-*.apk
           TAG=native-latest
-          NOTES="Native Kotlin build of $(git rev-parse --short HEAD). Replaces the old Skip build of Publit (uninstall that once first: different signing key). Publit-native.apk for 64-bit phones, Publit-native-32bit.apk for older 32-bit ones, Publit-wear.apk for Wear OS watches. The phone app needs no Google services (no Google libraries; no paper-ticket scanner, no watch link)."
+          NOTES="Native Kotlin build of $(git rev-parse --short HEAD). Replaces the old Skip build of Publit (uninstall that once first: different signing key). Publit-native.apk for 64-bit phones, Publit-native-32bit.apk for older 32-bit ones, Publit-wear.apk for Wear OS watches. The phone app needs no Google services (no Google libraries; no paper-ticket scanner; the trip goes to the watch over Bluetooth LE)."
           gh release view $TAG >/dev/null 2>&1 || gh release create $TAG --title "Publit native (test build)" --notes "$NOTES" --prerelease --target "$GITHUB_SHA"
           gh release edit $TAG --notes "$NOTES"
           gh release upload $TAG Publit-native.apk Publit-native-32bit.apk Publit-wear.apk --clobber

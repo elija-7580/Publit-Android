@@ -56,7 +56,8 @@ import kotlin.math.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, error: String?, onBack: () -> Unit,
-                   onDetails: (() -> Unit)? = null, tickets: (@Composable () -> Unit)? = null) {
+                   onDetails: (() -> Unit)? = null, tickets: (@Composable () -> Unit)? = null,
+                   failedAt: Instant? = null, loading: Boolean = false, onRefresh: (() -> Unit)? = null) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
     val app = ctx.applicationContext as io.github.elija7580.publit.PublitApplication
@@ -162,16 +163,22 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     // Exit numbers for the change rows ("Exit B2") arrive from OpenStreetMap a moment later.
     val changeExits by produceState(false, it.id) { value = StationExits.load(it) }
     val nextChange = remember(it, overview, index, live, changeExits) { LiveChange.target(if (overview) steps[live] else step, it)?.let { t -> LiveChange.of(it, t) } }
+    // How current the times are, always in view over the stage card (a tap loads them again; iOS Publit#258).
+    val freshness = if (it.transitLegs.isEmpty()) null
+        else LiveGlance.freshness(trip.refreshedAt, trip.savedAt, failedAt, LiveGlance.hasLiveTimes(it), now)
     val sheet = rememberBottomSheetScaffoldState()
     var menu by remember { mutableStateOf(false) }
+    // The cards grow with the text size (200 %: twice as high), the sheet's resting height with them (Publit#245).
+    val peek = io.github.elija7580.publit.data.LiveTripText.peekHeight(androidx.compose.ui.platform.LocalDensity.current.fontScale, nextChange != null).dp +
+        (if (freshness != null) 30.dp else 0.dp)
     BottomSheetScaffold(
         scaffoldState = sheet,
-        // The cards grow with the text size (200 %: twice as high), the sheet's resting height with them (Publit#245).
-        sheetPeekHeight = io.github.elija7580.publit.data.LiveTripText.peekHeight(androidx.compose.ui.platform.LocalDensity.current.fontScale, nextChange != null).dp,
+        sheetPeekHeight = peek,
         sheetContainerColor = ink.ground,
         sheetShadowElevation = 8.dp,
         sheetContent = {
             Column(Modifier.fillMaxHeight(0.88f)) {
+                freshness?.let { f -> FreshnessLine(f, loading) { onRefresh?.invoke() }; Spacer(Modifier.height(8.dp)) }
                 StagePager(steps, it, trip.toName, live, now, shown) { i -> show(i) }
                 nextChange?.let { c ->
                     Spacer(Modifier.height(8.dp))
@@ -186,20 +193,6 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                         AlternativesCard(client, store, trip, wrongMessage, risk?.incoming?.to?.coordinate ?: here)
                     } else if (fasterWays.isNotEmpty()) item("faster") {
                         AlternativesCard(client, store, trip, L10n.t("Faster"), here, offered = fasterWays)
-                    }
-                    // Back to the stage you are on, and the whole trip: the overview is its own place
-                    // (the first card), not a list under every stage (iOS LiveTripView).
-                    item("keys") {
-                        Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            if (picked != null || overview) TextButton(onClick = { picked = null; overview = false }) {
-                                Icon(Icons.Filled.MyLocation, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                                Text(L10n.t("Back to now"), fontWeight = FontWeight.SemiBold)
-                            }
-                            if (!overview) TextButton(onClick = { overview = true }) {
-                                Icon(Icons.Filled.Route, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                                Text(L10n.t("Trip overview"), fontWeight = FontWeight.SemiBold)
-                            }
-                        }
                     }
                     if (!overview) item("stage") {
                         Section(null) {
@@ -244,7 +237,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     ) { inner ->
         Box(Modifier.fillMaxSize()) {
             GuideMap(it, steps, live, shown, vehicle, if (index == live) here else null, mapBase,
-                follow = if (turnMap && index == live && here != null && heading != null && step.kind == GuideStep.Kind.WALK) here to heading!! else null, modifier = Modifier.fillMaxSize().padding(bottom = inner.calculateBottomPadding()),
+                follow = if (turnMap && index == live && here != null && heading != null && step.kind == GuideStep.Kind.WALK) here to heading!! else null, modifier = Modifier.fillMaxSize(), bottomInset = peek,
                 // Walking navigation: on the walk you are on and near its path the map goes with you;
                 // every other stage starts on its own place (the change, the ride), not on you.
                 walkWith = if (liveWalk && walkPos != null && !turnMap && !movedByHand) here else null,
@@ -425,7 +418,14 @@ private fun StagePager(steps: List<GuideStep>, it: Itinerary, destination: Strin
                     }
                     Text(stageLabel(step, it, destination), fontWeight = if (isNow) FontWeight.Black else FontWeight.SemiBold, fontSize = if (isNow) 19.sp else 16.sp,
                         maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 21.sp)
-                    Text(span(step, leg), color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(span(step, leg), color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        // Where to go, in a hurry: the platform the next ride leaves from (or this one arrives at).
+                        LiveGlance.platform(step, it)?.let { p ->
+                            Text(L10n.f("Platform %@", p.text), color = if (p.changed) ink.delay else ink.ink, fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
+                    }
                 }
                 if (isNow && step.kind != GuideStep.Kind.ARRIVE) {
                     val until = if (step.kind == GuideStep.Kind.WAIT) leg.startTime else leg.endTime
@@ -702,7 +702,8 @@ private fun ArriveStage(it: Itinerary, destination: String, now: Instant, here: 
  */
 @Composable
 private fun GuideMap(it: Itinerary, steps: List<GuideStep>, live: Int, shown: Int?, vehicle: LatLon?, here: LatLon?, base: String, follow: Pair<LatLon, Double>? = null, modifier: Modifier,
-                     walkWith: LatLon? = null, recenter: Int = 0, onUserMove: (() -> Unit)? = null) {
+                     walkWith: LatLon? = null, recenter: Int = 0, onUserMove: (() -> Unit)? = null,
+                     bottomInset: androidx.compose.ui.unit.Dp = 0.dp) {
     val ink = LocalInk.current
     val ahead = if (ink.dark) Color(0xFF409CFF) else Color(0xFF0A7CFF)
     val done = if (ink.dark) Color(0xFF5A6B80) else Color(0xFFB7CDE6)
@@ -736,7 +737,7 @@ private fun GuideMap(it: Itinerary, steps: List<GuideStep>, live: Int, shown: In
             else MapCamera.Fit(l.mapPath + listOf(l.from.coordinate, l.to.coordinate))
         }
     }
-    PublitMap(content, camera, modifier, L10n.t("Trip overview"), base = base, onUserMove = onUserMove)
+    PublitMap(content, camera, modifier, L10n.t("Trip overview"), base = base, onUserMove = onUserMove, bottomInset = bottomInset)
 }
 
 
@@ -840,5 +841,30 @@ private fun LiveChangeRow(c: LiveChange, done: Boolean, onClick: () -> Unit) {
             Text(L10n.f("Change at %@", c.stop), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2)
             Text(io.github.elija7580.publit.data.LiveTripText.joined(c.spare(), c.detail()), color = ink.muted, fontSize = 13.sp)
         }
+    }
+}
+
+/** One small line over the stage card: how current the times are (iOS LiveFreshnessLine). A tap loads them again. */
+@Composable
+private fun FreshnessLine(f: LiveGlance.Freshness, loading: Boolean, onRefresh: () -> Unit) {
+    val ink = LocalInk.current
+    val tint = when (f) {
+        is LiveGlance.Freshness.Live -> ink.live
+        LiveGlance.Freshness.Timetable -> ink.muted
+        else -> ink.delay
+    }
+    val text = when (f) {
+        is LiveGlance.Freshness.Live -> if (f.minutes < 1) L10n.t("Live · updated just now") else L10n.f("Live · updated %lld min ago", f.minutes.toLong())
+        LiveGlance.Freshness.Timetable -> L10n.t("Timetable times · no live data")
+        is LiveGlance.Freshness.Stale -> L10n.f("Not current · as of %@", Fmt.time(f.since))
+        is LiveGlance.Freshness.Offline -> L10n.f("No connection · as of %@", Fmt.time(f.since))
+    }
+    Row(Modifier.fillMaxWidth().height(22.dp).clickable(onClickLabel = L10n.t("Tap to update now."), onClick = onRefresh).padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (f.isProblem) Icon(Icons.Filled.Warning, null, tint = tint, modifier = Modifier.size(14.dp))
+        else Box(Modifier.size(7.dp).background(tint, CircleShape))
+        Text(text, color = tint, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (loading) CircularProgressIndicator(Modifier.size(12.dp), color = tint, strokeWidth = 2.dp)
+        else if (f.isProblem) Icon(Icons.Filled.Refresh, null, tint = tint, modifier = Modifier.size(14.dp))
     }
 }

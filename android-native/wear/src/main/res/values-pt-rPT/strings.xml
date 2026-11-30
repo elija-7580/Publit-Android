@@ -21,4 +21,8 @@
     <string name="from_stop">de %1$s</string>
     <string name="stages">Passos</string>
     <string name="map">Mapa</string>
+    <string name="phone_link">Segue a viagem no teu telemóvel</string>
+    <string name="trips_from_phone">Viagens do telemóvel</string>
+    <string name="trips_from_phone_note">Por Bluetooth, sem serviços Google</string>
+    <string name="phone_away">Telemóvel fora de alcance · às %1$s</string>
 </resources>

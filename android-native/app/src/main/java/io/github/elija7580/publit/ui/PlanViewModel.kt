@@ -78,6 +78,8 @@ class PlanViewModel(
     private val location: LocationRepository,
     private val log: CrashLog,
     private val prefs: android.content.SharedPreferences,
+    /** Home, Work, then saved places: they anchor the place search when there is no position (Publit#255). */
+    private val savedPlaces: () -> List<LatLon> = { emptyList() },
 ) : ViewModel() {
     private val _state = MutableStateFlow(PlanState(options = io.github.elija7580.publit.data.RouteOptions.load(prefs)))
     val state = _state.asStateFlow()
@@ -172,7 +174,21 @@ class PlanViewModel(
         geocode = viewModelScope.launch {
             delay(300)
             try {
-                _matches.value = client.geocode(text.trim(), lastFix, L10n.locale.language.ifEmpty { "en" })
+                // Publit#255 (iOS #112): your own town first, also without a position (Home, Work, a saved place).
+                // A "…straße" query also asks for stops spelt "…str."; that second answer may fail.
+                val bias = io.github.elija7580.publit.data.SearchBias
+                val near = bias.anchor(lastFix, savedPlaces())
+                val language = L10n.locale.language.ifEmpty { "en" }
+                _matches.value = kotlinx.coroutines.coroutineScope {
+                    val short = bias.abbreviated(text.trim())?.let { spelling ->
+                        async {
+                            try { client.geocode(spelling, near, language, "STOP") }
+                            catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("geocode (str.) error ${e.javaClass.simpleName}"); emptyList<GeocodeMatch>() }
+                        }
+                    }
+                    val found = client.geocode(text.trim(), near, language)
+                    bias.nearFirst(bias.adding(short?.await() ?: emptyList(), found), near)
+                }
             } catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("geocode error ${e.javaClass.simpleName}") }
         }
     }

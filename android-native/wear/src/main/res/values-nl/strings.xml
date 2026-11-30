@@ -21,4 +21,8 @@
     <string name="from_stop">vanaf %1$s</string>
     <string name="stages">Stappen</string>
     <string name="map">Kaart</string>
+    <string name="phone_link">Volgt de rit op je telefoon</string>
+    <string name="trips_from_phone">Ritten van je telefoon</string>
+    <string name="trips_from_phone_note">Via Bluetooth, zonder Google-diensten</string>
+    <string name="phone_away">Telefoon buiten bereik · stand %1$s</string>
 </resources>

@@ -31,6 +31,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -218,11 +219,15 @@ private fun EndpointRow(label: String, value: String, placeholder: Boolean = fal
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.data.SmartRouting.Badge>, reason: String?, timeStrip: Boolean = true, leave: Boolean = false, day: String? = null, onClick: () -> Unit) {
+internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.data.SmartRouting.Badge>, reason: String?, timeStrip: Boolean = true, leave: Boolean = false, day: String? = null,
+                       dayTint: androidx.compose.ui.graphics.Color? = null, onClick: () -> Unit) {
     val ink = LocalInk.current
     val tz = it.legs.firstOrNull()?.from?.tz
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clickable(onClick = onClick), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Already gone (loaded with "Earlier connections"): said, and the card steps back (iOS, Publit#256).
+    val departed = it.startTime.isBefore(java.time.Instant.now().minusSeconds(60))
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).alpha(if (departed) 0.55f else 1f).clickable(onClick = onClick), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (departed) Text(L10n.t("Departed"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ink.muted)
             // From your location, leaving now (GoNowView on iOS): when to set off is the first thing.
             if (leave) {
                 val mins = kotlin.math.ceil((it.startTime.epochSecond - java.time.Instant.now().epochSecond) / 60.0).toLong()
@@ -236,7 +241,7 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
                 val last = io.github.elija7580.publit.data.SmartRouting.Badge.LAST_CONNECTION
                 val parts = ArrayList<androidx.compose.ui.text.AnnotatedString>()
                 day?.let { d -> parts += androidx.compose.ui.text.buildAnnotatedString {
-                    pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.delay)); append(d); pop() } }
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = dayTint ?: ink.delay)); append(d); pop() } }
                 if (last in badges) parts += androidx.compose.ui.text.buildAnnotatedString {
                     pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.ink)); append("☾ " + last.title); pop() }
                 if (rec in badges) parts += androidx.compose.ui.text.buildAnnotatedString {
@@ -251,6 +256,8 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
                 }, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // The day's colour before the times, so routes of different days stay apart while scrolling.
+                dayTint?.let { c -> Box(Modifier.size(8.dp).background(c, androidx.compose.foundation.shape.CircleShape)); Spacer(Modifier.width(8.dp)) }
                 Text(Fmt.time(it.startTime, tz) + " – " + Fmt.time(it.endTime, it.legs.lastOrNull()?.to?.tz),
                     fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f),
                     color = if (it.isCancelled) ink.danger else ink.ink)
@@ -1001,23 +1008,33 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
         }
         val rec = state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key
         // Time order: a heading where the day changes, so connections tomorrow are not mistaken for today's.
+        // The heading is the date itself ("Sun, 29 Nov", never "Yesterday") in the weekday's colour, and every
+        // card of a list that spans days has a dot in that colour (iOS dayMarks, Publit#256).
         // Other orders (fastest, …) show the day on the card instead.
         val inTimeOrder = state.options.sort.effective == io.github.elija7580.publit.data.RouteSort.DEPARTURE
         val list = state.sorted
-        val days = list.map { r -> Fmt.dayIfNotToday(r.startTime, r.legs.firstOrNull()?.from?.tz) }
+        val localDays = list.map { r -> Fmt.localDay(r.startTime, r.legs.firstOrNull()?.from?.tz) }
+        val today = java.time.LocalDate.now()
+        val marked = localDays.toSet().size > 1 || localDays.any { d -> d != today }
         list.forEachIndexed { i, r ->
-            val day = days[i]
-            if (inTimeOrder && day != null && (i == 0 || day != days[i - 1])) item("day-" + r.routeKey) {
+            val tz = r.legs.firstOrNull()?.from?.tz
+            val label = if (marked) Fmt.dayLabel(r.startTime, tz) else null
+            val tint = if (marked) dayTint(localDays[i].dayOfWeek) else null
+            if (inTimeOrder && label != null && tint != null && (i == 0 || localDays[i] != localDays[i - 1])) item("day-" + r.routeKey) {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(day, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Surface(shape = RoundedCornerShape(50), color = tint.copy(alpha = 0.18f)) {
+                        Text(label, color = tint, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                    }
                     Spacer(Modifier.width(10.dp))
-                    HorizontalDivider(color = ink.hairline, modifier = Modifier.weight(1f))
+                    HorizontalDivider(color = tint.copy(alpha = 0.4f), modifier = Modifier.weight(1f))
                 }
             }
             item(r.routeKey) {
                 RouteCard(r, state.badges[r.routeKey].orEmpty(),
                     if (r.routeKey == rec) io.github.elija7580.publit.data.SmartRouting.reason(r, state.routes) else null, timelines,
-                    leave = state.from == Endpoint.Here && state.time == null && !state.lastConnection, day = if (inTimeOrder) null else day) { vm.open(r) }
+                    leave = state.from == Endpoint.Here && state.time == null && !state.lastConnection, day = if (inTimeOrder) null else label,
+                    dayTint = tint) { vm.open(r) }
             }
         }
         if (state.street.isNotEmpty()) item("street") {
@@ -1110,3 +1127,14 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
         }
     }
 }
+
+/** One colour per weekday, the same in every list (iOS DayTint): Monday blue … Sunday red. */
+internal fun dayTint(day: java.time.DayOfWeek): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(when (day) {
+    java.time.DayOfWeek.MONDAY -> 0xFF0A84FF
+    java.time.DayOfWeek.TUESDAY -> 0xFF40C8E0
+    java.time.DayOfWeek.WEDNESDAY -> 0xFF30D158
+    java.time.DayOfWeek.THURSDAY -> 0xFFFF9F0A
+    java.time.DayOfWeek.FRIDAY -> 0xFFBF5AF2
+    java.time.DayOfWeek.SATURDAY -> 0xFFFF375F
+    java.time.DayOfWeek.SUNDAY -> 0xFFFF453A
+})

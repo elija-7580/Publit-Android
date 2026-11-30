@@ -5,6 +5,17 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- The trip under way from the phone, as an ongoing activity on the watch face. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The trip under way straight from Publit on the phone over Bluetooth LE, without Google services on the
+         phone (Publit#242). Asked for when you tap "Trips from your phone"; only the paired phone is connected. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- The background scan for the phone is set up again after a restart. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <application android:label="Publit" android:icon="@mipmap/ic_launcher" android:theme="@android:style/Theme.DeviceDefault" android:supportsRtl="true" android:allowBackup="false">
         <meta-data android:name="com.google.android.wearable.standalone" android:value="true" />
         <activity android:name=".WearActivity" android:exported="true">
@@ -22,7 +33,20 @@
             <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,LONG_TEXT" />
             <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="600" />
         </service>
-        <!-- Receives the trip under way from the phone app (Data Layer item /live-trip). -->
+        <!-- Follows the trip under way on the phone over Bluetooth LE (Publit#242). -->
+        <service android:name=".PhoneLinkService" android:exported="false" android:foregroundServiceType="connectedDevice" />
+        <receiver android:name=".PhoneScanReceiver" android:exported="false" />
+        <!-- Exported so the Bluetooth stack (its own uid) can deliver ACL_CONNECTED; all three actions are protected
+             system broadcasts, and the receiver only re-arms the scan. -->
+        <receiver android:name=".PhoneLinkBootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <!-- The paired phone connected again (e.g. after Bluetooth was off): listen for its trips again. -->
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+            </intent-filter>
+        </receiver>
+        <!-- Receives the trip under way from older phone builds with Google services (Data Layer item /live-trip). -->
         <service android:name=".LiveTripService" android:exported="true">
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />

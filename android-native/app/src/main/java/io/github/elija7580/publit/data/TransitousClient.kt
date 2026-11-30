@@ -36,9 +36,11 @@ class TransitousClient(
         val q = mutableListOf("center" to near.apiValue, "withAlerts" to "true", "radius" to radius.toString(), "n" to count.toString())
         modes?.let { q += "mode" to it }
         val body = get("/api/v6/stoptimes", q, maxAgeSeconds = 20)
-        val res = json.decodeFromString(StopTimesResponse.serializer(), body)
-        if (res.stopTimes.isNotEmpty()) saveLastNearby(body, near, modes)
-        return res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
+        return off {
+            val res = json.decodeFromString(StopTimesResponse.serializer(), body)
+            if (res.stopTimes.isNotEmpty()) saveLastNearby(body, near, modes)
+            res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
+        }
     }
 
     /** Departures at a stop; `radius` also includes the other platforms of the station. */
@@ -49,21 +51,28 @@ class TransitousClient(
         window?.let { q += "window" to it.toString() }
         radius?.let { q += "radius" to it.toString() }
         modes?.let { q += "mode" to it }
-        val res = json.decodeFromString(StopTimesResponse.serializer(), get("/api/v6/stoptimes", q, maxAgeSeconds = maxAge))
-        return res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
+        val body = get("/api/v6/stoptimes", q, maxAgeSeconds = maxAge)
+        return off {
+            val res = json.decodeFromString(StopTimesResponse.serializer(), body)
+            res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
+        }
     }
 
-    /** Places and stops for a search text, nearby ones first. */
-    suspend fun geocode(text: String, near: LatLon?, language: String): List<GeocodeMatch> {
+    /** Places and stops for a search text, nearby ones first. `type` asks for one kind only ("STOP"). */
+    suspend fun geocode(text: String, near: LatLon?, language: String, type: String? = null): List<GeocodeMatch> {
         val q = mutableListOf("text" to text, "numResults" to "15", "language" to language)
+        type?.let { q += "type" to it }
         near?.let { q += "place" to LatLon.format(it.lat, 2) + "," + LatLon.format(it.lon, 2); q += "placeBias" to "5" }
-        return json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer()), get("/api/v1/geocode", q, 3600))
+        val body = get("/api/v1/geocode", q, 3600)
+        return off { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer()), body) }
     }
 
     /** What lies at a point (ChooseOnMapView on iOS): nearest addresses and places first. */
-    suspend fun reverseGeocode(at: LatLon, language: String): List<GeocodeMatch> =
-        json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer()), get("/api/v1/reverse-geocode",
-            listOf("place" to LatLon.format(at.lat, 5) + "," + LatLon.format(at.lon, 5), "language" to language), 86_400))
+    suspend fun reverseGeocode(at: LatLon, language: String): List<GeocodeMatch> {
+        val body = get("/api/v1/reverse-geocode",
+            listOf("place" to LatLon.format(at.lat, 5) + "," + LatLon.format(at.lon, 5), "language" to language), 86_400)
+        return off { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer()), body) }
+    }
 
     /** Routes; `maxWalk` (s) to the first and from the last stop. `time` null = now. */
     suspend fun plan(from: LatLon, to: LatLon, time: java.time.Instant?, arriveBy: Boolean, maxWalk: Int = 1800,
@@ -83,13 +92,14 @@ class TransitousClient(
         pageCursor?.let { q += "pageCursor" to it }
         q += SmartRouting.queryItems()
         // "Arrive by" with slower direct rides: the server adds routes from the destination to the start (Publit#188).
-        val res = json.decodeFromString(PlanResponse.serializer(), get("/api/v6/plan", q, if (time == null) 20 else 60, if (options.isSlowSearch) 45_000 else 20_000))
-            .facing(from, to)
+        val body = get("/api/v6/plan", q, if (time == null) 20 else 60, if (options.isSlowSearch) 45_000 else 20_000)
+        val res = off { json.decodeFromString(PlanResponse.serializer(), body).facing(from, to) }
         // Own tickets: rides they do not cover (an IC filed as plain RAIL, a train abroad) come out here;
         // so do long-distance trains by name with "Without long-distance trains".
         val covered = if (!options.filtersRides) res.itineraries else res.itineraries.filter(options::allows)
         // The line of each ride without the server's detours over other tracks (LegShape, Publit#114).
-        return res.copy(itineraries = io.github.elija7580.publit.live.LiveOverlay.apply(covered.map { LegShape.tidy(it) }))
+        val tidy = off { covered.map { LegShape.tidy(it) } }
+        return res.copy(itineraries = io.github.elija7580.publit.live.LiveOverlay.apply(tidy))
     }
 
     /** Cycling or driving the whole way, for the comparison under the routes (reused for 15 min). */
@@ -97,23 +107,31 @@ class TransitousClient(
         val q = mutableListOf("fromPlace" to from.apiValue, "toPlace" to to.apiValue, "arriveBy" to arriveBy.toString(),
             "transitModes" to "", "directModes" to mode, "maxDirectTime" to "21600")
         time?.let { q += "time" to it.toString() }
-        return json.decodeFromString(PlanResponse.serializer(), get("/api/v6/plan", q, 900)).direct
+        val body = get("/api/v6/plan", q, 900)
+        return off { json.decodeFromString(PlanResponse.serializer(), body).direct }
     }
 
     /** Stops in a box, for the station map. */
-    suspend fun mapStops(min: LatLon, max: LatLon, zoom: Int): List<MapStop> =
-        json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(MapStop.serializer()),
-            get("/api/v6/map/stops", listOf("min" to min.apiValue, "max" to max.apiValue, "zoom" to zoom.toString()), 3600))
+    suspend fun mapStops(min: LatLon, max: LatLon, zoom: Int): List<MapStop> {
+        val body = get("/api/v6/map/stops", listOf("min" to min.apiValue, "max" to max.apiValue, "zoom" to zoom.toString()), 3600)
+        return off { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(MapStop.serializer()), body) }
+    }
 
     /** Vehicle segments in a box and time window, for the live map. */
-    suspend fun mapTrips(min: LatLon, max: LatLon, zoom: Int, start: java.time.Instant, end: java.time.Instant): List<TripSegment> =
-        json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(TripSegment.serializer()), get("/api/v6/map/trips", listOf(
+    suspend fun mapTrips(min: LatLon, max: LatLon, zoom: Int, start: java.time.Instant, end: java.time.Instant): List<TripSegment> {
+        val body = get("/api/v6/map/trips", listOf(
             "min" to min.apiValue, "max" to max.apiValue, "zoom" to zoom.toString(), "startTime" to start.toString(), "endTime" to end.toString(),
-            "precision" to if (zoom >= 14) "5" else "4"), 15))
+            "precision" to if (zoom >= 14) "5" else "4"), 15)
+        // Zoomed out over several countries the answer is about 1 MB: never parsed on the main thread.
+        return off { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(TripSegment.serializer()), body) }
+    }
 
     /** Bike and scooter sharing stations and free vehicles in a box. */
-    suspend fun rentals(min: LatLon, max: LatLon): RentalsResponse = json.decodeFromString(RentalsResponse.serializer(), get("/api/v1/rentals", listOf(
-        "min" to min.apiValue, "max" to max.apiValue, "withProviders" to "false", "withStations" to "true", "withVehicles" to "true", "withZones" to "false"), 60))
+    suspend fun rentals(min: LatLon, max: LatLon): RentalsResponse {
+        val body = get("/api/v1/rentals", listOf(
+            "min" to min.apiValue, "max" to max.apiValue, "withProviders" to "false", "withStations" to "true", "withVehicles" to "true", "withZones" to "false"), 60)
+        return off { json.decodeFromString(RentalsResponse.serializer(), body) }
+    }
 
     /** New live times for a planned route (refresh-itinerary). */
     suspend fun refresh(itineraryId: String): Itinerary {
@@ -125,13 +143,24 @@ class TransitousClient(
         return refreshPlanned(itineraryId)
     }
 
-    private suspend fun refreshPlanned(itineraryId: String): Itinerary =
-        io.github.elija7580.publit.live.LiveOverlay.apply(LegShape.tidy(json.decodeFromString(Itinerary.serializer(), get("/api/v6/refresh-itinerary",
-            listOf("itineraryId" to itineraryId, "withFares" to "false"), 0))), budget = 3000)
+    private suspend fun refreshPlanned(itineraryId: String): Itinerary {
+        val body = get("/api/v6/refresh-itinerary", listOf("itineraryId" to itineraryId, "withFares" to "false"), 0)
+        val tidy = off { LegShape.tidy(json.decodeFromString(Itinerary.serializer(), body)) }
+        return io.github.elija7580.publit.live.LiveOverlay.apply(tidy, budget = 3000)
+    }
 
     /** One vehicle's whole trip, with live stop times. */
-    suspend fun trip(id: String): Itinerary =
-        LegShape.tidy(json.decodeFromString(Itinerary.serializer(), get("/api/v6/trip", listOf("tripId" to id), 15)))
+    suspend fun trip(id: String): Itinerary {
+        val body = get("/api/v6/trip", listOf("tripId" to id), 15)
+        return off { LegShape.tidy(json.decodeFromString(Itinerary.serializer(), body)) }
+    }
+
+    /**
+     * Parsing and shaping answers off the main thread. `get` only moved the download to IO: the
+     * JSON (a route list, a live map of several countries, about 1 MB) was then parsed on the caller's
+     * thread, which for screens is the main thread, and the app froze for a moment on every refresh.
+     */
+    private suspend fun <T> off(block: suspend () -> T): T = withContext(Dispatchers.Default) { block() }
 
     @Serializable
     private data class LastNearby(val lat: Double, val lon: Double, val modes: String? = null, val at: Long, val body: String)
