@@ -44,6 +44,17 @@ class ShapelessLinesTest {
         assertEquals(listOf(LatLon(s.from.lat, s.from.lon), LatLon(s.to.lat, s.to.lon)), way.points)
     }
 
+    /** Bus 486 Krems to Mautern (recorded 30 Nov 2026): 2.6 km apart, 7.5 km over the Danube bridge. Kept, not drawn straight. */
+    @Test fun roadRoundARiverIsKept() {
+        val s = json.decodeFromString(ListSerializer(TripSegment.serializer()),
+            javaClass.classLoader!!.getResource("map_trips_krems.json")!!.readText()).first()
+        val raw = Polyline.decode(s.polyline, 5)
+        assertTrue(length(raw) > LatLon(s.from.lat, s.from.lon).distanceTo(LatLon(s.to.lat, s.to.lon)) * LiveMap.MAX_DETOUR_RATIO)
+        val way = LiveMap.trackPoints(s, raw)
+        assertTrue(way.followsTracks)
+        assertEquals(raw, way.points)
+    }
+
     @Test fun realShapeIsKept() {
         val s = segments.first { it.from.name == "Horta Vella" && it.to.name == "Masies" }
         val raw = Polyline.decode(s.polyline, 5)
