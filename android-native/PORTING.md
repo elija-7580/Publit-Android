@@ -343,3 +343,10 @@ So läuft es:
 - [x] Schon abgefahrene Verbindungen (über „Earlier connections“ geladen) zeigen oben „Departed“ (neu in `tools/strings-android.json`) und sind blasser.
 - [x] „Earlier/Later connections“ als mittige Kapsel mit gelbem Pfeil-Kreis (`MoreRoutesPill`, wie iOS `MoreRoutesButton`) statt Textknopf; Karten innen 10 dp statt 8 dp Abstand.
 - Nicht übernommen: die 1.2-„What's new“-Story und die Kacheln im Plan-Formular (das Android-Formular ist anders aufgebaut). Nicht am Gerät getestet.
+
+## Geführte Tour für neue Nutzer (2026-11-30, iOS #262)
+- Port von `Sources/Views/Tour/GuidedTour.swift`, `TourOverlay.swift` und dem neuen `OnboardingView` (iOS PR #262).
+- `ui/GuidedTour.kt`: `TourTarget`, `TourStep` (9 Schritte: Standort, Wohin jetzt, Live-Abfahrten, Karte, Planen, Live-Fahrt mit Mini-Demo, Tickets, Zuhause/Arbeit, fertig), `TourGuide` (Compose-State), `Modifier.tourTarget` (Lage über `boundsInRoot`), `TourOverlay` (Schleier mit Loch per EvenOdd-Pfad, gelber Ring, vier Blöcke fangen Taps außerhalb des Lochs ab, dunkle Karte mit Story-Balken, kleine Leiste während man das Element ausprobiert).
+- `OnboardingScreen` (SettingsScreen.kt): zwei dunkle Seiten (Willkommen, Angebot der Tour). „Skip“ fragt den Standort sofort, die Tour fragt ihn im ersten Schritt. Einstellungen → About → „Take the tour“ startet sie erneut.
+- Texte: Android-Varianten für Live-Fahrt (Benachrichtigung/Uhr statt Sperrbildschirm/Apple Watch) und Tickets („phone“ statt „iPhone“) sowie die neuen iOS-Texte in `tools/strings-android.json` (bis `upstream/IOS_COMMIT` sie enthält).
+- Ungetestet auf dem Gerät; nur CI-Build.

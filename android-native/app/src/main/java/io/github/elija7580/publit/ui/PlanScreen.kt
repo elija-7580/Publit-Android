@@ -164,7 +164,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
             }
         }
         item {
-            Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+            Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).tourTarget(TourTarget.PLAN_ENDPOINTS), shape = RoundedCornerShape(14.dp), color = ink.surface) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         EndpointRow(L10n.t("From"), state.from.title) { onPick(Field.FROM) }

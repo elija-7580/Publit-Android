@@ -1,6 +1,17 @@
 package io.github.elija7580.publit.ui
 
 import android.content.Intent
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.NoAccounts
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.NearMe
+import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material.icons.filled.Star
 import android.content.SharedPreferences
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -326,6 +337,9 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         "Publit ${BuildConfigInfo.version}")) {
                         LinkRow(L10n.t("What's new in Publit")) { whatsNew = true }
                         Line()
+                        // The guided tour of the first start, again: Settings closes and the tour begins.
+                        LinkRow(L10n.t("Take the tour")) { onBack(); TourGuide.start() }
+                        Line()
                         LinkRow(L10n.t("Source code and feedback")) { open(REPOSITORY) }
                         Line()
                         LinkRow(L10n.t("Privacy policy")) { open("https://elija-7580.github.io/publit-site/privacy/") }
@@ -391,65 +405,71 @@ private fun Group(title: String?, footer: List<String> = emptyList(), content: @
     }
 }
 
-/** First start (OnboardingView on iOS): intro, location, on the way, Home and Work. */
+/** First start (OnboardingView on iOS): what Publit is, then the offer of the guided tour (`TourGuide`).
+ *  Dark with yellow story bars, like "What's new". Skip asks for the location at once; the tour asks on Nearby. */
 @Composable
-fun OnboardingScreen(favorites: FavoritesStore, onAskLocation: () -> Unit, onPick: (PlaceRole, (SavedPlace) -> Unit) -> Unit, onDone: () -> Unit) {
+fun OnboardingScreen(onSkip: () -> Unit, onTour: () -> Unit) {
+    CompositionLocalProvider(LocalInk provides DarkInk) {
     val ink = LocalInk.current
     var step by remember { mutableIntStateOf(0) }
-    val saved by favorites.state.collectAsStateWithLifecycle()
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            if (step < 3) TextButton(onClick = onDone) { Text(L10n.t("Skip"), fontWeight = FontWeight.SemiBold, color = ink.ink) }
+    Column(Modifier.fillMaxSize().background(ink.ground).statusBarsPadding().navigationBarsPadding()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            repeat(2) { i -> Box(Modifier.weight(1f).height(3.dp).clip(RoundedCornerShape(50)).background(if (i <= step) Signature else Color.White.copy(alpha = 0.18f))) }
         }
-        Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)) {
-            when (step) {
-                0 -> Page(null, L10n.t("Public transport, without the noise."),
-                    L10n.t("Departures near you, routes wherever you go and a guide until you get off. No ads, no account, no tracking."))
-                1 -> Page(Icons.Filled.LocationOn, L10n.t("Departures where you are"),
-                    L10n.t("Publit uses your location to show what leaves nearby and to plan from here. It is only sent with a search, never stored or shared."))
-                2 -> Page(Icons.Filled.Sensors, L10n.t("On the way"),
-                    L10n.t("Start a route and Publit guides you: live times, changes, where to get off, also on the Lock Screen. Add the Publit widget for your next departures."))
-                else -> {
-                    Icon(Icons.Filled.Home, null, Modifier.size(56.dp), tint = ink.ink)
-                    Text(L10n.t("Home and Work"), fontWeight = FontWeight.Bold, fontSize = 28.sp)
-                    Text(L10n.t("One tap to get home or to work, from anywhere. You can change them any time in Saved."), color = ink.muted, textAlign = TextAlign.Center)
-                    Surface(shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                        Column {
-                            PlaceRole.entries.forEachIndexed { i, role ->
-                                if (i > 0) Line()
-                                Row(Modifier.fillMaxWidth().clickable { onPick(role) { p -> favorites.set(p, role) } }.padding(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(if (role == PlaceRole.HOME) Icons.Filled.Home else Icons.Filled.Work, null, Modifier.size(20.dp))
-                                    Spacer(Modifier.width(12.dp))
-                                    Text(role.title, fontWeight = FontWeight.SemiBold)
-                                    Spacer(Modifier.weight(1f))
-                                    Text(saved.place(role)?.name ?: L10n.t("Not set"), color = ink.muted, maxLines = 1)
-                                }
+        Row(Modifier.fillMaxWidth().height(48.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(9.dp).clip(RoundedCornerShape(50)).background(Signature))
+            Spacer(Modifier.width(8.dp))
+            Text(L10n.t("Welcome to Publit"), color = ink.ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            TextButton(onClick = onSkip) { Text(L10n.t("Skip"), fontWeight = FontWeight.SemiBold, color = ink.ink) }
+        }
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            if (step == 0) {
+                PublitAppIcon(72.dp)
+                Text(L10n.t("Public transport, without the noise."), color = ink.ink, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, lineHeight = 44.sp)
+                Text(L10n.t("Departures near you, routes wherever you go and a guide until you get off. No ads, no account, no tracking."), color = ink.muted, fontSize = 19.sp, lineHeight = 25.sp)
+                listOf(Icons.Filled.Block to "No ads", Icons.Filled.NoAccounts to "No account", Icons.Filled.VisibilityOff to "No tracking").forEach { (icon, title) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(icon, null, Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(ink.fill).padding(7.dp), tint = Signature)
+                        Spacer(Modifier.width(12.dp))
+                        Text(L10n.t(title), color = ink.ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                    }
+                }
+            } else {
+                Text(L10n.t("Tour"), color = Color(0xFF121212), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).background(Signature).padding(horizontal = 11.dp, vertical = 5.dp))
+                Text(L10n.t("A quick tour"), color = ink.ink, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, lineHeight = 44.sp)
+                Text(L10n.t("One minute, right in the app: Publit points at the important places and you try them out. Skip it any time."), color = ink.muted, fontSize = 19.sp, lineHeight = 25.sp)
+                Surface(shape = RoundedCornerShape(22.dp), color = ink.surface) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        listOf(Icons.Filled.NearMe to "Nearby", Icons.Filled.Map to "Map", Icons.Filled.Route to "Plan",
+                            Icons.Filled.Sensors to "On the way", Icons.Filled.ConfirmationNumber to "Tickets", Icons.Filled.Star to "Saved").forEachIndexed { i, (icon, title) ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(icon, null, Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(if (i == 0) Signature else ink.fill).padding(7.dp),
+                                    tint = if (i == 0) Color(0xFF121212) else ink.ink)
+                                Spacer(Modifier.width(12.dp))
+                                Text(L10n.t(title), color = ink.ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                             }
                         }
                     }
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.Center) {
-            repeat(4) { i -> Box(Modifier.padding(4.dp).size(7.dp).clip(RoundedCornerShape(50)).background(if (i == step) ink.ink else ink.hairline)) }
-        }
-        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = {
-                when (step) { 1 -> { onAskLocation(); step = 2 }; 3 -> onDone(); else -> step += 1 }
-            }, Modifier.fillMaxWidth().height(50.dp), colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-                Text(when (step) { 1 -> L10n.t("Allow location"); 3 -> L10n.t("Get started"); else -> L10n.t("Continue") }, fontWeight = FontWeight.SemiBold)
+        Row(Modifier.padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val yellow = ButtonDefaults.buttonColors(containerColor = Signature, contentColor = Color(0xFF121212))
+            if (step == 0) {
+                Button(onClick = { step = 1 }, Modifier.weight(1f).height(50.dp).testTag("onboardingNext"), shape = RoundedCornerShape(14.dp), colors = yellow) {
+                    Text(L10n.t("Continue"), fontWeight = FontWeight.SemiBold)
+                }
+            } else {
+                Button(onClick = onSkip, Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = ink.fill, contentColor = ink.ink)) { Text(L10n.t("Skip"), fontWeight = FontWeight.SemiBold) }
+                Button(onClick = onTour, Modifier.weight(1f).height(50.dp).testTag("onboardingTour"), shape = RoundedCornerShape(14.dp), colors = yellow) {
+                    Text(L10n.t("Show me around"), fontWeight = FontWeight.SemiBold)
+                }
             }
-            if (step == 1) TextButton(onClick = { step = 2 }, Modifier.fillMaxWidth()) { Text(L10n.t("Not now"), color = ink.ink) }
         }
+    }
     }
 }
 
-@Composable
-private fun Page(icon: androidx.compose.ui.graphics.vector.ImageVector?, title: String, text: String) {
-    val ink = LocalInk.current
-    if (icon != null) Icon(icon, null, Modifier.size(56.dp), tint = ink.ink) else PublitAppIcon(96.dp)
-    Text(title, fontWeight = FontWeight.Bold, fontSize = 28.sp, textAlign = TextAlign.Center, lineHeight = 34.sp)
-    Text(text, color = ink.muted, textAlign = TextAlign.Center, fontSize = 16.sp)
-}

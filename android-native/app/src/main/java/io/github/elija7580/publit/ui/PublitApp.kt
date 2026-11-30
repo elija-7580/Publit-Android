@@ -341,14 +341,24 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             }
             }
         }
+        val requestLocation = { askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
+        val nearbyAccess by vm.state.collectAsStateWithLifecycle()
+        val needsLocation = nearbyAccess.access == LocationAccess.NOT_ASKED
+        // The guided tour (onboarding, or again from Settings) over the tabs; it opens the tabs itself.
+        LaunchedEffect(Unit) {
+            TourGuide.showTab = { t -> tab = t; runCatching { (when (t) { "plan" -> planNav; "tickets" -> ticketsNav; "saved" -> savedNav; else -> nearbyNav }).popBackStack(t, false) } }
+            TourGuide.onEnd = {
+                prefs.edit().putBoolean(TourGuide.DONE_KEY, true).apply()
+                // Ended before its location step: the location is asked now.
+                if (vm.state.value.access == LocationAccess.NOT_ASKED) requestLocation()
+            }
+        }
+        TourOverlay(needsLocation, onAskLocation = requestLocation)
         if (onboarding) androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = ink.ground) {
-            val pick = pickFor
-            if (pick != null) PlaceSearch(plan, allowHere = false, onBack = { pickFor = null },
-                onMatch = { m -> pick.second(io.github.elija7580.publit.data.SavedPlace.of(m)); pickFor = null }) { }
-            else OnboardingScreen(favorites,
-                onAskLocation = { askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) },
-                onPick = { role, done -> pickFor = role.title to done },
-                onDone = { prefs.edit().putBoolean(ONBOARDING_DONE_KEY, true).apply(); onboarding = false })
+            fun done() { prefs.edit().putBoolean(ONBOARDING_DONE_KEY, true).apply(); onboarding = false }
+            OnboardingScreen(
+                onSkip = { requestLocation(); done() },
+                onTour = { done(); TourGuide.start() })
         }
         // A moment of the logo while location and the first departures load underneath.
         var splash by remember { mutableStateOf(!onboarding) }
@@ -430,7 +440,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(L10n.t("Nearby"), fontWeight = FontWeight.Bold, fontSize = 32.sp, modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp))
-            androidx.compose.material3.IconButton(onClick = onOpenMap) {
+            androidx.compose.material3.IconButton(onClick = onOpenMap, modifier = Modifier.tourTarget(TourTarget.STATION_MAP)) {
                 androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Map, L10n.t("Station map"))
             }
             androidx.compose.material3.IconButton(onClick = onSettings, modifier = Modifier.padding(end = 8.dp)) {
@@ -537,7 +547,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
         val ink = LocalInk.current
         Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
             Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.tourTarget(if (group.id == state.groups.first().id) TourTarget.DEPARTURES else null), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).clickable { onOpenStop(group) }) {
                         StationHeader(group, nearest = group.id == state.groups.first().id)
                     }
