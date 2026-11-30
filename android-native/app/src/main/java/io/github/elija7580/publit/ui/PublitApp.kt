@@ -264,7 +264,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 composable("savedtrip?id={id}&details={details}", arguments = listOf(
                     androidx.navigation.navArgument("details") { type = androidx.navigation.NavType.BoolType; defaultValue = false })) { e ->
                     SavedTripScreen(client, trips, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
-                        detailsFirst = e.arguments?.getBoolean("details") ?: false) {
+                        detailsFirst = e.arguments?.getBoolean("details") ?: false,
+                        onPlanFromVehicle = { ride, lineName -> onBoard = ride to lineName; nav.navigate("onboard") }) {
                         TripPasses(passes, it.id, it.startTime, onOpen = { id -> nav.navigate("pass?id=$id") }, onAdd = { nav.navigate("passimport?trip=${it.id}") })
                     }
                 }

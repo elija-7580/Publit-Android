@@ -174,11 +174,13 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 // When the get-off reminder of a started trip comes (iOS #69); by location unless "By the clock only".
                 item {
                     var getOff by remember { mutableStateOf(io.github.elija7580.publit.data.GetOffAlert.current(prefs)) }
+                    var rideCheck by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.notify.RideWatch.ENABLED_KEY, true)) }
                     val askLocation = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {
                         io.github.elija7580.publit.notify.GetOffService.sync(context)
                     }
                     Box(Modifier.padding(horizontal = 12.dp)) {
-                        OptionGroup(L10n.t("Started trips"), L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone.").replace("iPhone", "Android")) {
+                        OptionGroup(L10n.t("Started trips"), L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone.").replace("iPhone", "Android") + "\n\n" +
+                            L10n.t("From the same location, Publit warns when you seem to be on another vehicle, going the wrong way or riding past your stop, and offers other routes. It stays quiet when the location is unreliable.")) {
                             Text(L10n.t("Get-off alert"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp))
                             io.github.elija7580.publit.data.GetOffAlert.entries.forEach { a ->
                                 Row(Modifier.fillMaxWidth().clickable {
@@ -190,6 +192,11 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                                         colors = androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = ink.ink), modifier = Modifier.padding(8.dp))
                                     Text(L10n.t(a.title))
                                 }
+                            }
+                            // Wrong vehicle or past the stop (RideWatch, Publit#273): from the same location, so off with "By the clock only".
+                            Line()
+                            SwitchRow(L10n.t("Wrong vehicle and missed stop"), rideCheck, enabled = getOff.usesLocation) {
+                                rideCheck = it; prefs.edit().putBoolean(io.github.elija7580.publit.notify.RideWatch.ENABLED_KEY, it).apply()
                             }
                         }
                     }
@@ -367,7 +374,7 @@ private fun CategoryRow(c: SettingsCategory, onClick: () -> Unit) {
 /** The pages of Settings (SettingsCategory on iOS) and the settings on each, by their words on screen, for the search. */
 enum class SettingsCategory(private val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, private val settings: List<String>) {
     GENERAL("General", Icons.Filled.Settings, listOf("Start screen")),
-    TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
+    TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     MAP("Map", Icons.Filled.Map, listOf("Nearby", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
     DATA("Data", Icons.Filled.Storage, listOf("Live data from more operators", "Live data sources", "Export my data")),

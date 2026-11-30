@@ -65,6 +65,7 @@ import java.time.format.DateTimeFormatter
 /** A saved trip with its live status (SavedTripView on iOS); a started trip shows the live guide. */
 @Composable
 fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, onBack: () -> Unit, detailsFirst: Boolean = false,
+                    onPlanFromVehicle: ((io.github.elija7580.publit.data.Leg, String) -> Unit)? = null,
                     tickets: @Composable (SavedTrip) -> Unit = {}) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
@@ -111,7 +112,8 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
     val openedOnDetails = remember { detailsFirst && state.activeId == tripId }
     var details by remember { mutableStateOf(openedOnDetails) }
     if (state.activeId == tripId && !details) { LiveTripScreen(client, store, trip, error, onBack, onDetails = { details = true }, tickets = { tickets(trip) },
-        failedAt = failedAt, loading = loading, onRefresh = { scope.launch { store.trip(tripId)?.let { t -> load(t) } } }); return }
+        failedAt = failedAt, loading = loading, onRefresh = { scope.launch { store.trip(tripId)?.let { t -> load(t) } } },
+        onPlanFromVehicle = onPlanFromVehicle); return }
     if (details && !openedOnDetails) androidx.activity.compose.BackHandler { details = false }
     ItineraryDetail(trip.itinerary, { if (details && !openedOnDetails) details = false else onBack() }, title = trip.toName,
         top = {

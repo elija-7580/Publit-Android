@@ -118,7 +118,11 @@ class GetOffService : Service(), LocationListener {
     override fun onLocationChanged(location: Location) {
         val trip = activeTrip()
         if (!tracks(this, trip)) { stopSelf(); return }
-        if (GetOffAlerts.wantsTracking(trip, GetOffAlerts.alert(this))) runCatching { GetOffAlerts.handle(this, location, trip!!) }
+        if (GetOffAlerts.wantsTracking(trip, GetOffAlerts.alert(this))) {
+            runCatching { GetOffAlerts.handle(this, location, trip!!) }
+            // Wrong vehicle or past the stop (Publit#273): from the same fixes, only while they follow the trip for the alert.
+            runCatching { RideWatch.handle(this, location, trip!!) }
+        }
         // Learn from my trips and change alerts on foot (on the device only).
         if (TripLearningSession.wantsTracking(trip)) runCatching { TripLearningSession.handle(this, location, trip!!) }
     }
