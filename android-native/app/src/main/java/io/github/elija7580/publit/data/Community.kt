@@ -76,6 +76,9 @@ class WishesClient(val voter: String, private val base: String = "https://publit
         if (status != 200 && status != 201) throw Error(failure(status, body))
     }
 
+    /** Sends a "Not right?" report of the boarding hint (ExitAdvice.correct); fails quietly. */
+    suspend fun report(payload: String) { runCatching { send("POST", "$base/exit-report", payload) } }
+
     private fun json(s: String) = kotlinx.serialization.json.JsonPrimitive(s)
 
     private suspend fun send(method: String, url: String, body: String?): Pair<Int, String> = withContext(Dispatchers.IO) {

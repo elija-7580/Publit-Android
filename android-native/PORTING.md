@@ -367,3 +367,8 @@ So läuft es:
 - Texte: 14 neue iOS-Texte in `tools/strings-android.json` (bis `upstream/IOS_COMMIT` sie enthält).
 - Ungetestet auf dem Gerät und auf einer echten Fahrt; nur Unit-Tests und CI-Build. Die Schwellen sind die von iOS und dort laut PR ebenfalls noch nie gefahren.
 - Nicht portiert: Position ohne GPS (#237), Fahrt selbst erkennen (#239), Fotos der Haltestellen (#240), Straßenverkehr bei Bussen (#238).
+
+## Einstiegs-Hinweis: „Not right?“ und Wagen-Symbol in der Routenliste (2026-11-30, Publit#275)
+- [x] Unter jedem Umstieg im Routendetail (`TransferCard` → `BoardingHint`, `ui/TrainPart.kt`): Drei-Wagen-Symbol, „Board at the front/middle/back“ mit Grund und „Not right?“-Menü (Front/Middle/Back of the train, „Use Publit's suggestion“). Korrektur lokal je Station (~100 m), Linie, Richtung und Weiterweg (`ExitAdvice.correctionKey`, `ExitAdviceCorrections`, Prefs-Schlüssel `correctedTrainParts`), Markierung „Your choice“; weicht sie ab, geht eine anonyme Meldung an `publit.eu/api/wishes/exit-report` (nur Stationsangaben, Lage ~100 m, keine Geräte-ID; `WishesClient.report`).
+- [x] Routenliste: Drei-Wagen-Symbol vor „1 change …“ für den ersten Umstieg mit Hinweis (`ExitAdvice.firstChange`, TalkBack liest „Board at the …“).
+- Texte: 4 neue in `tools/strings-android.json` (15 Sprachen), bis IOS_COMMIT Publit#275 enthält. Test `ExitAdviceCorrectionTest`. Nicht am Gerät getestet; die iOS-Live-Fahrt-Korrektur beim Warten fehlt hier noch (Android zeigt dort nur die Kurzzeile).
