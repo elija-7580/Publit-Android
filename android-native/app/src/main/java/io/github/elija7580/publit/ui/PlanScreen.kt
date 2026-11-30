@@ -75,6 +75,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -266,6 +268,10 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
             // The rides as chips with their full names and a thin strip of how the time is split (iOS build 115).
             if (it.transitLegs.isNotEmpty()) RouteStrip(it, showsTime = timeStrip)
             val first = it.transitLegs.firstOrNull()
+            // Where to board for the first change, as three cars (iOS: next to "1 change").
+            val changePart = remember(it) { io.github.elija7580.publit.data.ExitAdvice.firstChange(it.legs) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+            changePart?.part?.let { part -> TrainPartGlyph(part); Spacer(Modifier.width(6.dp)) }
             Text(listOfNotNull(
                 // Walking the whole way: "Walk · 1.2 km", not "Direct" (that is a ride without a change).
                 if (it.isDirect) L10n.t("Walk") else if (it.transfers == 0) L10n.t("Direct") else if (it.transfers == 1) L10n.t("1 change") else L10n.f("%lld changes", it.transfers),
@@ -273,7 +279,9 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
                 first?.let { f -> L10n.f("%@ from %@", f.lineName, f.from.name) },
                 if (it.isCancelled) L10n.t("Connection cancelled") else null,
                 io.github.elija7580.publit.data.Fares.estimate(it)?.formattedAmount,
-            ).joinToString(" · "), color = if (it.isCancelled) ink.danger else ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            ).joinToString(" · "), color = if (it.isCancelled) ink.danger else ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { changePart?.boardText?.let { b -> stateDescription = b } })
+            }
         }
     }
 }
@@ -732,6 +740,8 @@ private fun TransferCard(it: Itinerary, index: Int) {
             }
         }
         if (changesStation) Text(L10n.t("Station change") + " · " + leg.from.name, color = ink.delay, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        // Where to board the arriving train so the next one is close (front, middle, back), with "Not right?".
+        BoardingHint(it.legs, p)
         Text(end(arriving.endTime, arriving.to.tz, arriving.to.track) + "  →  " + end(leg.startTime, leg.from.tz, leg.from.track),
             fontSize = 14.sp, fontWeight = FontWeight.Medium)
         Text(listOfNotNull(arriving.lineName + " → " + leg.lineName, if (walk > 0) L10n.f("%@ walk", Fmt.duration(maxOf(60, walk))) else null).joinToString(" · "),
