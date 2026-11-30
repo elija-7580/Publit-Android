@@ -138,10 +138,11 @@ fun NearbyMapLayout(state: NearbyState, onOpenMap: () -> Unit, onSettings: () ->
                         contentPadding = PaddingValues(bottom = 24.dp), content = board)
                 }
             },
-        ) { inner ->
+        ) { _ ->
             Box(Modifier.fillMaxSize()) {
                 PublitMap(MapContent(dots = dots), framed ?: MapCamera.Around(here ?: LatLon(48.2082, 16.3738), 1500.0),
-                    modifier = Modifier.fillMaxSize().padding(bottom = inner.calculateBottomPadding()),
+                    // Full size under the sheet: framed above where the sheet rests, never resized while it is dragged.
+                    modifier = Modifier.fillMaxSize(), bottomInset = half,
                     description = L10n.t("Map"),
                     onTap = { id -> state.groups.firstOrNull { it.id == id }?.let(onOpenStop) })
                 Row(Modifier.statusBarsPadding().padding(8.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
