@@ -146,7 +146,7 @@ fun NearbyMapLayout(state: NearbyState, onOpenMap: () -> Unit, onSettings: () ->
                     description = L10n.t("Map"),
                     onTap = { id -> state.groups.firstOrNull { it.id == id }?.let(onOpenStop) })
                 Row(Modifier.statusBarsPadding().padding(8.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    MapKey(Icons.Filled.Settings, L10n.t("Settings"), onSettings)
+                    MapKey(Icons.Filled.Settings, L10n.t("Settings"), onClick = onSettings)
                     Spacer(Modifier.weight(1f))
                     MapKey(Icons.Filled.MyLocation, L10n.t("My location")) { recenter++ }
                     Spacer(Modifier.width(8.dp))
