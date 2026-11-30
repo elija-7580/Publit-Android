@@ -98,7 +98,7 @@ data class TourStep(val id: String, val tab: String?, val kind: Kind, val target
             TourStep("departures", "nearby", Kind.SPOTLIGHT, TourTarget.DEPARTURES, "Nearby", "Live departures",
                 "The stations around you with their next departures, always up to date. Tap a station for its full board.", "Tap a station to open it."),
             TourStep("map", "nearby", Kind.SPOTLIGHT, TourTarget.STATION_MAP, "Map", "The map",
-                "Stations, lines and vehicles moving live, from your street to all of Europe.", "Tap the map key to open it."),
+                "Stations, lines and vehicles moving live, from your street to trains across borders.", "Tap the map key to open it."),
             TourStep("plan", "plan", Kind.SPOTLIGHT, TourTarget.PLAN_ENDPOINTS, "Plan", "Plan for later",
                 "Pick a start, a destination and a time: tonight, next week, across borders. Trains, buses, trams and ferries in one search.", "Tap To and enter a destination."),
             TourStep("live", null, Kind.LIVE, null, "On the way", "Guided, live",
