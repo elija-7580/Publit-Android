@@ -422,10 +422,16 @@ object SmartRouting {
     fun changeAtRisk(it: Itinerary, now: Instant): Change? =
         changes(it, now).firstOrNull { c -> c.outgoing.startTime > now && c.incoming.endTime > now.minusSeconds(120) && c.chance < 0.5 }
 
-    /** What smart routing adds to the search. */
-    fun queryItems(): List<Pair<String, String>> {
+    /**
+     * What smart routing adds to the search. "Arrive by" asks without the slower direct rides: with them
+     * Transitous also plans routes from the destination back to the start (boarding and getting off swapped,
+     * the stops in between and their times in reverse; Publit#188, reported again 30.11.2026). In "Arrive by"
+     * they add no other route (checked 30.11.2026 in eight cities), so nothing is lost (iOS build 122).
+     */
+    fun queryItems(arriveBy: Boolean = false): List<Pair<String, String>> {
         if (!isEnabled) return emptyList()
-        val q = mutableListOf("numLegAlternatives" to "2", "slowDirect" to "true", "fastestSlowDirectFactor" to "1.5")
+        val q = mutableListOf("numLegAlternatives" to "2")
+        if (!arriveBy) q += listOf("slowDirect" to "true", "fastestSlowDirectFactor" to "1.5")
         val p = prefs
         if (p != null && p.getBoolean(OWN_SPEED, false)) p.getFloat(MEASURED_SPEED, 0f).toDouble().takeIf { it in 0.6..2.2 }?.let {
             q += "pedestrianSpeed" to (Math.round(it * 100) / 100.0).toString()

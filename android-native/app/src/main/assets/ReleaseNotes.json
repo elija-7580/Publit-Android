@@ -1,6 +1,52 @@
 {
  "entries": [
   {
+   "build": 122,
+   "items": [
+    {
+     "symbol": "arrow.left.arrow.right",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Arrive by, right way round",
+      "de": "„Ankunft“ in der richtigen Richtung",
+      "fr": "« Arrivée » dans le bon sens",
+      "it": "«Arrivo» nel verso giusto",
+      "es": "«Llegada» en el sentido correcto",
+      "pt-PT": "«Chegada» no sentido certo",
+      "nl": "‘Aankomst’ in de juiste richting",
+      "pl": "„Przyjazd” we właściwym kierunku",
+      "uk": "«Прибуття» у правильному напрямку",
+      "ro": "„Sosire” în direcția corectă",
+      "cs": "„Příjezd“ správným směrem",
+      "sv": "”Ankomst” åt rätt håll",
+      "el": "«Άφιξη» προς τη σωστή κατεύθυνση",
+      "hu": "„Érkezés” a helyes irányban",
+      "tr": "“Varış” doğru yönde"
+     },
+     "text": {
+      "en": "When you plan by arrival time, no route shows boarding and getting off swapped or the stops in reverse any more.",
+      "de": "Wenn du nach Ankunftszeit planst, zeigt keine Route mehr Ein- und Ausstieg vertauscht oder die Halte in umgekehrter Reihenfolge.",
+      "fr": "Quand vous planifiez selon l’heure d’arrivée, aucun itinéraire n’inverse plus la montée et la descente ni l’ordre des arrêts.",
+      "it": "Quando pianifichi in base all’orario di arrivo, nessun percorso scambia più salita e discesa né mostra le fermate al contrario.",
+      "es": "Al planificar por hora de llegada, ninguna ruta intercambia ya la subida y la bajada ni muestra las paradas al revés.",
+      "pt-PT": "Ao planear pela hora de chegada, nenhuma rota troca mais a entrada e a saída nem mostra as paragens ao contrário.",
+      "nl": "Plan je op aankomsttijd, dan toont geen route meer in- en uitstappen verwisseld of de haltes in omgekeerde volgorde.",
+      "pl": "Przy planowaniu według godziny przyjazdu żadna trasa nie zamienia już wsiadania z wysiadaniem ani nie pokazuje przystanków w odwrotnej kolejności.",
+      "uk": "Під час планування за часом прибуття жоден маршрут більше не плутає посадку й висадку та не показує зупинки у зворотному порядку.",
+      "ro": "Când planifici după ora de sosire, nicio rută nu mai inversează urcarea și coborârea sau ordinea stațiilor.",
+      "cs": "Při plánování podle času příjezdu už žádná trasa nezaměňuje nástup a výstup ani neukazuje zastávky pozpátku.",
+      "sv": "När du planerar efter ankomsttid visar ingen rutt längre på- och avstigning omkastade eller hållplatserna baklänges.",
+      "el": "Όταν σχεδιάζεις με βάση την ώρα άφιξης, καμία διαδρομή δεν αντιστρέφει πια επιβίβαση και αποβίβαση ούτε τη σειρά των στάσεων.",
+      "hu": "Érkezési időre tervezve már egyetlen útvonal sem cseréli fel a fel- és leszállást, és nem mutatja fordított sorrendben a megállókat.",
+      "tr": "Varış saatine göre planladığında hiçbir rota artık biniş ve inişi karıştırmıyor ya da durakları ters sırada göstermiyor."
+     }
+    }
+   ]
+  },
+  {
    "build": 115,
    "version": "0.1.3",
    "date": "2026-11-29",

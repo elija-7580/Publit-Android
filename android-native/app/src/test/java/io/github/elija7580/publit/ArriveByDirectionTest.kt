@@ -67,4 +67,15 @@ class ArriveByDirectionTest {
         val right = res.facing(from, to)
         assertTrue(right.facing(from, to) === right)
     }
+
+    /** The cause itself: "Arrive by" does not ask for the slower direct rides (user report 30.11.2026); "Depart at" does. */
+    @Test fun arriveByDoesNotAskForSlowDirectRides() {
+        val arrive = io.github.elija7580.publit.data.SmartRouting.queryItems(arriveBy = true).map { it.first }
+        val depart = io.github.elija7580.publit.data.SmartRouting.queryItems(arriveBy = false).map { it.first }
+        assertFalse("slowDirect" in arrive)
+        assertFalse("fastestSlowDirectFactor" in arrive)
+        assertTrue("slowDirect" in depart)
+        assertTrue("fastestSlowDirectFactor" in depart)
+        assertTrue("numLegAlternatives" in arrive)
+    }
 }

@@ -90,8 +90,9 @@ class TransitousClient(
         if (options.wheelchair) q += "pedestrianProfile" to "WHEELCHAIR"
         time?.let { q += "time" to it.toString() }
         pageCursor?.let { q += "pageCursor" to it }
-        q += SmartRouting.queryItems()
-        // "Arrive by" with slower direct rides: the server adds routes from the destination to the start (Publit#188).
+        // "Arrive by" without slower direct rides: with them the server adds routes from the destination to the start
+        // (Publit#188); `facing` below stays as a safety net.
+        q += SmartRouting.queryItems(arriveBy)
         val body = get("/api/v6/plan", q, if (time == null) 20 else 60, if (options.isSlowSearch) 45_000 else 20_000)
         val res = off { json.decodeFromString(PlanResponse.serializer(), body).facing(from, to) }
         // Own tickets: rides they do not cover (an IC filed as plain RAIL, a train abroad) come out here;
