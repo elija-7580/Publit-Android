@@ -62,7 +62,7 @@ const val NEARBY_MAP_KEY = "nearbyMap"
 @Composable
 fun WhereToRow(onClick: () -> Unit) {
     val ink = LocalInk.current
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().tourTarget(TourTarget.WHERE_TO).clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(L10n.t("To"), color = ink.muted, fontSize = 14.sp, modifier = Modifier.width(56.dp))
         Text(L10n.t("Where to now?"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = ink.muted, modifier = Modifier.weight(1f))
         Icon(Icons.Filled.Search, null, Modifier.background(ink.ink, CircleShape).padding(8.dp), tint = ink.onInk)
@@ -146,11 +146,11 @@ fun NearbyMapLayout(state: NearbyState, onOpenMap: () -> Unit, onSettings: () ->
                     description = L10n.t("Map"),
                     onTap = { id -> state.groups.firstOrNull { it.id == id }?.let(onOpenStop) })
                 Row(Modifier.statusBarsPadding().padding(8.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    MapKey(Icons.Filled.Settings, L10n.t("Settings"), onSettings)
+                    MapKey(Icons.Filled.Settings, L10n.t("Settings"), onClick = onSettings)
                     Spacer(Modifier.weight(1f))
                     MapKey(Icons.Filled.MyLocation, L10n.t("My location")) { recenter++ }
                     Spacer(Modifier.width(8.dp))
-                    MapKey(Icons.Filled.Map, L10n.t("Station map"), onOpenMap)
+                    MapKey(Icons.Filled.Map, L10n.t("Station map"), TourTarget.STATION_MAP, onOpenMap)
                 }
             }
         }
@@ -158,9 +158,9 @@ fun NearbyMapLayout(state: NearbyState, onOpenMap: () -> Unit, onSettings: () ->
 }
 
 @Composable
-private fun MapKey(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun MapKey(icon: ImageVector, label: String, target: TourTarget? = null, onClick: () -> Unit) {
     val ink = LocalInk.current
-    Surface(onClick = onClick, shape = CircleShape, color = ink.surface, shadowElevation = 3.dp, modifier = Modifier.size(44.dp)) {
+    Surface(onClick = onClick, shape = CircleShape, color = ink.surface, shadowElevation = 3.dp, modifier = Modifier.size(44.dp).tourTarget(target)) {
         Box(contentAlignment = Alignment.Center) { Icon(icon, label) }
     }
 }

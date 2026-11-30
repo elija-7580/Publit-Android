@@ -121,7 +121,7 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(L10n.t("Tickets"), fontWeight = FontWeight.Bold, fontSize = 32.sp, modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp))
                 IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, L10n.t("Settings")) }
-                IconButton(onClick = onAdd, modifier = Modifier.padding(end = 8.dp)) { Icon(Icons.Filled.Add, L10n.t("Add ticket")) }
+                IconButton(onClick = onAdd, modifier = Modifier.padding(end = 8.dp).tourTarget(TourTarget.ADD_TICKET)) { Icon(Icons.Filled.Add, L10n.t("Add ticket")) }
             }
         }
         if (passes.isEmpty()) item {
