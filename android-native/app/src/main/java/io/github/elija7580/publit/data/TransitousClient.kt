@@ -108,6 +108,8 @@ class TransitousClient(
         val q = mutableListOf("fromPlace" to from.apiValue, "toPlace" to to.apiValue, "arriveBy" to arriveBy.toString(),
             "transitModes" to "", "directModes" to mode, "maxDirectTime" to "21600")
         time?.let { q += "time" to it.toString() }
+        // "Use my cycling speed": the bike comparison at your own pace.
+        if (mode == "BIKE") SmartRouting.ownCyclingSpeed()?.let { q += "cyclingSpeed" to it.toString() }
         val body = get("/api/v6/plan", q, 900)
         return off { json.decodeFromString(PlanResponse.serializer(), body).direct }
     }

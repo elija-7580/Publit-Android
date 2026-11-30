@@ -28,6 +28,8 @@
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
     <uses-permission android:name="android.permission.health.READ_SPEED" />
+    <!-- Cycling speed from your bike rides (Health Connect, only when chosen) -->
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <queries><package android:name="com.google.android.apps.healthdata" /></queries>
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <!-- ML Kit's document scanner delegate is locked to portrait, which would make Play require a portrait screen (and hide the app on tablets, desktops and XR). -->

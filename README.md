@@ -43,6 +43,7 @@ updates and nearly all views are the same Swift source as on iOS. Where Android 
 | BGAppRefreshTask | WorkManager: saved lines are checked every 30 minutes in the background |
 | WidgetKit (departures widget) | Jetpack Glance home screen widget with a stop picker, refreshed every 15 minutes |
 | CoreMotion pedometer / Apple Health walking speed | Health Connect: steps and distance of the last 7 days (only after you allow it) |
+| Apple Health cycling workouts (cycling speed) | Health Connect: bike-ride exercise sessions of the last 180 days, distance over time (only after you allow it) |
 | MetricKit crash reports | `ApplicationExitInfo` (crashes, ANRs, low memory) + the last uncaught exception, written into the diagnostics |
 | Live Activities / Dynamic Island | Ongoing notification for the live trip |
 | App Intents / Shortcuts | Launcher shortcuts (home, work, recent trips) |
@@ -124,8 +125,9 @@ workflow needs and what F-Droid still needs: [docs/ANDROID_OHNE_GOOGLE.md](docs/
 ### Google Play
 
 Store texts (en-US, de-DE) are in `fastlane/metadata/android` (fastlane `supply` layout). For the Play Console:
-- **Health Connect**: Publit reads steps and distance (`READ_STEPS`, `READ_DISTANCE`) only to estimate your walking pace
-  for smart routing, on the device, after you allow it. This needs the Health Connect declaration form in the Play Console.
+- **Health Connect**: Publit reads steps and distance (`READ_STEPS`, `READ_DISTANCE`) only to estimate your walking pace,
+  and bike rides (`READ_EXERCISE`, `READ_DISTANCE`) only to estimate your cycling speed, for smart routing, on the device,
+  after you allow it. This needs the Health Connect declaration form in the Play Console.
 - **Data safety**: no data collected or shared by the developer; location, photos/files and health data are processed
   on the device only. Requests go to Transitous, OpenFreeMap and the Overpass API without an account.
 - **Exact alarms**: `USE_EXACT_ALARM` is for leave and get-off reminders (alarm-clock-like, user-set).
