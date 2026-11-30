@@ -152,6 +152,12 @@ object LiveMap {
      */
     const val MAX_DETOUR_RATIO = 2.5
     const val MIN_DETOUR_METERS = 1_000.0
+    /**
+     * ... and only when it also strays far from both stops: farther than they are apart, and more than 1.5 km.
+     * A bus that goes round a river keeps its road (Krems to Mautern, bus 486: 2.6 km apart, 7.5 km over the
+     * bridge, was drawn straight across the Danube, feedback 2026-11-30). Same as iOS.
+     */
+    const val MIN_STRAY_METERS = 1_500.0
 
     /** The way a segment is drawn and travelled (LiveMap.trackPoints on iOS). */
     class Way(val points: List<LatLon>, val followsTracks: Boolean)
@@ -162,7 +168,9 @@ object LiveMap {
         val from = LatLon(s.from.lat, s.from.lon); val to = LatLon(s.to.lat, s.to.lon)
         val direct = from.distanceTo(to)
         val length = raw.zipWithNext { a, b -> a.distanceTo(b) }.sum()
-        return if (length > direct * MAX_DETOUR_RATIO && length - direct > MIN_DETOUR_METERS) Way(listOf(from, to), false) else Way(raw, true)
+        if (length <= direct * MAX_DETOUR_RATIO || length - direct <= MIN_DETOUR_METERS) return Way(raw, true)
+        val stray = raw.maxOf { minOf(it.distanceTo(from), it.distanceTo(to)) }
+        return if (stray > maxOf(direct, MIN_STRAY_METERS)) Way(listOf(from, to), false) else Way(raw, true)
     }
 
     /** One drawing per hop and colour; a straight hop is the same line both ways, so drawn once for A–B and B–A. */
