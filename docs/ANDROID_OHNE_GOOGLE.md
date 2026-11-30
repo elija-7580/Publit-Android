@@ -80,6 +80,6 @@ Offen:
   `AllowedAPKSigningKeys:` setzen. Ohne das signiert F-Droid mit eigenem Schlüssel.
 - **Changelogs:** `fastlane/metadata/android/<sprache>/changelogs/<versionCode>.txt` pro Release (vorhanden: `59.txt`, `15000.txt` für 0.15.0).
 - **Anti-Features prüfen:** keine Werbung, kein Tracking, keine Google-Bibliothek. Netzdienste (Transitous,
-  OpenFreeMap, Overpass) sind frei. `androidx.health.connect` (Gehtempo, nur nach Zustimmung) spricht unter
+  OpenFreeMap, Overpass) sind frei. `androidx.health.connect` (Geh- und Radtempo, nur nach Zustimmung) spricht unter
   Android 14 mit der Health-Connect-App aus dem Play Store; F-Droid könnte das als `NonFreeDep` werten. Der optionale
   Wallet-Signierdienst bleibt im F-Droid-Build leer.
