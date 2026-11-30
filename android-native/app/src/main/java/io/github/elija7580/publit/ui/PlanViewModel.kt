@@ -37,7 +37,8 @@ data class PlanState(
     /** null = leave now. */
     val time: Instant? = null,
     val arriveBy: Boolean = false,
-    /** "Last": tonight's last connection (LastConnection), asked as arrive by 4 a.m. */
+    /** "Last": the last connection of a day (LastConnection), asked as arrive by 4 a.m.; [time] is then
+     *  noon of the picked day, or null for tonight (PlanTime.lastDay). */
     val lastConnection: Boolean = false,
     val routes: List<Itinerary> = emptyList(),
     val walkOnly: Itinerary? = null,
@@ -58,6 +59,12 @@ data class PlanState(
     /** The calendar event this search goes to (its title and "Leave by" above the routes). */
     val appointment: io.github.elija7580.publit.data.CalendarAppointment? = null,
 ) {
+    /** Depart at, Arrive by or Last (the When switch on iOS). */
+    val mode: io.github.elija7580.publit.data.TimeMode get() = when {
+        lastConnection -> io.github.elija7580.publit.data.TimeMode.LAST
+        arriveBy -> io.github.elija7580.publit.data.TimeMode.ARRIVE
+        else -> io.github.elija7580.publit.data.TimeMode.DEPART
+    }
     /** The routes in the chosen order. */
     val sorted: List<Itinerary> get() = options.sort.apply(routes, arriveBy)
 }
@@ -122,7 +129,15 @@ class PlanViewModel(
     fun swap() { _state.update { s -> s.copy(from = s.to ?: Endpoint.Here, to = s.from, appointment = null) }; plan() }
     fun setTime(time: Instant?, arriveBy: Boolean) { _state.update { it.copy(time = time, arriveBy = arriveBy, lastConnection = false) }; plan() }
     /** "Last": the last connection tonight, from the same places. */
-    fun setLastConnection() { _state.update { it.copy(time = null, arriveBy = false, lastConnection = true) }; plan() }
+    fun setLastConnection(day: Instant? = null) { _state.update { it.copy(time = day, arriveBy = false, lastConnection = true) }; plan() }
+    /** Depart / Arrive / Last: keeps the picked day (and time where it still means something). */
+    fun setMode(mode: io.github.elija7580.publit.data.TimeMode) {
+        val s = _state.value
+        if (mode == s.mode) return
+        val t = io.github.elija7580.publit.data.PlanTime.timeFor(mode, s.time, s.lastConnection)
+        if (mode == io.github.elija7580.publit.data.TimeMode.LAST) setLastConnection(t)
+        else setTime(t, mode == io.github.elija7580.publit.data.TimeMode.ARRIVE)
+    }
     fun setOptions(o: io.github.elija7580.publit.data.RouteOptions) {
         val old = _state.value.options
         io.github.elija7580.publit.data.RouteOptions.save(prefs, o)
@@ -226,7 +241,7 @@ class PlanViewModel(
         remember(s.from, to)
         search?.cancel()
         // Last connection: searched backwards from the end of the service day.
-        val qt = if (s.lastConnection) io.github.elija7580.publit.data.LastConnection.deadline() else s.time
+        val qt = if (s.lastConnection) io.github.elija7580.publit.data.PlanTime.lastDeadline(s.time) else s.time
         val qa = s.lastConnection || s.arriveBy
         pageTime = qt
         searchNo++
