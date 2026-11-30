@@ -57,7 +57,8 @@ import kotlin.math.*
 @Composable
 fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, error: String?, onBack: () -> Unit,
                    onDetails: (() -> Unit)? = null, tickets: (@Composable () -> Unit)? = null,
-                   failedAt: Instant? = null, loading: Boolean = false, onRefresh: (() -> Unit)? = null) {
+                   failedAt: Instant? = null, loading: Boolean = false, onRefresh: (() -> Unit)? = null,
+                   onPlanFromVehicle: ((Leg, String) -> Unit)? = null) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
     val app = ctx.applicationContext as io.github.elija7580.publit.PublitApplication
@@ -92,6 +93,9 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     val check = if (index == live) TripGuide.check(step, it, now, here, fix?.accuracy?.toDouble() ?: 50.0) else TripGuide.Check.FINE
     val risk = if (index == live && SmartRouting.isEnabled) SmartRouting.changeAtRisk(it, now) else null
     val cancelled = it.isCancelled && it.endTime > now
+    // "Wrong vehicle?" / "Missed your stop?" from the ride watch (iOS RideCheckRow, Publit#273): replaces the general card.
+    val rideNotices by io.github.elija7580.publit.notify.RideWatch.notices.collectAsState()
+    val rideNotice = rideNotices[trip.id]
     val wrongMessage = when {
         check == TripGuide.Check.OFF_ROUTE -> L10n.t("You seem to be off the route.")
         check == TripGuide.Check.MISSED -> L10n.t("Missed it?")
@@ -189,7 +193,9 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                 }
                 Spacer(Modifier.height(10.dp))
                 LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 32.dp)) {
-                    if (wrongMessage != null) item("wrong") {
+                    if (rideNotice != null) item("ridecheck") {
+                        RideCheckCard(client, store, trip, rideNotice, here, onPlanFromVehicle)
+                    } else if (wrongMessage != null) item("wrong") {
                         AlternativesCard(client, store, trip, wrongMessage, risk?.incoming?.to?.coordinate ?: here)
                     } else if (fasterWays.isNotEmpty()) item("faster") {
                         AlternativesCard(client, store, trip, L10n.t("Faster"), here, offered = fasterWays)
@@ -866,5 +872,46 @@ private fun FreshnessLine(f: LiveGlance.Freshness, loading: Boolean, onRefresh: 
         Text(text, color = tint, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (loading) CircularProgressIndicator(Modifier.size(12.dp), color = tint, strokeWidth = 2.dp)
         else if (f.isProblem) Icon(Icons.Filled.Refresh, null, tint = tint, modifier = Modifier.size(14.dp))
+    }
+}
+
+/**
+ * On the live trip: "Wrong vehicle?" or "Missed your stop?" from `RideWatch` (RideCheckRow on iOS, Publit#273).
+ * Other routes from where you are, and either "I'm on this vehicle" or "Plan from this vehicle" and "Dismiss".
+ * Android's "Plan from this vehicle" has no preset destination: you pick it there.
+ */
+@Composable
+private fun RideCheckCard(client: TransitousClient, store: TripStore, trip: SavedTrip, notice: RideWatchState.Notice, here: LatLon?,
+                          onPlanFromVehicle: ((Leg, String) -> Unit)?) {
+    val ink = LocalInk.current
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var loading by remember(notice.rideKey) { mutableStateOf(false) }
+    var failed by remember(notice.rideKey) { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(notice.title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = ink.ink, modifier = Modifier.padding(horizontal = 28.dp))
+        AlternativesCard(client, store, trip, notice.message, here)
+        if (notice.verdict.isMismatch) {
+            OutlinedButton(onClick = { io.github.elija7580.publit.notify.RideWatch.confirm(ctx, trip.id) },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) { Text(L10n.t("I'm on this vehicle"), color = ink.ink) }
+        } else {
+            if (onPlanFromVehicle != null) OutlinedButton(enabled = !loading, onClick = {
+                val known = io.github.elija7580.publit.notify.RideWatch.vehicle(notice.rideKey)
+                val tripId = trip.itinerary.legs.getOrNull(notice.legIndex)?.tripId
+                if (known != null) onPlanFromVehicle(known, notice.lineName)
+                else if (tripId == null) failed = true
+                else scope.launch {
+                    loading = true
+                    val vehicle = runCatching { client.trip(tripId) }.getOrNull()?.legs?.firstOrNull { l -> l.isTransit }
+                    loading = false
+                    failed = vehicle == null
+                    if (vehicle != null) onPlanFromVehicle(vehicle, notice.lineName)
+                }
+            }, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) { Text(L10n.t("Plan from this vehicle"), color = ink.ink) }
+            if (failed) Text(L10n.t("The vehicle's trip could not be loaded."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp))
+            TextButton(onClick = { io.github.elija7580.publit.notify.RideWatch.dismiss(trip.id) }, modifier = Modifier.padding(horizontal = 16.dp)) {
+                Text(L10n.t("Dismiss"), color = ink.ink)
+            }
+        }
     }
 }
