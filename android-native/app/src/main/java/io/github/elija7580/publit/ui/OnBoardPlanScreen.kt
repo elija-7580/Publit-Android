@@ -138,9 +138,8 @@ fun OnBoardPlanScreen(client: TransitousClient, plan: PlanViewModel, trips: Trip
                 } else if (error != null && routes.isEmpty()) item("error") {
                     Text(error!!, color = ink.muted, modifier = Modifier.padding(horizontal = 28.dp))
                 }
-                val axis = routes.minOfOrNull { it.startTime }?.let { s -> s to (routes.maxOf { it.endTime }) }
                 items(routes, key = { it.routeKey }) { r ->
-                    RouteCard(r, emptyList(), null, axis) { opened = r }
+                    RouteCard(r, emptyList(), null) { opened = r }
                 }
             }
         }

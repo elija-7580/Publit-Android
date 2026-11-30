@@ -143,8 +143,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
                      favorites: io.github.elija7580.publit.data.FavoritesStore? = null, saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(),
                      onMap: (() -> Unit)? = null) {
     val ink = LocalInk.current
-    var picking by remember { mutableStateOf<Boolean?>(null) } // arriveBy?
-    val timelines = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean("showTimelines", false)
+    val timelines = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean("showTimelines", true)
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -175,19 +174,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
                 }
             }
         }
-        item {
-            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = state.time == null && !state.lastConnection, onClick = { vm.setTime(null, false) }, label = { Text(L10n.t("Now")) })
-                FilterChip(selected = state.time != null && !state.arriveBy, onClick = { picking = false },
-                    label = { Text(if (state.time != null && !state.arriveBy) L10n.t("Depart") + " " + Fmt.time(state.time) else L10n.t("Depart")) })
-                FilterChip(selected = state.time != null && state.arriveBy, onClick = { picking = true },
-                    label = { Text(if (state.time != null && state.arriveBy) L10n.t("Arrive") + " " + Fmt.time(state.time) else L10n.t("Arrive")) })
-                // Tonight's last connection (iOS: "Last" next to Depart and Arrive).
-                FilterChip(selected = state.lastConnection, onClick = vm::setLastConnection, label = { Text(L10n.t("Last"), maxLines = 1) })
-            }
-            if (state.lastConnection) Text(L10n.t("The latest you can leave and still get there tonight."), color = ink.muted, fontSize = 13.sp,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp))
-        }
+        item("when") { PlanWhen(state, vm) }
         // One clear search key under From, To and the time, full width, as in the ÖBB app (UX feedback 2026-11-03).
         // Picking a place still searches right away; the key searches again with the current settings.
         if (state.to != null) item("search") {
@@ -219,20 +206,6 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         }
         routeResults(state, vm, ink, timelines, onOptions, onMap)
     }
-    picking?.let { arrive ->
-        val now = java.time.LocalTime.now()
-        val tp = rememberTimePickerState(now.hour, now.minute, is24Hour = Fmt.timePattern.startsWith("H"))
-        AlertDialog(onDismissRequest = { picking = null },
-            confirmButton = { TextButton(onClick = {
-                val zone = ZoneId.systemDefault()
-                var t = LocalDate.now().atTime(LocalTime.of(tp.hour, tp.minute)).atZone(zone).toInstant()
-                // An earlier time than now means tomorrow.
-                if (t.isBefore(Instant.now().minusSeconds(600))) t = t.plusSeconds(86_400)
-                vm.setTime(t, arrive); picking = null
-            }) { Text("OK") } },
-            dismissButton = { TextButton(onClick = { picking = null }) { Text(L10n.t("Cancel")) } },
-            text = { TimePicker(tp) })
-    }
 }
 
 @Composable
@@ -246,7 +219,7 @@ private fun EndpointRow(label: String, value: String, placeholder: Boolean = fal
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.data.SmartRouting.Badge>, reason: String?, axis: Pair<java.time.Instant, java.time.Instant>? = null, leave: Boolean = false, day: String? = null,
+internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.data.SmartRouting.Badge>, reason: String?, timeStrip: Boolean = true, leave: Boolean = false, day: String? = null,
                        dayTint: androidx.compose.ui.graphics.Color? = null, onClick: () -> Unit) {
     val ink = LocalInk.current
     val tz = it.legs.firstOrNull()?.from?.tz
@@ -290,11 +263,8 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
                     color = if (it.isCancelled) ink.danger else ink.ink)
                 Text(Fmt.duration(it.duration), fontWeight = FontWeight.SemiBold)
             }
-            // The bar already names the lines; the badges only where there is no bar.
-            if (axis != null) TimelineBar(it, axis.first, axis.second)
-            else FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                it.transitLegs.forEach { leg -> LegBadge(leg) }
-            }
+            // The rides as chips with their full names and a thin strip of how the time is split (iOS build 115).
+            if (it.transitLegs.isNotEmpty()) RouteStrip(it, showsTime = timeStrip)
             val first = it.transitLegs.firstOrNull()
             Text(listOfNotNull(
                 // Walking the whole way: "Walk · 1.2 km", not "Direct" (that is a ride without a change).
@@ -964,20 +934,6 @@ fun TimelineBar(it: Itinerary, start: java.time.Instant, end: java.time.Instant)
     }
 }
 
-@Composable
-private fun TimeAxis(start: java.time.Instant, end: java.time.Instant, tz: String?) {
-    val ink = LocalInk.current
-    var guide by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(Fmt.time(start, tz), color = ink.muted, fontSize = 12.sp)
-        Spacer(Modifier.weight(1f))
-        TextButton(onClick = { guide = true }) { Text(L10n.t("Time axis"), fontSize = 12.sp) }
-        Spacer(Modifier.weight(1f))
-        Text(Fmt.time(end, tz), color = ink.muted, fontSize = 12.sp)
-    }
-    if (guide) ConnectionGuide { guide = false }
-}
-
 /** "How to read connections" (ConnectionGuideView on iOS). */
 @Composable
 fun ConnectionGuide(onDismiss: () -> Unit) {
@@ -986,7 +942,7 @@ fun ConnectionGuide(onDismiss: () -> Unit) {
         title = { Text(L10n.t("How to read connections")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(L10n.t("All rows use the same clock. Later departures start farther right."))
+                // "All rows use the same clock" no longer holds: each route's strip is its own time (build 115).
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(22.dp, 10.dp).background(ink.ink, RoundedCornerShape(3.dp))); Text(L10n.t("Ride"))
                     Box(Modifier.size(22.dp, 3.dp).background(ink.hairline)); Text(L10n.t("Walk"))
@@ -1043,11 +999,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                 Text(state.note, color = ink.muted, fontSize = 13.sp)
             }
         }
-        if (state.routes.isNotEmpty() && state.previousCursor != null) item("earlier") {
-            MoreRoutesPill(L10n.t("Earlier connections"), up = true, onClick = vm::earlier)
+        // Earlier and later as centred buttons with the time they continue from (MoreRoutesButton, iOS build 115).
+        val firstOut = state.routes.minByOrNull { r -> r.startTime }
+        val lastOut = state.routes.maxByOrNull { r -> r.startTime }
+        if (firstOut != null && state.previousCursor != null) item("earlier") {
+            MoreRoutesButton(earlier = true, title = L10n.t("Earlier connections"),
+                detail = L10n.f("Before %@", Fmt.time(firstOut.startTime, firstOut.legs.firstOrNull()?.from?.tz)), onClick = vm::earlier)
         }
-        val axis = if (timelines && state.routes.isNotEmpty()) state.routes.minOf { r -> r.startTime } to state.routes.maxOf { r -> r.endTime } else null
-        if (axis != null) item("axis") { TimeAxis(axis.first, axis.second, state.routes.first().legs.firstOrNull()?.from?.tz) }
         val rec = state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key
         // Time order: a heading where the day changes, so connections tomorrow are not mistaken for today's.
         // The heading is the date itself ("Sun, 29 Nov", never "Yesterday") in the weekday's colour, and every
@@ -1074,7 +1032,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
             }
             item(r.routeKey) {
                 RouteCard(r, state.badges[r.routeKey].orEmpty(),
-                    if (r.routeKey == rec) io.github.elija7580.publit.data.SmartRouting.reason(r, state.routes) else null, axis,
+                    if (r.routeKey == rec) io.github.elija7580.publit.data.SmartRouting.reason(r, state.routes) else null, timelines,
                     leave = state.from == Endpoint.Here && state.time == null && !state.lastConnection, day = if (inTimeOrder) null else label,
                     dayTint = tint) { vm.open(r) }
             }
@@ -1112,8 +1070,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                 Text(L10n.f("%@ walk", Fmt.duration(w.duration)), color = ink.muted)
             }
         } }
-        if (state.routes.isNotEmpty() && state.nextCursor != null && !state.lastConnection) item("later") {
-            MoreRoutesPill(L10n.t("Later connections"), up = false, onClick = vm::later)
+        if (lastOut != null && state.nextCursor != null && !state.lastConnection) item("later") {
+            MoreRoutesButton(earlier = false, title = L10n.t("Later connections"),
+                detail = L10n.f("After %@", Fmt.time(lastOut.startTime, lastOut.legs.firstOrNull()?.from?.tz)), onClick = vm::later)
         }
     }
 
@@ -1130,7 +1089,7 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
     var options by remember { mutableStateOf(false) }
     var change by remember { mutableStateOf<LegChange?>(null) }
     var searching by remember { mutableStateOf(state.to == null) }
-    val timelines = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean("showTimelines", false)
+    val timelines = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean("showTimelines", true)
     val opened = state.opened
     when {
         options -> { BackHandler { options = false }; RouteOptionsScreen(state.options, onDone = { vm.setOptions(it); options = false }) }
@@ -1179,21 +1138,3 @@ internal fun dayTint(day: java.time.DayOfWeek): androidx.compose.ui.graphics.Col
     java.time.DayOfWeek.SATURDAY -> 0xFFFF375F
     java.time.DayOfWeek.SUNDAY -> 0xFFFF453A
 })
-
-/** "Earlier connections" / "Later connections": a centred key of its own between the cards (iOS MoreRoutesButton). */
-@Composable
-private fun MoreRoutesPill(title: String, up: Boolean, onClick: () -> Unit) {
-    val ink = LocalInk.current
-    Box(Modifier.fillMaxWidth().padding(vertical = 2.dp), contentAlignment = Alignment.Center) {
-        Surface(onClick = onClick, shape = RoundedCornerShape(50), color = ink.fill) {
-            Row(Modifier.padding(start = 8.dp, end = 18.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(26.dp).background(androidx.compose.ui.graphics.Color(0xFFF5C518), androidx.compose.foundation.shape.CircleShape),
-                    contentAlignment = Alignment.Center) {
-                    Text(if (up) "↑" else "↓", color = androidx.compose.ui.graphics.Color.Black, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = ink.ink)
-            }
-        }
-    }
-}

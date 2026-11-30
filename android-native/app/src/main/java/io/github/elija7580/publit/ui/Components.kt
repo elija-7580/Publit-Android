@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.DirectionsTransit
 import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.DirectionsRailway
-import androidx.compose.material.icons.filled.Subway
 import androidx.compose.material.icons.filled.Tram
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.Terrain
@@ -69,7 +68,7 @@ fun symbolIcon(symbol: ModeSymbol): ImageVector = when (symbol) {
     ModeSymbol.CAR -> Icons.Filled.DirectionsCar
     ModeSymbol.BUS -> Icons.Filled.DirectionsBus
     ModeSymbol.TRAM -> Icons.Filled.Tram
-    ModeSymbol.SUBWAY -> Icons.Filled.Subway
+    ModeSymbol.SUBWAY -> SubwayTunnel
     ModeSymbol.SUBURBAN -> Icons.Filled.DirectionsRailway
     ModeSymbol.FERRY -> Icons.Filled.DirectionsBoat
     ModeSymbol.AIRPLANE -> Icons.Filled.Flight

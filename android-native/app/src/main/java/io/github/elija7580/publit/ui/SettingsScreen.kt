@@ -197,7 +197,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 // The trip under way on a Wear OS watch over Bluetooth (Publit#242).
                 item { Box(Modifier.padding(horizontal = 12.dp)) { WatchLinkSettings() } }
                 item {
-                    var timelines by remember { mutableStateOf(prefs.getBoolean("showTimelines", false)) }
+                    var timelines by remember { mutableStateOf(prefs.getBoolean("showTimelines", true)) }
                     var guide by remember { mutableStateOf(false) }
                     Group(L10n.t("Travel preferences")) {
                         SwitchRow(L10n.t("Show connection timelines"), timelines) { timelines = it; prefs.edit().putBoolean("showTimelines", it).apply() }
