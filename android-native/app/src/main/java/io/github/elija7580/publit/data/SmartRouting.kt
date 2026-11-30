@@ -188,6 +188,10 @@ object SmartRouting {
     const val ENABLED = "smartRouting"; const val TRANSFER_MINUTES = "smartTransferMinutes"; const val WALK_WEIGHT = "smartWalkWeight"
     const val EXTRA_TRANSFER = "smartExtraTransfer"; const val FLAT_WALKS = "smartFlatWalks"; const val LEARN = "smartLearn"
     const val OWN_SPEED = "smartOwnWalkingSpeed"; const val MEASURED_SPEED = "smartMeasuredSpeed"
+    /** "Use my cycling speed" (wish #30, as on iOS): the bike speed from Health Connect for bike routes, in m/s. */
+    const val OWN_CYCLING_SPEED = "smartOwnCyclingSpeed"; const val MEASURED_CYCLING_SPEED = "smartMeasuredCyclingSpeed"
+    /** Plausible cycling speeds in m/s (9 to 40 km/h); anything else is not used. */
+    val cyclingSpeedRange = 2.5..11.0
     /** "Learn from my trips": on the device only, off by default. */
     const val LEARN_TRIPS = "smartLearnTrips"
     const val DEFAULT_TRANSFER_MINUTES = 15.0
@@ -436,10 +440,29 @@ object SmartRouting {
         if (p != null && p.getBoolean(OWN_SPEED, false)) p.getFloat(MEASURED_SPEED, 0f).toDouble().takeIf { it in 0.6..2.2 }?.let {
             q += "pedestrianSpeed" to (Math.round(it * 100) / 100.0).toString()
         }
+        ownCyclingSpeed()?.let { q += "cyclingSpeed" to it.toString() }
         val extra = prefs?.getInt(EXTRA_TRANSFER, 0) ?: 0
         if (extra > 0) q += "additionalTransferTime" to extra.toString()
         if (prefs?.getBoolean(FLAT_WALKS, false) == true) q += "elevationCosts" to "LOW"
         return q
+    }
+
+    /**
+     * Average speed of bike rides (CyclingPace): total distance over total time. Needs at least 3 km in all, so one
+     * short test ride does not set it; rides under 200 m or a minute, or faster than 72 km/h (a car trip logged as
+     * a ride), are left out. Same rule as on iOS.
+     */
+    fun cyclingSpeed(fromRides: List<Pair<Double, Double>>): Double? {
+        val usable = fromRides.filter { (m, s) -> m > 200 && s > 60 && m / s < 20 }
+        val meters = usable.sumOf { it.first }; val seconds = usable.sumOf { it.second }
+        return if (meters >= 3_000 && seconds > 0) meters / seconds else null
+    }
+
+    /** The measured cycling speed, rounded to cm/s, when "Use my cycling speed" is on and it is plausible. */
+    fun ownCyclingSpeed(p: SharedPreferences? = prefs): Double? {
+        if (p == null || !p.getBoolean(ENABLED, true) || !p.getBoolean(OWN_CYCLING_SPEED, false)) return null
+        val v = p.getFloat(MEASURED_CYCLING_SPEED, 0f).toDouble().takeIf { it in cyclingSpeedRange } ?: return null
+        return Math.round(v * 100) / 100.0
     }
 
     /** Routes last offered in the planner, to learn from the one that is saved. */

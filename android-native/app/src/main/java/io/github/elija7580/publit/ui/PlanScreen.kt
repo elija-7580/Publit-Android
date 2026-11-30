@@ -624,6 +624,40 @@ private fun WalkingSpeedRows(p: android.content.SharedPreferences) {
     }, color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
 }
 
+/** "Use my cycling speed" from the bike rides in Health Connect (CyclingPace), measured on the device. */
+@Composable
+private fun CyclingSpeedRows(p: android.content.SharedPreferences) {
+    val S = io.github.elija7580.publit.data.SmartRouting
+    val C = io.github.elija7580.publit.location.CyclingPace
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    if (!C.available(ctx)) return
+    val ink = LocalInk.current
+    var on by remember { mutableStateOf(p.getBoolean(S.OWN_CYCLING_SPEED, false)) }
+    var speed by remember { mutableStateOf(p.getFloat(S.MEASURED_CYCLING_SPEED, 0f).toDouble()) }
+    var measuring by remember { mutableStateOf(false) }
+    var trigger by remember { mutableStateOf(0) }
+    LaunchedEffect(on, trigger) {
+        if (!on) return@LaunchedEffect
+        measuring = true
+        C.measure(ctx)?.let { speed = it }
+        measuring = false
+    }
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()) { granted ->
+        on = granted.containsAll(C.permissions); p.edit().putBoolean(S.OWN_CYCLING_SPEED, on).apply(); trigger++
+    }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    SwitchRow(L10n.t("Use my cycling speed"), on) { v ->
+        if (!v) { on = false; p.edit().putBoolean(S.OWN_CYCLING_SPEED, false).apply() }
+        else scope.launch { if (C.granted(ctx)) { on = true; p.edit().putBoolean(S.OWN_CYCLING_SPEED, true).apply(); trigger++ } else ask.launch(C.permissions) }
+    }
+    Text(when {
+        !on -> L10n.t("From your bike rides in Health Connect")
+        measuring -> L10n.t("Your cycling speed") + " …"
+        speed in S.cyclingSpeedRange -> L10n.t("Your cycling speed") + ": " + String.format(L10n.locale, "%.0f km/h", speed * 3.6) + " · " + L10n.t("From your bike rides in Health Connect")
+        else -> L10n.t("No bike rides found in Health Connect yet.")
+    }, color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+}
+
 @Composable
 fun SmartRoutingSettings() {
     val S = io.github.elija7580.publit.data.SmartRouting
@@ -653,6 +687,7 @@ fun SmartRoutingSettings() {
                 }
             }
             WalkingSpeedRows(p)
+            CyclingSpeedRows(p)
             SwitchRow(L10n.t("Avoid steep walks"), flat) { flat = it; p.edit().putBoolean(S.FLAT_WALKS, it).apply() }
             SwitchRow(L10n.t("Learn from my choices"), learn) { learn = it; p.edit().putBoolean(S.LEARN, it).apply() }
             var learnTrips by remember { mutableStateOf(p.getBoolean(S.LEARN_TRIPS, false)) }
