@@ -21,6 +21,19 @@ data class SharedRoute(val itineraryId: String?, val fromName: String, val from:
         return items.joinToString("&") { (k, v) -> k + "=" + ShareLinks.encode(v) }
     }
 
+    /**
+     * The shared connection among search results, when the link has no itinerary ID (links from the publit.eu
+     * planner before 1 Dec 2026) or the ID no longer works: the route leaving at the shared time, planned or live,
+     * at most two minutes off; the closest one wins (SharedRoute.match on iOS).
+     */
+    fun match(list: List<Itinerary>): Itinerary? {
+        fun gap(it: Itinerary): Long {
+            val planned = it.legs.firstOrNull()?.let { l -> l.scheduledStartTime ?: l.startTime } ?: it.startTime
+            return minOf(kotlin.math.abs(planned.epochSecond - departure.epochSecond), kotlin.math.abs(it.startTime.epochSecond - departure.epochSecond))
+        }
+        return list.filter { gap(it) <= 120 }.minByOrNull { gap(it) }
+    }
+
     companion object {
         fun of(it: Itinerary, fromName: String, toName: String): SharedRoute {
             val start = it.legs.firstOrNull()?.from; val end = it.legs.lastOrNull()?.to

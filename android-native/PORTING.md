@@ -193,6 +193,7 @@ Quelle: elija-7580/publit `docs/FUNKTIONEN.md`. Per Textsuche fehlende Funktione
 - [x] Einstellungen: Zeitleisten, "How to read connections", "Open directions in", "Export my data", Diagnose
 - [x] Teilen aus anderen Apps, publit://place, publit://go/home|work
 - [x] Geteilte Routen und Haltestellen im iOS-Linkformat (https://publit.eu/open/#route?…), in beide Richtungen
+- [x] Geteilte Route ohne nutzbare ID (Routenplaner publit.eu, alter Fahrplan): wird per Suche zur geteilten Abfahrt wiedergefunden (`SharedRoute.match`, wie iOS SharedRouteView, 01.12.2026)
 - [x] Live-Karte: "Turn the map with you"
 
 ## Feedback 2026-10-30 (Test auf Gerät)
