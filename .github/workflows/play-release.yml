@@ -1,0 +1,160 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: Google Play test release
+
+# Builds the phone and Wear OS bundles, signs them with the Play upload key and uploads them to the
+# closed test tracks through the Google Play Developer API (like testflight.yml for iOS).
+# Only test tracks: this workflow never touches production.
+#
+# One-time setup (repository secrets, Settings > Secrets and variables > Actions):
+#   PLAY_SERVICE_ACCOUNT_JSON     JSON key of a Google Cloud service account that was invited in the Play Console
+#                                 (Users and permissions) with "Release apps to testing tracks" for Publit.
+#   PLAY_UPLOAD_KEYSTORE_BASE64   the Play upload keystore as base64 (base64 -i ~/.publit/upload-keystore.jks | pbcopy).
+#   PLAY_UPLOAD_PASSWORD          its store and key password.
+#   PLAY_UPLOAD_ALIAS             optional, the key alias (default upload).
+# Separate from PUBLIT_UPLOAD_* (GitHub/Obtainium APKs), so a Play upload-key change never changes the GitHub APK signature.
+on:
+  workflow_dispatch:
+    inputs:
+      phone_track:
+        description: 'Phone track (closed test "Alpha"; never production)'
+        required: true
+        default: 'Alpha'
+      wear_track:
+        description: 'Wear OS track ("wear:" + name of the Wear OS closed test); empty = no watch upload'
+        required: false
+        default: 'wear:Wear Beta'
+      status:
+        description: 'completed = roll out to the testers, draft = only upload'
+        required: true
+        default: 'completed'
+        type: choice
+        options: [completed, draft]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PACKAGE: io.github.elija7580.publit
+    steps:
+      - name: Secrets are set, no production
+        env:
+          SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          KS: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.PLAY_UPLOAD_PASSWORD }}
+          PHONE_TRACK: ${{ inputs.phone_track }}
+          WEAR_TRACK: ${{ inputs.wear_track }}
+        run: |
+          missing=""
+          [ -n "$SA" ] || missing="$missing PLAY_SERVICE_ACCOUNT_JSON"
+          [ -n "$KS" ] || missing="$missing PLAY_UPLOAD_KEYSTORE_BASE64"
+          [ -n "$PW" ] || missing="$missing PLAY_UPLOAD_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error title=Secrets missing::Add these repository secrets:$missing (see the comment at the top of play-release.yml)."; exit 1
+          fi
+          for t in "$PHONE_TRACK" "$WEAR_TRACK"; do
+            case "${t,,}" in production|*:production) echo "::error::This workflow only uploads to test tracks, not '$t'."; exit 1;; esac
+          done
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+
+      - name: Strings from the iOS catalog
+        run: |
+          bash scripts/fetch-ios-strings.sh
+          python3 android-native/tools/strings.py Sources/Publit/Resources/Localizable.xcstrings android-native/app/src/main/assets/strings
+
+      - name: Version
+        id: version
+        working-directory: android-native
+        run: |
+          NAME=$(sed -n 's/^ *versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          CODE=$(sed -n 's/^val releaseVersionCode = \([0-9]*\)$/\1/p' app/build.gradle.kts | head -1)
+          [ -n "$NAME" ] && [[ "$CODE" =~ ^[0-9]+$ ]] || { echo "::error::versionName/releaseVersionCode not found"; exit 1; }
+          # The watch counts 2000000 + N; N must grow with every upload and stay above the last one by hand (1300).
+          WEAR_N=$((1300 + GITHUB_RUN_NUMBER))
+          echo "Phone $NAME ($CODE), watch N=$WEAR_N"
+          { echo "name=$NAME"; echo "code=$CODE"; echo "wear_n=$WEAR_N"; } >> "$GITHUB_OUTPUT"
+
+      - name: Signed bundles
+        working-directory: android-native
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          PUBLIT_UPLOAD_PASSWORD: ${{ secrets.PLAY_UPLOAD_PASSWORD }}
+          PUBLIT_UPLOAD_ALIAS: ${{ secrets.PLAY_UPLOAD_ALIAS || 'upload' }}
+          WEAR_N: ${{ steps.version.outputs.wear_n }}
+          WALLET_SIGNER_URL: ${{ vars.WALLET_SIGNER_URL }}
+        run: |
+          export PUBLIT_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$PUBLIT_UPLOAD_KEYSTORE"
+          # Phone: fixed releaseVersionCode (-Ppublit.release=true). Watch: 2000000 + WEAR_N.
+          gradle --no-daemon ${WALLET_SIGNER_URL:+-Ppublit.walletSignerUrl=$WALLET_SIGNER_URL} -Ppublit.release=true :app:bundleRelease 2>&1 | tee build.log
+          s1=${PIPESTATUS[0]}
+          PUBLIT_VERSION_CODE="$WEAR_N" gradle --no-daemon :wear:bundleRelease 2>&1 | tee -a build.log
+          s2=${PIPESTATUS[0]}
+          rm -f "$PUBLIT_UPLOAD_KEYSTORE"
+          [ "$s1" = 0 ] && [ "$s2" = 0 ]
+
+      - name: Errors only
+        if: failure()
+        run: |
+          grep -E "^e: |error:|FAILED|What went wrong" -A3 android-native/build.log | head -120 || true
+
+      - name: Check signature
+        run: |
+          PHONE=$(ls android-native/app/build/outputs/bundle/release/*.aab | head -1)
+          WEAR=$(ls android-native/wear/build/outputs/bundle/release/*.aab | head -1)
+          for f in "$PHONE" "$WEAR"; do
+            keytool -printcert -jarfile "$f" | tee cert.txt
+            grep -q "SHA256:" cert.txt || { echo "::error::$f is not signed"; exit 1; }
+            ! grep -qi "CN=publit-test" cert.txt || { echo "::error::$f is signed with the public test key"; exit 1; }
+          done
+          echo "PHONE_AAB=$PHONE" >> "$GITHUB_ENV"
+          echo "WEAR_AAB=$WEAR" >> "$GITHUB_ENV"
+
+      - name: Release notes
+        env: { CODE: '${{ steps.version.outputs.code }}' }
+        run: |
+          mkdir -p whatsnew
+          for loc in en-US de-DE; do
+            f="fastlane/metadata/android/$loc/changelogs/$CODE.txt"
+            [ -f "$f" ] || f="fastlane/metadata/android/en-US/changelogs/$CODE.txt"
+            # Play allows 500 characters per language.
+            [ -f "$f" ] && head -c 500 "$f" > "whatsnew/whatsnew-$loc"
+          done
+          ls -l whatsnew
+
+      - name: Upload phone bundle
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE }}
+          releaseFiles: ${{ env.PHONE_AAB }}
+          track: ${{ inputs.phone_track }}
+          status: ${{ inputs.status }}
+          releaseName: ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }})
+          whatsNewDirectory: whatsnew
+
+      - name: Upload watch bundle
+        if: inputs.wear_track != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE }}
+          releaseFiles: ${{ env.WEAR_AAB }}
+          track: ${{ inputs.wear_track }}
+          status: ${{ inputs.status }}
+          releaseName: Wear ${{ steps.version.outputs.wear_n }}
+          whatsNewDirectory: whatsnew
