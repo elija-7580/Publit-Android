@@ -247,16 +247,47 @@ object SmartRouting {
         return ranked(list, arriveBy, w).firstOrNull { !it.isCancelled }
     }
 
-    /** Drops routes that another one beats on everything. Walking the whole way is never dropped. */
+    /**
+     * Drops routes that another one beats on everything, then twins (`withoutTwins`).
+     * Walking the whole way is never dropped.
+     */
     fun pruned(list: List<Itinerary>): List<Itinerary> {
         val walks = list.map { RouteSort.walkSeconds(it).toDouble() }
-        return list.filterIndexed { i, a ->
+        return withoutTwins(list.filterIndexed { i, a ->
             if (a.isDirect) return@filterIndexed true
             list.withIndex().none { (j, b) ->
                 if (j == i || b.isDirect || b.isCancelled) return@none false
                 val noWorse = b.startTime >= a.startTime && b.endTime <= a.endTime && transitChanges(b) <= transitChanges(a) && walks[j] <= walks[i] + 60
                 val better = b.startTime > a.startTime || b.endTime < a.endTime || transitChanges(b) < transitChanges(a)
                 noWorse && better
+            }
+        })
+    }
+
+    /**
+     * Twins: routes that leave and arrive within a minute of each other on the same main ride, and
+     * only differ in a change or a walk somewhere on the way (Vienna → Bolzano overnight, 29 Nov 2026:
+     * the same night train at 19:41, arriving 08:40, listed twice with 6 and 7 changes). Of each group
+     * the one with the fewest changes stays, then the one with less walking, then the first.
+     * Port of iOS `SmartRouting.withoutTwins` (build 115), Publit#280.
+     */
+    fun withoutTwins(list: List<Itinerary>): List<Itinerary> {
+        val twinWindow = 60L
+        // The longest ride of a route, by line and departure; the first one when two are equally long.
+        val rides = list.map { r -> r.transitLegs.maxByOrNull { l -> l.duration }?.let { l -> "${l.lineName}|${l.startTime.epochSecond}" } }
+        val changes = list.map { transitChanges(it) }
+        val walks = list.map { RouteSort.walkSeconds(it) }
+        return list.filterIndexed { i, a ->
+            val ride = rides[i]
+            if (a.isDirect || ride == null) return@filterIndexed true
+            list.withIndex().none { (j, b) ->
+                if (j == i || b.isDirect || b.isCancelled || rides[j] != ride) return@none false
+                if (kotlin.math.abs(a.startTime.epochSecond - b.startTime.epochSecond) >= twinWindow ||
+                    kotlin.math.abs(a.endTime.epochSecond - b.endTime.epochSecond) >= twinWindow) return@none false
+                // b wins with fewer changes, then with less walking, then by coming first in the list.
+                if (changes[j] != changes[i]) changes[j] < changes[i]
+                else if (walks[j] != walks[i]) walks[j] < walks[i]
+                else j < i
             }
         }
     }
