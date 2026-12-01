@@ -14,6 +14,7 @@ import io.github.elija7580.publit.data.PublitAccount
 import io.github.elija7580.publit.data.SavedConnection
 import io.github.elija7580.publit.data.SavedPlace
 import io.github.elija7580.publit.data.SavedTrip
+import io.github.elija7580.publit.data.SyncState
 import io.github.elija7580.publit.data.TicketCoverage
 import io.github.elija7580.publit.data.TicketPrice
 import org.junit.Assert.assertArrayEquals
@@ -112,10 +113,44 @@ class PublitAccountTest {
         // Later: nothing changed keeps its time; the removed stop is reported as deleted.
         val t2 = t0.plusSeconds(3600)
         val (second, sent2) = AccountSyncMapper.upload(listOf(home), emptyList(), listOf(trip), "Pixel", sent1, t2)
-        assertEquals(t1, Instant.parse(second.places.first().updatedAt))
+        assertTrue("an unchanged item is not sent again", second.places.isEmpty())
+        assertEquals(t1, AccountSyncMapper.stamp(sent2[AccountSyncMapper.placeId(home)]))
         assertEquals(setOf(AccountSyncMapper.placeId(stop), first.routes[0].id), second.removed.map { it.id }.toSet())
         // Renamed: newer.
         val (third, _) = AccountSyncMapper.upload(listOf(home.copy(name = "Daheim")), emptyList(), listOf(trip), "Pixel", sent2, t2.plusSeconds(5))
         assertEquals(t2.plusSeconds(5), Instant.parse(third.places.first().updatedAt))
+    }
+
+    @Test fun syncBringsWhatAnotherPhoneSavedAndFollowsItsChanges() {
+        val home = SavedPlace(id = "addr:1", name = "Zuhause", subtitle = "Praterstraße 1", lat = 48.2167, lon = 16.3923, role = PlaceRole.HOME)
+        val stop = SavedPlace(id = "at:Karlsplatz", name = "Karlsplatz", lat = 48.2006, lon = 16.3699, stopId = "at:Karlsplatz")
+        val trip = SavedTrip(id = "8F1C-22AB", itinerary = itinerary(), fromName = "Wohnung", toName = "Karlsplatz", savedAt = t0)
+        val connection = SavedConnection(home.name, home.lat, home.lon, stop.name, stop.lat, stop.lon)
+        val t1 = t0.plusSeconds(60)
+        val (a, sentA) = AccountSyncMapper.upload(listOf(home, stop), listOf(connection), listOf(trip), "iPhone", emptyMap(), t1)
+        var server = SyncState(true, a.places, a.routes)
+
+        // Another phone with nothing saved yet gets everything, and has nothing to send back.
+        val b = AccountSyncMapper.download(server, emptyList(), emptyList(), emptyList(), emptyMap())
+        assertTrue(b.changed)
+        assertEquals("Zuhause", b.places.first { it.role == PlaceRole.HOME }.name)
+        assertEquals("Karlsplatz", b.places.first { it.stopId == "at:Karlsplatz" }.name)
+        assertEquals(1, b.connections.size)
+        assertEquals("8F1C-22AB", b.trips.first().id)
+        assertEquals("U1", b.trips.first().itinerary.legs.last().routeShortName)
+        val (back, sentB) = AccountSyncMapper.upload(b.places, b.connections, b.trips, "Pixel", b.sent, t1.plusSeconds(30))
+        assertTrue(back.toString(), back.places.isEmpty() && back.routes.isEmpty() && back.removed.isEmpty())
+
+        // The first phone renames Home and deletes the stop: the other phone follows.
+        val t2 = t1.plusSeconds(600)
+        val (a2, _) = AccountSyncMapper.upload(listOf(home.copy(name = "Daheim")), listOf(connection), listOf(trip), "iPhone", sentA, t2)
+        server = SyncState(true, a2.places, a.routes, a2.removed)
+        val b2 = AccountSyncMapper.download(server, b.places, b.connections, b.trips, sentB)
+        assertEquals(listOf("Daheim"), b2.places.map { it.name })
+        assertEquals(PlaceRole.HOME, b2.places.first().role)
+
+        // Deleted on this phone since the last sync: not brought back.
+        val b3 = AccountSyncMapper.download(server, b2.places, b2.connections, emptyList(), b2.sent)
+        assertTrue(b3.trips.isEmpty())
     }
 }

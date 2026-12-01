@@ -129,7 +129,7 @@ typealias IsoInstant = @Serializable(with = IsoInstantSerializer::class) Instant
 
 @Serializable data class SyncPoint(val name: String? = null, val address: String? = null, val stopId: String? = null, val lat: Double? = null, val lon: Double? = null)
 @Serializable data class SyncPlace(val id: String, val name: String, val address: String? = null, val lat: Double, val lon: Double,
-                                   val kind: String, val updatedAt: String? = null, val device: String? = null)
+                                   val stopId: String? = null, val kind: String, val updatedAt: String? = null, val device: String? = null)
 @Serializable data class SyncLeg(val mode: String, val line: String? = null, val color: String? = null, val operator: String? = null,
                                  val headsign: String? = null, val from: SyncPoint? = null, val to: SyncPoint? = null,
                                  val departure: String? = null, val arrival: String? = null)
@@ -138,30 +138,35 @@ typealias IsoInstant = @Serializable(with = IsoInstantSerializer::class) Instant
                                    val transfers: Int? = null, val legs: List<SyncLeg>? = null, val updatedAt: String? = null, val device: String? = null)
 @Serializable data class SyncRemoval(val id: String, val at: String)
 @Serializable data class SyncUpload(val places: List<SyncPlace>, val routes: List<SyncRoute>, val removed: List<SyncRemoval>)
-@Serializable data class SyncState(val enabled: Boolean = false, val places: List<SyncPlace> = emptyList(), val routes: List<SyncRoute> = emptyList())
+@Serializable data class SyncState(val enabled: Boolean = false, val places: List<SyncPlace> = emptyList(), val routes: List<SyncRoute> = emptyList(),
+                                   val removed: List<SyncRemoval> = emptyList())
 @Serializable data class SyncAnswer(val sync: SyncState)
 
 /**
- * Saved places, connections and trips of this phone as the account keeps them (iOS `AccountSyncMapper`): stable ids
- * the service accepts, the time of the last real change per item, and what is gone since the last sync.
+ * Saved places, connections and trips as the account keeps them, in both directions (iOS `AccountSyncMapper`).
+ * Ids come from what an item is (a stop, or a place rounded to about 10 m, plus Home or Work), the same on iPhone and
+ * Android. `sent` remembers per id "fingerprint@epochMillis": unchanged items are not sent again, and an edit from
+ * another phone wins only when it is newer.
  */
 object AccountSyncMapper {
     private fun sha1(s: String) = MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
-    fun placeId(p: SavedPlace) = "place-" + sha1(p.id).take(20)
-    fun connectionId(c: SavedConnection) = "conn-" + sha1(c.id).take(20)
+    fun coordKey(lat: Double, lon: Double) = String.format(Locale.US, "%.4f,%.4f", lat, lon)
+    private fun roleName(r: PlaceRole?) = when (r) { PlaceRole.HOME -> "home"; PlaceRole.WORK -> "work"; null -> "" }
+    fun placeId(p: SavedPlace) = "place-" + sha1(roleName(p.role) + "|" + (p.stopId ?: coordKey(p.lat, p.lon))).take(20)
+    fun connectionId(c: SavedConnection) = "conn-" + sha1(coordKey(c.fromLat, c.fromLon) + ">" + coordKey(c.toLat, c.toLon)).take(20)
     fun tripId(t: SavedTrip): String {
         val clean = t.id.filter { it.isLetterOrDigit() || it == '-' }
         return "trip-" + if (clean.isEmpty()) sha1(t.id).take(20) else clean.take(60)
     }
 
-    fun place(p: SavedPlace, device: String) = SyncPlace(
-        placeId(p), p.name, p.subtitle, p.lat, p.lon,
+    fun place(p: SavedPlace, device: String?) = SyncPlace(
+        placeId(p), p.name, p.subtitle, p.lat, p.lon, p.stopId,
         when (p.role) { PlaceRole.HOME -> "home"; PlaceRole.WORK -> "work"; null -> if (p.isStop) "stop" else "place" }, device = device)
 
-    fun connection(c: SavedConnection, device: String) = SyncRoute(
+    fun connection(c: SavedConnection, device: String?) = SyncRoute(
         connectionId(c), from = SyncPoint(c.fromName, lat = c.fromLat, lon = c.fromLon), to = SyncPoint(c.toName, lat = c.toLat, lon = c.toLon), device = device)
 
-    fun trip(t: SavedTrip, device: String): SyncRoute {
+    fun trip(t: SavedTrip, device: String?): SyncRoute {
         val it = t.itinerary
         val first = it.legs.firstOrNull()?.from
         val last = it.legs.lastOrNull()?.to
@@ -178,30 +183,186 @@ object AccountSyncMapper {
             }, device = device)
     }
 
-    /** `previous`: id → "fingerprint@epochMillis" of the last sync. Returns the upload and the map to keep. */
+    // Fingerprints leave out the device and the time, so an item reads the same from every phone.
+    // Times are compared as instants (iPhone and server write them with milliseconds, Android without).
+    private fun norm(s: String?) = s?.let { runCatching { Instant.parse(it).toEpochMilli().toString() }.getOrDefault(it) }
+    fun print(p: SyncPlace) = sha1(PublitAccount.json.encodeToString(SyncPlace.serializer(), p.copy(device = null, updatedAt = null)))
+    fun print(r: SyncRoute) = sha1(PublitAccount.json.encodeToString(SyncRoute.serializer(), r.copy(
+        device = null, updatedAt = null, departure = norm(r.departure), arrival = norm(r.arrival),
+        legs = r.legs?.map { it.copy(departure = norm(it.departure), arrival = norm(it.arrival), color = it.color?.removePrefix("#")) })))
+    fun stamp(entry: String?): Instant? = entry?.substringAfterLast('@')?.toLongOrNull()?.let(Instant::ofEpochMilli)
+    private fun entry(print: String, at: Instant) = "$print@${at.toEpochMilli()}"
+    private fun time(s: String?) = s?.let { runCatching { Instant.parse(it) }.getOrNull() }
+
+    /** What this phone sends: only items that are new or changed since `previous`, and what is gone since then. */
     fun upload(places: List<SavedPlace>, connections: List<SavedConnection>, trips: List<SavedTrip>, device: String,
                previous: Map<String, String>, now: Instant = Instant.now()): Pair<SyncUpload, Map<String, String>> {
         val sent = LinkedHashMap<String, String>()
-        fun stamp(id: String, print: String): Instant {
+        fun at(id: String, fp: String): Instant {
             val old = previous[id]
-            if (old != null && old.startsWith("$print@")) old.substringAfter('@').toLongOrNull()?.let { return Instant.ofEpochMilli(it) }
+            if (old != null && old.startsWith("$fp@")) stamp(old)?.let { return it }
             return now
         }
-        val json = PublitAccount.json
-        val outPlaces = places.map { place(it, device) }.map { p ->
-            val print = sha1(json.encodeToString(SyncPlace.serializer(), p))
-            val at = stamp(p.id, print)
-            sent[p.id] = "$print@${at.toEpochMilli()}"
-            p.copy(updatedAt = at.toString())
+        val outPlaces = ArrayList<SyncPlace>()
+        for (p in places) {
+            val item = place(p, device)
+            if (item.id in sent) continue // the same place saved twice is one entry
+            val fp = print(item)
+            val stampAt = at(item.id, fp)
+            sent[item.id] = entry(fp, stampAt)
+            if (previous[item.id] != sent[item.id]) outPlaces += item.copy(updatedAt = stampAt.toString())
         }
-        val outRoutes = (connections.map { connection(it, device) } + trips.map { trip(it, device) }).map { r ->
-            val print = sha1(json.encodeToString(SyncRoute.serializer(), r))
-            val at = stamp(r.id, print)
-            sent[r.id] = "$print@${at.toEpochMilli()}"
-            r.copy(updatedAt = at.toString())
+        val outRoutes = ArrayList<SyncRoute>()
+        for (item in connections.map { connection(it, device) } + trips.map { trip(it, device) }) {
+            if (item.id in sent) continue
+            val fp = print(item)
+            val stampAt = at(item.id, fp)
+            sent[item.id] = entry(fp, stampAt)
+            if (previous[item.id] != sent[item.id]) outRoutes += item.copy(updatedAt = stampAt.toString())
         }
         val removed = previous.keys.filter { it !in sent }.sorted().map { SyncRemoval(it, now.toString()) }
         return SyncUpload(outPlaces.take(500), outRoutes.take(500), removed) to sent
+    }
+
+    data class Download(val places: List<SavedPlace>, val connections: List<SavedConnection>, val trips: List<SavedTrip>,
+                        val sent: Map<String, String>, val changed: Boolean)
+
+    /**
+     * What another phone (or the website) changed since the last sync, applied to this phone's lists: new items come in,
+     * newer edits replace older ones, and what was deleted there goes here too. An item deleted on this phone since the
+     * last sync is not brought back; that deletion goes with the next upload.
+     */
+    fun download(remote: SyncState, places: List<SavedPlace>, connections: List<SavedConnection>, trips: List<SavedTrip>,
+                 previous: Map<String, String>): Download {
+        val sent = LinkedHashMap(previous)
+        var changed = false
+        val gone = HashMap<String, Instant>()
+        for (r in remote.removed) time(r.at)?.let { at -> gone[r.id] = maxOf(at, gone[r.id] ?: at) }
+        fun deletedThere(id: String): Boolean {
+            val at = gone[id] ?: return false
+            val mine = stamp(previous[id]) ?: return false
+            return !at.isBefore(mine)
+        }
+        fun newerThere(id: String, whenThere: Instant?): Boolean {
+            val mine = stamp(previous[id]) ?: return false
+            return whenThere != null && whenThere.isAfter(mine)
+        }
+
+        // Places
+        val outPlaces = ArrayList<SavedPlace>()
+        val remotePlaces = remote.places.associateBy { it.id }
+        for (p in places) {
+            val id = placeId(p)
+            val r = remotePlaces[id]
+            if (r != null) {
+                val at = time(r.updatedAt)
+                if (newerThere(id, at) && print(r) != print(place(p, null))) {
+                    val q = p.copy(name = r.name, subtitle = r.address)
+                    outPlaces += q
+                    sent[id] = entry(print(place(q, null)), at!!)
+                    changed = true
+                    continue
+                }
+            } else if (deletedThere(id)) {
+                sent.remove(id); changed = true; continue
+            }
+            outPlaces += p
+        }
+        val localPlaceIds = outPlaces.map(::placeId).toSet()
+        for (r in remote.places) {
+            if (r.id in localPlaceIds || previous.containsKey(r.id)) continue
+            val role = when (r.kind) { "home" -> PlaceRole.HOME; "work" -> PlaceRole.WORK; else -> null }
+            if (role != null) {
+                val i = outPlaces.indexOfFirst { it.role == role }
+                if (i >= 0) {
+                    // Home or Work set on two phones: the later one counts.
+                    val there = time(r.updatedAt) ?: continue
+                    val mine = stamp(previous[placeId(outPlaces[i])]) ?: continue
+                    if (!there.isAfter(mine)) continue
+                    outPlaces[i] = outPlaces[i].copy(role = null)
+                }
+            }
+            var q = SavedPlace(id = r.stopId ?: "sync:${r.id}", name = r.name, subtitle = r.address, lat = r.lat, lon = r.lon, stopId = r.stopId, role = role)
+            if (outPlaces.any { it.id == q.id }) q = q.copy(id = "sync:${r.id}")
+            if (placeId(q) != r.id) continue
+            outPlaces += q
+            sent[r.id] = entry(print(place(q, null)), time(r.updatedAt) ?: Instant.now())
+            changed = true
+        }
+
+        // Connections and trips
+        val remoteRoutes = remote.routes.associateBy { it.id }
+        val outConnections = ArrayList<SavedConnection>()
+        for (c in connections) {
+            val id = connectionId(c)
+            val r = remoteRoutes[id]
+            if (r != null) {
+                val at = time(r.updatedAt)
+                val q = connectionFrom(r)
+                if (newerThere(id, at) && q != null && print(r) != print(connection(c, null))) {
+                    outConnections += q
+                    sent[id] = entry(print(connection(q, null)), at!!)
+                    changed = true
+                    continue
+                }
+            } else if (deletedThere(id)) {
+                sent.remove(id); changed = true; continue
+            }
+            outConnections += c
+        }
+        val outTrips = ArrayList<SavedTrip>()
+        for (t in trips) {
+            val id = tripId(t)
+            if (remoteRoutes[id] == null && deletedThere(id)) { sent.remove(id); changed = true; continue }
+            outTrips += t
+        }
+        val localRouteIds = (outConnections.map(::connectionId) + outTrips.map(::tripId)).toSet()
+        for (r in remote.routes) {
+            if (r.id in localRouteIds || previous.containsKey(r.id)) continue
+            if (r.id.startsWith("conn-")) {
+                val c = connectionFrom(r) ?: continue
+                if (connectionId(c) != r.id) continue
+                outConnections += c
+                sent[r.id] = entry(print(connection(c, null)), time(r.updatedAt) ?: Instant.now())
+                changed = true
+            } else if (r.id.startsWith("trip-")) {
+                val t = tripFrom(r) ?: continue
+                if (tripId(t) != r.id) continue
+                outTrips += t
+                sent[r.id] = entry(print(trip(t, null)), time(r.updatedAt) ?: Instant.now())
+                changed = true
+            }
+        }
+        return Download(outPlaces, outConnections, outTrips, sent, changed)
+    }
+
+    fun connectionFrom(r: SyncRoute): SavedConnection? {
+        val fLat = r.from.lat ?: return null; val fLon = r.from.lon ?: return null
+        val tLat = r.to.lat ?: return null; val tLon = r.to.lon ?: return null
+        return SavedConnection(r.from.name ?: coordKey(fLat, fLon), fLat, fLon, r.to.name ?: coordKey(tLat, tLon), tLat, tLon)
+    }
+
+    /** A trip saved on another phone, rebuilt from its rides and walks (no map line; the trip screen fetches live data). */
+    fun tripFrom(r: SyncRoute): SavedTrip? {
+        val legs = r.legs?.takeIf { it.isNotEmpty() } ?: return null
+        val built = legs.map { l ->
+            val dep = time(l.departure) ?: return null
+            val arr = time(l.arrival) ?: return null
+            val from = l.from ?: return null
+            val to = l.to ?: return null
+            Leg(mode = l.mode,
+                from = Place(name = from.name.orEmpty(), stopId = from.stopId, lat = from.lat ?: return null, lon = from.lon ?: return null),
+                to = Place(name = to.name.orEmpty(), stopId = to.stopId, lat = to.lat ?: return null, lon = to.lon ?: return null),
+                duration = java.time.Duration.between(dep, arr).seconds.toInt().coerceAtLeast(0), startTime = dep, endTime = arr,
+                scheduledStartTime = dep, scheduledEndTime = arr, headsign = l.headsign, routeColor = l.color?.removePrefix("#"),
+                routeShortName = l.line, agencyName = l.operator)
+        }
+        val start = time(r.departure) ?: built.first().startTime
+        val end = time(r.arrival) ?: built.last().endTime
+        val itinerary = Itinerary(id = r.id, duration = r.duration ?: java.time.Duration.between(start, end).seconds.toInt(),
+            startTime = start, endTime = end, transfers = r.transfers ?: (built.count { it.isTransit } - 1).coerceAtLeast(0), legs = built)
+        return SavedTrip(id = r.id.removePrefix("trip-"), itinerary = itinerary, fromName = r.from.name.orEmpty(), toName = r.to.name.orEmpty(),
+            savedAt = time(r.updatedAt) ?: Instant.now())
     }
 }
 

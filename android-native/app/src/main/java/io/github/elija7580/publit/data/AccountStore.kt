@@ -340,22 +340,52 @@ object AccountStore {
 
     private val sentSer = MapSerializer(String.serializer(), String.serializer())
 
+    private var syncing = false
+
+    /** Both ways: first what other phones (or the website) changed, then what changed on this phone. */
     suspend fun syncNow() {
         val t = token ?: return
         val favorites = favorites ?: return
         val trips = trips ?: return
-        if (!_state.value.syncOn) return
-        val previous = prefs.getString(SENT_KEY, null)?.let { runCatching { json.decodeFromString(sentSer, it) }.getOrNull() } ?: emptyMap()
-        val fav = favorites.state.value
-        val (upload, sent) = AccountSyncMapper.upload(fav.items, fav.connections, trips.trips, Build.MODEL ?: "Android", previous)
+        if (!_state.value.syncOn || syncing) return
+        syncing = true
         try {
-            background { client.post("/v1/account/sync", upload, SyncUpload.serializer(), SyncAnswer.serializer(), t) }
-            val now = Instant.now()
-            prefs.edit().putString(SENT_KEY, json.encodeToString(sentSer, sent)).putLong(LAST_SYNC_KEY, now.toEpochMilli()).apply()
-            _state.update { it.copy(lastSync = now, syncProblem = null) }
+            var previous = prefs.getString(SENT_KEY, null)?.let { runCatching { json.decodeFromString(sentSer, it) }.getOrNull() } ?: emptyMap()
+            val remote = background { client.get("/v1/account/sync", SyncAnswer.serializer(), t) }.sync
+            if (!remote.enabled && previous.isNotEmpty()) {
+                // Switched off (and deleted) on publit.eu: off here too, the phone keeps its items.
+                prefs.edit().putBoolean(SYNC_KEY, false).remove(SENT_KEY).remove(LAST_SYNC_KEY).apply()
+                _state.update { it.copy(syncOn = false, lastSync = null, syncProblem = null) }
+                return
+            }
+            val fav = favorites.state.value
+            val down = AccountSyncMapper.download(remote, fav.items, fav.connections, trips.trips, previous)
+            if (down.changed) {
+                favorites.applySync(down.places, down.connections)
+                trips.applySync(down.trips)
+            }
+            previous = down.sent
+            val now = favorites.state.value
+            val (upload, sent) = AccountSyncMapper.upload(now.items, now.connections, trips.trips, Build.MODEL ?: "Android", previous)
+            if (!remote.enabled || upload.places.isNotEmpty() || upload.routes.isNotEmpty() || upload.removed.isNotEmpty()) {
+                background { client.post("/v1/account/sync", upload, SyncUpload.serializer(), SyncAnswer.serializer(), t) }
+            }
+            val at = Instant.now()
+            prefs.edit().putString(SENT_KEY, json.encodeToString(sentSer, sent)).putLong(LAST_SYNC_KEY, at.toEpochMilli()).apply()
+            _state.update { it.copy(lastSync = at, syncProblem = null) }
         } catch (e: AccountException) {
             _state.update { it.copy(syncProblem = e.message) }
+        } finally {
+            syncing = false
         }
+    }
+
+    /** Back in the app: what other phones saved meanwhile, at most once a minute. */
+    fun syncIfDue() {
+        val s = _state.value
+        if (!s.syncOn || token == null) return
+        if (s.lastSync != null && s.lastSync.isAfter(Instant.now().minusSeconds(60))) return
+        scope.launch { syncNow() }
     }
 
     // Helpers

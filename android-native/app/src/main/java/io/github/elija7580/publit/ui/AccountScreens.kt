@@ -296,7 +296,8 @@ fun AccountSyncSection() {
             s.syncProblem != null -> Caption(s.syncProblem!!, ink.danger)
             s.syncOn && s.lastSync != null -> Caption(L10n.f("Last synced %@",
                 DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(L10n.locale).format(s.lastSync!!.atZone(ZoneId.systemDefault()))))
-            else -> Caption(L10n.t("Off by default. When on, Home, Work, saved stops, places, connections and trips with all their details are kept in your account and shown on publit.eu. Turning it off deletes them there."))
+            else -> Caption(L10n.t("Off by default. When on, Home, Work, saved stops, places, connections and trips with all their details are kept in your account and shown on publit.eu. Turning it off deletes them there.") +
+                " " + L10n.t("Your other phones with the same account get them too."))
         }
     }
 }

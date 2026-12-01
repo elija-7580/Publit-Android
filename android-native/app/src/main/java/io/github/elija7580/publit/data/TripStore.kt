@@ -90,6 +90,13 @@ class TripStore(dir: File) {
         set(trips.filter { it.id != id })
     }
 
+    /** Saved trips after a sync with the Publit account. The trip under way stays, whatever another phone did. */
+    @Synchronized fun applySync(newTrips: List<SavedTrip>) {
+        val active = _state.value.activeId?.let(::trip)
+        val next = if (active != null && newTrips.none { it.id == active.id }) newTrips + active else newTrips
+        if (next != trips) set(next)
+    }
+
     /** Only one manually started trip at a time. */
     @Synchronized fun start(id: String) {
         if (trip(id) == null) return
