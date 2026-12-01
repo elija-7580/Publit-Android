@@ -754,6 +754,9 @@ fun SharedRouteScreen(client: io.github.elija7580.publit.data.TransitousClient, 
     LaunchedEffect(route) {
         failed = false
         it = route.itineraryId?.let { id -> runCatching { client.refresh(id) }.getOrNull() }
+            // No ID (a link from the publit.eu planner) or one that no longer works: the same connection by searching.
+            ?: runCatching { route.match(client.plan(route.from, route.to, route.departure.minusSeconds(300), false).itineraries) }
+                .getOrNull()
         if (it == null) failed = true
     }
     val loaded = it
