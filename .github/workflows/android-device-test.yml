@@ -4,7 +4,8 @@ name: Android im Emulator testen
 
 # The app (one build, no Google services, Publit#226) on a real Android emulator (API 35):
 # 1. Device tests (app/src/androidTest): ticket import reads text, QR and Aztec codes from an image and a PDF.
-# 2. The four main views with demo data (screenshots/capture.py), checked by OCR in German and English.
+# 2. The four main views and the first page of the "What's new" story with demo data (screenshots/capture.py),
+#    checked by OCR in German and English.
 # 3. 2500 random taps and swipes (monkey) with demo data; any crash or "not responding" fails the run.
 on:
   workflow_dispatch:
@@ -92,7 +93,8 @@ jobs:
             adb uninstall io.github.elija7580.publit.screenshots >/dev/null 2>&1 || true
             APK=../app/build/outputs/apk/screenshots/app-x86_64-screenshots.apk
             # One retry of the failed scenes: the emulator sometimes drops a deep link right after a view loaded.
-            if ! python3 capture.py --apk $APK --out "$OUT/views-$v" --server http://127.0.0.1:8765 --themes light | tee "$OUT/views-$v.log"; then
+            # --with story: also the first page of the "What's new" story (publit://whatsnew), to look at in the artifact.
+            if ! python3 capture.py --apk $APK --out "$OUT/views-$v" --server http://127.0.0.1:8765 --themes light --with story | tee "$OUT/views-$v.log"; then
               ONLY=$(sed -n '/^.*FAILED:$/,$p' "$OUT/views-$v.log" | sed -n 's/^  [a-z]*-\([a-z]*\):.*/\1/p' | sort -u | paste -sd, -)
               echo "::warning::Retrying failed views ($v): $ONLY"
               python3 capture.py --apk $APK --out "$OUT/views-$v-retry" --server http://127.0.0.1:8765 --themes light --only "$ONLY" \

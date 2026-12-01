@@ -109,6 +109,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         var onboarding by remember { mutableStateOf(!prefs.getBoolean(ONBOARDING_DONE_KEY, false)) }
         /** A fresh install gets the onboarding, not the "What's new" note. */
         val freshInstall = remember { onboarding }
+        /** The "What's new" story opened from Settings or publit://whatsnew (without "Try it", as on iOS). */
+        var storyOpen by remember { mutableStateOf(false) }
         val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { vm.permissionResult() }
         val tripLink by openTrip.collectAsStateWithLifecycle()
         val linkContext = androidx.compose.ui.platform.LocalContext.current
@@ -173,6 +175,9 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 val role = if (link == "go:work") io.github.elija7580.publit.data.PlaceRole.WORK else io.github.elija7580.publit.data.PlaceRole.HOME
                 val p = favorites.state.value.place(role)
                 if (p == null) tab = "saved" else { plan.route(Endpoint.Here, Endpoint.At(role.title, p.coordinate)); openPlan() }
+            } else if (link == "whatsnew:") {
+                // publit://whatsnew: the story of this version, as from Settings (e.g. for the CI view check).
+                storyOpen = true
             } else if (link == "map:") {
                 // publit://map: the station map (as the map button on Nearby), e.g. for the website screenshots.
                 tab = "nearby"
@@ -336,7 +341,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onSearch = { plan.route(Endpoint.At(r.fromName, r.from), Endpoint.At(r.toName, r.to)); openPlan() },
                         onStarted = { t -> nav.navigate("savedtrip?id=${t.id}") })
                 }
-                composable("settings") { SettingsScreen(prefs, onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") }) { nav.popBackStack() } }
+                composable("settings") { SettingsScreen(prefs, onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") }, onStory = { storyOpen = true }) { nav.popBackStack() } }
                 composable("wishes") { WishesScreen(prefs) { nav.popBackStack() } }
                 composable("support") { SupportScreen { nav.popBackStack() } }
             }
@@ -371,7 +376,11 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         CrashDialog(crashReport)
         // After each update: what's new and the community card (wishes, support); never over the onboarding.
         WhatsNewAfterUpdate(prefs, freshInstall, ready = !onboarding && !splash,
-            onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") })
+            onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") },
+            onTry = { target -> if (target == io.github.elija7580.publit.data.ReleaseStory.Target.PLAN) openPlan() else { tab = "nearby"; runCatching { nearbyNav.popBackStack("nearby", false) } } })
+        if (storyOpen) io.github.elija7580.publit.data.ReleaseStory.all.firstOrNull()?.let { story ->
+            ReleaseStoryScreen(story, onTry = null) { storyOpen = false }
+        }
     }
 }
 

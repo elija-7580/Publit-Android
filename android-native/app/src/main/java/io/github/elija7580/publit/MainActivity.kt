@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
         when (app?.host) {
             "route" -> { openTrip.value = "route:" + (app.encodedQuery ?: ""); return }
             "map" -> { openTrip.value = "map:"; return }
+            "whatsnew" -> { openTrip.value = "whatsnew:"; return }
             "alternatives" -> {
                 // A change at risk: other routes from the change stop (or from here) to the destination.
                 val q = { n: String -> app.getQueryParameter(n).orEmpty() }

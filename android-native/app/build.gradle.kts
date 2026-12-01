@@ -8,7 +8,7 @@ plugins {
 // Release versionCode (Play, GitHub Releases, F-Droid): major * 1_000_000 + minor * 1_000 + patch of versionName.
 // Written out as a plain number because F-Droid reads it from this file. Bump it together with versionName:
 // the build stops when the two disagree.
-val releaseVersionCode = 15000
+val releaseVersionCode = 1002000
 
 fun versionCodeOf(name: String): Int {
     val parts = name.split(".").map { it.toIntOrNull() ?: -1 }
@@ -25,7 +25,7 @@ android {
         applicationId = "io.github.elija7580.publit"
         minSdk = 26
         targetSdk = 36
-        versionName = "0.15.0"
+        versionName = "1.2.0"
         check(releaseVersionCode == versionCodeOf(versionName!!)) {
             "releaseVersionCode $releaseVersionCode does not match versionName $versionName: set it to ${versionCodeOf(versionName!!)}"
         }

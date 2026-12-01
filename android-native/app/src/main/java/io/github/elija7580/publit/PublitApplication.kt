@@ -60,9 +60,10 @@ class PublitApplication : Application() {
     /** Screenshot builds only (android-native/screenshots): skip onboarding, no extra live sources besides the demo server. */
     private fun demoDefaults() {
         val p = getSharedPreferences("publit", MODE_PRIVATE)
-        // Demo data has no onboarding and no "What's new" note in front of the views.
+        // Demo data has no onboarding and no "What's new" note or story in front of the views (publit://whatsnew opens it).
         if (!p.contains("onboardingDone")) p.edit().putBoolean("onboardingDone", true).putBoolean("extraLiveSources", false)
-            .putInt(io.github.elija7580.publit.data.ReleaseNotes.SEEN_BUILD_KEY, Int.MAX_VALUE).apply()
+            .putInt(io.github.elija7580.publit.data.ReleaseNotes.SEEN_BUILD_KEY, Int.MAX_VALUE)
+            .putLong(io.github.elija7580.publit.data.ReleaseNotes.SEEN_VERSION_KEY, Long.MAX_VALUE).apply()
     }
 
     private fun version(): String? = packageManager.getPackageInfo(packageName, 0).versionName

@@ -277,6 +277,7 @@ def main():
     ap.add_argument("--server", default="http://127.0.0.1:8765")
     ap.add_argument("--scenes", default=os.path.join(HERE, "scenes.json"))
     ap.add_argument("--only", help="comma separated scene ids")
+    ap.add_argument("--with", dest="extra", default="", help="optional scenes to add (comma separated ids, e.g. story)")
     ap.add_argument("--langs", default="de,en")
     ap.add_argument("--themes", default="light,dark", help="light and/or dark (dark: only for the website)")
     a = ap.parse_args()
@@ -286,7 +287,9 @@ def main():
     dev = Device(cfg, diag)
     dev.setup()
     dev.install(a.apk)
-    scenes = [s for s in cfg["scenes"] if not a.only or s["id"] in a.only.split(",")]
+    # Optional scenes (not for the website, e.g. the "What's new" story) only when named with --with or --only.
+    extra = a.extra.split(",")
+    scenes = [s for s in cfg["scenes"] if (s["id"] in a.only.split(",") if a.only else not s.get("optional") or s["id"] in extra)]
     report, shots, failures = [], {}, []
     themes = a.themes.split(",")
     for theme in themes:
@@ -313,7 +316,9 @@ def main():
                         wait_ready(dev, f"{name}-step{k}", step["wait"], [], 0.01, 120, diag)
                     else:
                         dev.start(step)
-                img, png, rep = wait_ready(dev, name, sc["expect"] + L["expect"], cfg["forbid"] + L["forbid"],
+                # A full-screen scene (no tab bar) checks the language by its own words only.
+                lang_expect = sc.get("expect_" + lang, []) if sc.get("fullScreen") else L["expect"]
+                img, png, rep = wait_ready(dev, name, sc["expect"] + lang_expect, cfg["forbid"] + L["forbid"],
                                            sc.get("tolerance", 0.004), sc.get("timeout", 150), diag,
                                            a.server, sc.get("requires", []), sc.get("map", False))
                 path = os.path.join(a.out, "raw", lang, f"{cfg['scenes'].index(sc) + 1:02d}-{sc['id']}{suffix}.png")
