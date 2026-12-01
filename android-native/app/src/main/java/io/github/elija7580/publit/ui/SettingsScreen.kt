@@ -99,7 +99,7 @@ fun PublitAppIcon(size: Dp) {
 
 /** Settings (SettingsView on iOS), the parts that exist on Android so far. */
 @Composable
-fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSupport: () -> Unit = {}, onStory: () -> Unit = {}, onBack: () -> Unit) {
+fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSupport: () -> Unit = {}, onStory: () -> Unit = {}, onAccount: () -> Unit = {}, onBack: () -> Unit) {
     val ink = LocalInk.current
     val context = LocalContext.current
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -141,6 +141,8 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         CommunityRow(Icons.Filled.Explore, L10n.t("Take the tour")) { onBack(); TourGuide.start() }
                     }
                 }
+                // The Publit account (optional): tickets bought in Publit and, if wanted, saved places and routes on publit.eu.
+                item { AccountSettingsRow(onAccount) }
                     item {
                         Group(null) {
                             SettingsCategory.entries.forEachIndexed { i, c ->

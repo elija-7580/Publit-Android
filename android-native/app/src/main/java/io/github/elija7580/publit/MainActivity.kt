@@ -76,6 +76,8 @@ class MainActivity : ComponentActivity() {
     /** A place shared or opened from another app: a route there (as "place:" for the app's navigation). */
     private fun shared(i: android.content.Intent?) {
         if (walletPass(i)) return
+        // The way back from sign-in with Google/Apple or from Stripe's payment page (Publit account).
+        if (i?.data?.let(io.github.elija7580.publit.data.AccountStore::handleReturn) == true) return
         // publit:// links and https://publit.eu/open/#… links from iPhone or Android.
         val raw = i?.data ?: i?.getStringExtra(android.content.Intent.EXTRA_TEXT)?.let { t -> Regex("https://\\S+").find(t)?.value?.let(android.net.Uri::parse) }
         val app = raw?.let { u -> if (u.scheme == "publit") u else io.github.elija7580.publit.data.ShareLinks.appUrl(u)?.let(android.net.Uri::parse) }

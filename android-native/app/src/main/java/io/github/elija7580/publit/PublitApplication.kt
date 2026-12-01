@@ -43,6 +43,13 @@ class PublitApplication : Application() {
         io.github.elija7580.publit.tickets.TicketVision.install(this)
         Thread { runCatching { io.github.elija7580.publit.data.CoverageAtlas.load(this); io.github.elija7580.publit.data.CoverageAtlas.refreshIfNeeded(this) } }.start()
         Thread { runCatching { client.pruneDisk() } }.start()
+        // The Publit account (optional); saved places, connections and trips go to it only when the person switched it on.
+        io.github.elija7580.publit.data.AccountStore.init(this, favorites, trips)
+        kotlinx.coroutines.MainScope().launch {
+            kotlinx.coroutines.flow.combine(favorites.state.map { it.items to it.connections }.distinctUntilChanged(),
+                trips.state.map { it.trips }.distinctUntilChanged()) { a, b -> a to b }
+                .drop(1).collect { io.github.elija7580.publit.data.AccountStore.syncSoon() }
+        }
         // Long-press on the app icon: Home, Work and saved places (iOS Siri "Route home").
         kotlinx.coroutines.MainScope().launch {
             favorites.state.map { it.items }.distinctUntilChanged().collect {
