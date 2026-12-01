@@ -66,12 +66,8 @@ sealed class MapCamera {
 fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modifier, description: String? = null,
               onTap: ((String?) -> Unit)? = null, onRegion: ((MapRegion) -> Unit)? = null, base: String = "muted", onLongPress: ((LatLon) -> Unit)? = null,
               onTapAt: ((LatLon) -> Unit)? = null, onUserMove: (() -> Unit)? = null,
-<<<<<<< HEAD
               moving: List<MapContent.Dot> = emptyList(), railNetwork: Boolean = false,
               bottomInset: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp(0f)) {
-=======
-              moving: List<MapContent.Dot> = emptyList()) {
->>>>>>> 569d719a8f34293e1329825a8bbb4bd7aaaefb4d
     val context = LocalContext.current
     val dark = LocalInk.current.dark
     val holder = remember { MapHolder(context) }
@@ -85,10 +81,7 @@ fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modif
         holder.inset((bottomInset.value * holder.density).toInt())
         holder.onTap = onTap; holder.onTapAt = onTapAt; holder.onUserMove = onUserMove; holder.onLongPress = onLongPress; holder.onRegion = onRegion; holder.base = base
         holder.update(content, camera, dark, moving)
-<<<<<<< HEAD
         holder.showRailNetwork(railNetwork)
-=======
->>>>>>> 569d719a8f34293e1329825a8bbb4bd7aaaefb4d
     }
 }
 
@@ -238,11 +231,7 @@ private class MapHolder(ctx: Context) {
         val moved = moving !== this.moving
         this.content = content; this.camera = camera; this.dark = dark; this.moving = moving
         if (changed || camera != shownCamera) refresh()
-<<<<<<< HEAD
         else if (moved && !gesture) style?.let { s -> runCatching { drawMoving(s) } }
-=======
-        else if (moved) style?.let { s -> runCatching { drawMoving(s) } }
->>>>>>> 569d719a8f34293e1329825a8bbb4bd7aaaefb4d
     }
 
     private fun refresh() {
