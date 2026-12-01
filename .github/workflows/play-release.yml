@@ -15,7 +15,8 @@ name: Google Play test release
 # Separate from PUBLIT_UPLOAD_* (GitHub/Obtainium APKs), so a Play upload-key change never changes the GitHub APK signature.
 # Runs on every android-vX.Y.Z tag (together with the GitHub release) and by hand (Actions > Run workflow;
 # workflow_dispatch only shows up once this file is on the default branch, the tag trigger works from native-android).
-# A tag play-vX.Y.Z[-N] runs only this upload again (no GitHub release), e.g. after a failed upload.
+# A tag play-vX.Y.Z[-N] runs only this upload again (no GitHub release), e.g. after a failed upload: it builds the
+# app sources of android-vX.Y.Z with this workflow, so the tag can sit on a newer commit.
 on:
   push:
     tags: ['android-v*', 'play-v*']
@@ -70,7 +71,18 @@ jobs:
             case "${t,,}" in production|*:production) echo "::error::This workflow only uploads to test tracks, not '$t'."; exit 1;; esac
           done
 
+      # play-vX.Y.Z[-N] builds the app sources of android-vX.Y.Z (the GitHub release), so Play and GitHub get the same code.
+      - name: Source
+        id: source
+        env: { REF: '${{ github.ref_name }}' }
+        run: |
+          case "$REF" in
+            play-v*) v="${REF#play-v}"; echo "ref=refs/tags/android-v${v%%-*}" >> "$GITHUB_OUTPUT";;
+            *) echo "ref=${{ github.ref }}" >> "$GITHUB_OUTPUT";;
+          esac
+
       - uses: actions/checkout@v4
+        with: { ref: '${{ steps.source.outputs.ref }}' }
 
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
