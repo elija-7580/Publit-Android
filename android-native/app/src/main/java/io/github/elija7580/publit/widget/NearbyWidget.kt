@@ -45,6 +45,7 @@ import io.github.elija7580.publit.data.SavedPlace
 import io.github.elija7580.publit.data.StopGroup
 import io.github.elija7580.publit.data.StopGrouping
 import io.github.elija7580.publit.data.StopTime
+import io.github.elija7580.publit.data.WidgetPosition
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
@@ -53,8 +54,12 @@ import java.time.Instant
 
 /**
  * Departures at the stops closest to you (NearbyWidget on iOS, Publit#19). Saved stops go first when
- * you are near them. Its position comes from the app's location access; it refreshes about every 15
- * minutes and when it is tapped open.
+ * you are near them. Its position comes from the app's location access; the system redraws it about
+ * every 30 minutes, and the app redraws it whenever it comes to the front.
+ *
+ * In the background Android gives no position with "only while using the app" access. The widget then
+ * uses the position of its last load while the app's process still has it, and otherwise asks for a tap
+ * (`WidgetPosition`, Publit-Android#102). "Location needed" is only for access that is not granted.
  */
 class NearbyWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
@@ -64,6 +69,7 @@ class NearbyWidget : GlanceAppWidget() {
         val texts = JSONObject().put("title", L10n.t("Departures nearby")).put("noLocation", L10n.t("Location needed"))
             .put("noLocationDetail", L10n.t("Allow location for Publit's widgets in Settings."))
             .put("unavailable", L10n.t("Departures unavailable")).put("noneSoon", L10n.t("No departures soon"))
+            .put("waiting", L10n.t("Tap to update now."))
         provideContent { Content(context, data, texts) }
     }
 
@@ -83,11 +89,18 @@ class NearbyWidget : GlanceAppWidget() {
                 .thenBy { it.first.distance ?: Double.MAX_VALUE })
         }
 
+        /**
+         * The position of the last load with a real fix. In memory only: Publit does not store where you
+         * are, so it is gone with the app's process, with the last nearby widget and with the permission.
+         */
+        @Volatile private var last: LatLon? = null
+
+        fun forget() { last = null }
+
+        /** A fix from now or the system's last one; null in the background without "all the time" access. */
         @SuppressLint("MissingPermission")
-        private suspend fun here(context: Context): LatLon? {
+        private suspend fun fix(context: Context): LatLon? {
             val app = context.applicationContext as io.github.elija7580.publit.PublitApplication
-            val access = app.location.access()
-            if (access != io.github.elija7580.publit.location.LocationAccess.PRECISE && access != io.github.elija7580.publit.location.LocationAccess.APPROXIMATE) return null
             withTimeoutOrNull(6_000) { runCatching { app.location.fixes.first() }.getOrNull() }?.let { return it.coordinate }
             val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
             return runCatching {
@@ -95,9 +108,22 @@ class NearbyWidget : GlanceAppWidget() {
             }.getOrNull()?.let { LatLon(it.latitude, it.longitude) }
         }
 
+        private suspend fun here(context: Context): WidgetPosition.Choice {
+            val app = context.applicationContext as io.github.elija7580.publit.PublitApplication
+            val access = app.location.access()
+            val granted = access == io.github.elija7580.publit.location.LocationAccess.PRECISE || access == io.github.elija7580.publit.location.LocationAccess.APPROXIMATE
+            if (!granted) { forget(); return WidgetPosition.Choice.NoAccess }
+            val choice = WidgetPosition.choose(true, fix(context), last)
+            if (choice is WidgetPosition.Choice.Use && choice.fresh) last = choice.coordinate
+            return choice
+        }
+
         private suspend fun load(context: Context): JSONObject = try {
-            val here = here(context)
-            if (here == null) JSONObject().put("state", "noLocation") else {
+            val position = here(context)
+            if (position !is WidgetPosition.Choice.Use) {
+                JSONObject().put("state", if (position is WidgetPosition.Choice.NoAccess) "noLocation" else "waiting")
+            } else {
+                val here = position.coordinate
                 val app = context.applicationContext as io.github.elija7580.publit.PublitApplication
                 var res = io.github.elija7580.publit.data.StopTimesResponse()
                 for (r in io.github.elija7580.publit.data.Reach.nearbyRadii) {
@@ -119,7 +145,7 @@ class NearbyWidget : GlanceAppWidget() {
                             .put("time", st.departureTime.toEpochMilli()).put("timeText", text))
                     }
                     list.put(JSONObject().put("name", g.name).put("stopId", g.id).put("favorite", fav)
-                        .put("distance", g.distance?.let { Fmt.distance(it) } ?: "").put("rows", rows))
+                        .put("distance", g.distance?.takeIf { position.fresh }?.let { Fmt.distance(it) } ?: "").put("rows", rows))
                 }
                 JSONObject().put("state", "ok").put("stops", list)
             }
@@ -135,6 +161,12 @@ class NearbyWidget : GlanceAppWidget() {
 
 class NearbyWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = NearbyWidget()
+
+    /** The last nearby widget is gone: nothing needs its last position any more. */
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        NearbyWidget.forget()
+    }
 }
 
 private fun color(context: Context, name: String, fallback: Color): ColorProvider {
@@ -156,7 +188,7 @@ private fun Content(context: Context, data: JSONObject, texts: JSONObject) {
             Text("●", style = TextStyle(color = color(context, "publit_signature", Color(0xFFFFC531)), fontSize = 18.sp))
             Text(texts.optString(if (state == "noLocation") "noLocation" else "title"), maxLines = 2,
                 style = TextStyle(color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold))
-            Text(texts.optString(when (state) { "noLocation" -> "noLocationDetail"; "failed" -> "unavailable"; else -> "noneSoon" }), maxLines = 3,
+            Text(texts.optString(when (state) { "noLocation" -> "noLocationDetail"; "waiting" -> "waiting"; "failed" -> "unavailable"; else -> "noneSoon" }), maxLines = 3,
                 style = TextStyle(color = ink, fontSize = 12.sp))
             return@Column
         }

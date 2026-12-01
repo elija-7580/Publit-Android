@@ -113,6 +113,16 @@ class MainActivity : ComponentActivity() {
     private fun stopLink(i: android.content.Intent?): String? =
         i?.getStringExtra("stopId")?.takeIf { it.isNotEmpty() }?.let { "stop:" + it + "|" + (i.getStringExtra("stopName") ?: "") }
 
+    /**
+     * The nearby widget gets a fresh position whenever the app comes to the front (iOS Publit#19): in the
+     * background Android gives it none, and it shows the stops around this one until then (Publit-Android#102).
+     */
+    override fun onStart() {
+        super.onStart()
+        val app = application as PublitApplication
+        lifecycleScope.launch { runCatching { io.github.elija7580.publit.widget.NearbyWidget.refreshAll(app) } }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -122,8 +132,6 @@ class MainActivity : ComponentActivity() {
         stopLink(intent)?.let { openTrip.value = it }
         if (savedInstanceState == null) shared(intent)
         lifecycleScope.launch { runCatching { io.github.elija7580.publit.notify.LineAlerts.check(app); io.github.elija7580.publit.notify.LineAlerts.schedule(app) } }
-        // The nearby widget gets a fresh position while the app is open (iOS Publit#19).
-        lifecycleScope.launch { runCatching { io.github.elija7580.publit.widget.NearbyWidget.refreshAll(app) } }
         setContent { PublitApp(nearby, plan, app.client, app.favorites, getSharedPreferences("publit", MODE_PRIVATE), app.trips, app.passes, openTrip, crash, goNow) }
     }
 }
