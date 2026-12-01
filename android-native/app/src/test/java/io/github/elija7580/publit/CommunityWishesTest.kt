@@ -55,6 +55,11 @@ class CommunityWishesTest {
         assertEquals("Flat", tiles[0].detail)
         assertTrue(tiles[2].link.startsWith("publit://place?name=Caf%C3%A9%20Pr%C3%BCckel&lat=48.2&lon=16.38"))
         assertTrue(ShortcutsWidget.tiles(emptyList()).isEmpty())
+        // Launcher shortcuts (long-press the icon): stable IDs, Home and Work by role.
+        assertEquals("go-home", io.github.elija7580.publit.widget.LauncherShortcuts.id("publit://go/home"))
+        assertEquals(io.github.elija7580.publit.widget.LauncherShortcuts.id(tiles[2].link),
+            io.github.elija7580.publit.widget.LauncherShortcuts.id(ShortcutsWidget.tiles(items)[2].link))
+        assertTrue(io.github.elija7580.publit.widget.LauncherShortcuts.id(tiles[2].link).startsWith("place-"))
     }
 
     private fun pkpass(json: String): ByteArray {

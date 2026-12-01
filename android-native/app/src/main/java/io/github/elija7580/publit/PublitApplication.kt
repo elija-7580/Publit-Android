@@ -43,6 +43,12 @@ class PublitApplication : Application() {
         io.github.elija7580.publit.tickets.TicketVision.install(this)
         Thread { runCatching { io.github.elija7580.publit.data.CoverageAtlas.load(this); io.github.elija7580.publit.data.CoverageAtlas.refreshIfNeeded(this) } }.start()
         Thread { runCatching { client.pruneDisk() } }.start()
+        // Long-press on the app icon: Home, Work and saved places (iOS Siri "Route home").
+        kotlinx.coroutines.MainScope().launch {
+            favorites.state.map { it.items }.distinctUntilChanged().collect {
+                io.github.elija7580.publit.widget.LauncherShortcuts.update(this@PublitApplication, it)
+            }
+        }
         // The shortcuts widget follows Home, Work and saved places (iOS Publit#6).
         kotlinx.coroutines.MainScope().launch {
             favorites.state.map { it.items }.distinctUntilChanged().drop(1).collect {

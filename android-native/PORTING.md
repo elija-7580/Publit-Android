@@ -110,6 +110,7 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 ## Community-Wünsche aus iOS Build 100 (2026-11-23, Android 0.11.0)
 - [x] Verbindungen speichern (#28): `SavedConnection` (`publit.connections.v1`), Stern in Planen wenn Von und Nach Orte sind, Abschnitt „Connections“ in Gespeichert mit „Way back“ und eigener Reihenfolge
 - [x] Kurzbefehle-Widget (#6): `widget/ShortcutsWidget.kt` (Glance), Zuhause, Arbeit, dann gespeicherte Orte (max. 4), Links `publit://go/…` und `publit://place?…`; folgt den gespeicherten Orten (`PublitApplication`)
+- [x] App-Kurzbefehle (Gegenstück zu Siri „Route home“, iOS Build 126): `widget/LauncherShortcuts.kt`, App-Symbol lange drücken → Zuhause, Arbeit, eigene Kurzbefehle, gespeicherte Orte (wie das Widget, max. 4, dynamische Shortcuts, auf den Startbildschirm ziehbar); öffnet Routen von hier, jetzt; Nutzung wird gemeldet (Vorschläge des Launchers)
 - [x] Wallet-Pässe (#20): `tickets/WalletPassImport.kt` (pass.json aus der ZIP, Codes inkl. UIC-Bytes, Felder, Farbe), im Ticket-Import und beim Öffnen einer .pkpass aus anderen Apps (Intent-Filter)
 - [x] Eigene Kurzbefehle mit Symbol (#22): `SavedPlace.shortcut/symbol`, `ui/ShortcutSymbols.kt`, in Gespeichert (Home und Work), Nähe, Planen und Widget
 - [x] Linie mit Richtung (#21): `SavedLine.directionId/headsign`, Linie und Fahrt speichern in der gezeigten Richtung
