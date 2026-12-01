@@ -123,13 +123,13 @@ data class ExitAdvice(val part: Part? = null, val door: String? = null, val forC
                 "platform" to str("android"), "app" to str(io.github.elija7580.publit.BuildConfigInfo.version))).toString()
         }
 
-        /** Where the walk leaves the platform: its first stairs, escalator or lift, else the point 60 m into it. */
+        /** Where the walk leaves the platform: its first stairs, escalator or lift. Without one, nothing: which way
+         *  the walk heads mostly says where the destination lies, and that made nearly every hint "at the front"
+         *  (review, Dec 2026). Then only a known exit door or the next train counts. */
         fun leavesPlatform(route: WalkRoute): LatLon? {
             val level = setOf(WalkManeuver.Kind.STAIRS_UP, WalkManeuver.Kind.STAIRS_DOWN, WalkManeuver.Kind.STAIRS,
                 WalkManeuver.Kind.ELEVATOR, WalkManeuver.Kind.LEVEL_UP, WalkManeuver.Kind.LEVEL_DOWN)
-            route.maneuvers.firstOrNull { it.kind in level }?.takeIf { it.along <= PLATFORM_REACH }?.let { return it.coordinate }
-            if (route.length < 30) return null
-            return PathGeometry.point(minOf(60.0, route.length), route.path)
+            return route.maneuvers.firstOrNull { it.kind in level }?.takeIf { it.along <= PLATFORM_REACH }?.coordinate
         }
 
         /** Which part of the train stops nearest `target`, along the direction of travel from the end of the ride's shape. */
