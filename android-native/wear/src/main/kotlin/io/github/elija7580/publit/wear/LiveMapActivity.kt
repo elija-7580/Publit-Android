@@ -5,8 +5,12 @@ package io.github.elija7580.publit.wear
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
+import androidx.core.view.InputDeviceCompat
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -31,7 +35,8 @@ import org.maplibre.geojson.Point
 /**
  * The map of the trip under way (WatchTripMapView on the Apple Watch): every leg in its line colour, walks dotted,
  * the stops to get on and off, and where you are. It opens on the leg under way. Tiles come from OpenFreeMap
- * (OpenStreetMap data); location runs only while this screen is open.
+ * (OpenStreetMap data); location runs only while this screen is open. Turning the bezel or crown zooms: clockwise
+ * in, anticlockwise out, with a light tick for each step.
  */
 class LiveMapActivity : ComponentActivity() {
     private lateinit var view: MapView
@@ -53,7 +58,30 @@ class LiveMapActivity : ComponentActivity() {
                 runCatching { follow(map, style) }
                 frame(map, trip)
             }
+            zoomWithBezel(map)
         }
+    }
+
+    /** Rotary input (rotating bezel or crown) zooms the map; the view takes focus so the turns reach it. */
+    private fun zoomWithBezel(map: MapLibreMap) {
+        var turned = 0f
+        view.isFocusable = true
+        view.isFocusableInTouchMode = true
+        view.setOnGenericMotionListener { v, event ->
+            if (event.action != MotionEvent.ACTION_SCROLL || !event.isFromSource(InputDeviceCompat.SOURCE_ROTARY_ENCODER))
+                return@setOnGenericMotionListener false
+            // Clockwise gives a negative scroll value: zoom in, as in other maps on the watch.
+            val delta = -event.getAxisValue(MotionEvent.AXIS_SCROLL) * ZOOM_PER_TURN
+            if (delta == 0f) return@setOnGenericMotionListener true
+            map.moveCamera(CameraUpdateFactory.zoomBy(delta.toDouble()))
+            turned += delta
+            if (kotlin.math.abs(turned) >= TICK_EVERY) {
+                turned = 0f
+                v.performHapticFeedback(if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK else HapticFeedbackConstants.CLOCK_TICK)
+            }
+            true
+        }
+        view.requestFocus()
     }
 
     private fun draw(style: Style, trip: LiveTrip) {
@@ -109,8 +137,15 @@ class LiveMapActivity : ComponentActivity() {
         }
     }
 
+    private companion object {
+        /** Zoom levels per bezel click or crown step. */
+        const val ZOOM_PER_TURN = 0.35f
+        /** A haptic tick about every half zoom level. */
+        const val TICK_EVERY = 0.5f
+    }
+
     override fun onStart() { super.onStart(); view.onStart() }
-    override fun onResume() { super.onResume(); view.onResume() }
+    override fun onResume() { super.onResume(); view.onResume(); view.requestFocus() }
     override fun onPause() { view.onPause(); super.onPause() }
     override fun onStop() { view.onStop(); super.onStop() }
     override fun onLowMemory() { super.onLowMemory(); view.onLowMemory() }
