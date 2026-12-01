@@ -9,6 +9,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -204,7 +206,8 @@ private fun StoryIntro(story: ReleaseStory) {
         Text(L10n.t(story.headline), color = ink.ink, fontSize = 52.sp, lineHeight = 56.sp, fontWeight = FontWeight.Black,
             modifier = Modifier.semantics { heading() })
         Text(L10n.t(story.thanks), color = ink.muted, fontSize = 20.sp, lineHeight = 26.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Equal tiles even when one label wraps (e.g. German "von euch gewünscht").
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             StoryStat(story.newCount, L10n.t("new things"), Modifier.weight(1f))
             StoryStat(story.fixCount, L10n.t("bugs fixed"), Modifier.weight(1f))
             StoryStat(story.requestedCount, L10n.t("asked by you"), Modifier.weight(1f))
@@ -215,7 +218,7 @@ private fun StoryIntro(story: ReleaseStory) {
 @Composable
 private fun StoryStat(value: Int, label: String, modifier: Modifier) {
     val ink = LocalInk.current
-    Column(modifier.background(ink.surface, RoundedCornerShape(18.dp)).padding(14.dp).semantics(mergeDescendants = true) { },
+    Column(modifier.fillMaxHeight().background(ink.surface, RoundedCornerShape(18.dp)).padding(14.dp).semantics(mergeDescendants = true) { },
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text("$value", color = ink.ink, fontSize = 28.sp, fontWeight = FontWeight.Black)
         Text(label, color = ink.muted, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 2)
