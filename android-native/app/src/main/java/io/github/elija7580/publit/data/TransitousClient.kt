@@ -76,7 +76,8 @@ class TransitousClient(
 
     /** Routes; `maxWalk` (s) to the first and from the last stop. `time` null = now. */
     suspend fun plan(from: LatLon, to: LatLon, time: java.time.Instant?, arriveBy: Boolean, maxWalk: Int = 1800,
-                     pageCursor: String? = null, options: RouteOptions = RouteOptions(), fromStop: String? = null): PlanResponse {
+                     pageCursor: String? = null, options: RouteOptions = RouteOptions(), fromStop: String? = null,
+                     via: PlanVia? = null): PlanResponse {
         val q = mutableListOf(
             // A stop ID starts at the stop itself (planning from a vehicle: the router can board it there again).
             "fromPlace" to (fromStop ?: from.apiValue), "toPlace" to to.apiValue, "arriveBy" to arriveBy.toString(),
@@ -90,6 +91,8 @@ class TransitousClient(
         if (options.wheelchair) q += "pedestrianProfile" to "WHEELCHAIR"
         time?.let { q += "time" to it.toString() }
         pageCursor?.let { q += "pageCursor" to it }
+        // Via a station (wish #35): only routes through it, staying there at least that long (0 = riding through).
+        via?.let { q += "via" to it.stopId; q += "viaMinimumStay" to it.stayMinutes.coerceAtLeast(0).toString() }
         // "Arrive by" without slower direct rides: with them the server adds routes from the destination to the start
         // (Publit#188); `facing` below stays as a safety net.
         q += SmartRouting.queryItems(arriveBy)
