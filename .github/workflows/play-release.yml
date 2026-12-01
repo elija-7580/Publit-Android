@@ -53,6 +53,9 @@ jobs:
       PHONE_TRACK: ${{ inputs.phone_track || 'alpha' }}
       WEAR_TRACK: ${{ github.event_name == 'push' && 'wear:Wear Beta' || inputs.wear_track }}
       STATUS: ${{ inputs.status || 'completed' }}
+      # A tag with "draft" in its name (play-v1.2.0-2-draft) only uploads the phone bundle; that release then waits in
+      # the Play Console (e.g. for a new policy declaration). The watch is rolled out as usual.
+      PHONE_STATUS: ${{ inputs.status || (contains(github.ref_name, 'draft') && 'draft') || 'completed' }}
     steps:
       - name: Secrets are set, no production
         env:
@@ -154,6 +157,15 @@ jobs:
           done
           ls -l whatsnew
 
+      # Keep the signed bundles for a few days, e.g. to drag one into the Play Console by hand.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-bundles
+          path: |
+            ${{ env.PHONE_AAB }}
+            ${{ env.WEAR_AAB }}
+          retention-days: 3
+
       - name: Upload phone bundle
         uses: r0adkll/upload-google-play@v1
         with:
@@ -161,12 +173,13 @@ jobs:
           packageName: ${{ env.PACKAGE }}
           releaseFiles: ${{ env.PHONE_AAB }}
           track: ${{ env.PHONE_TRACK }}
-          status: ${{ env.STATUS }}
+          status: ${{ env.PHONE_STATUS }}
           releaseName: ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }})
           whatsNewDirectory: whatsnew
 
+      # The watch has its own track: it is uploaded even if the phone upload failed.
       - name: Upload watch bundle
-        if: env.WEAR_TRACK != ''
+        if: ${{ !cancelled() && env.WEAR_TRACK != '' && env.WEAR_AAB != '' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
