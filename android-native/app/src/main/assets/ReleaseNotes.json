@@ -1,6 +1,133 @@
 {
  "entries": [
   {
+   "build": 125,
+   "items": [
+    {
+     "symbol": "train.side.front.car",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Board in the right spot",
+      "de": "Am richtigen Ende einsteigen",
+      "fr": "Montez au bon endroit",
+      "it": "Sali nel punto giusto",
+      "es": "Sube en el sitio adecuado",
+      "pt-PT": "Entre no sítio certo",
+      "nl": "Stap op de juiste plek in",
+      "pl": "Wsiadaj we właściwym miejscu",
+      "uk": "Сідайте в правильному місці",
+      "ro": "Urcă în locul potrivit",
+      "cs": "Nastupte na správném místě",
+      "sv": "Kliv på på rätt ställe",
+      "el": "Επιβιβαστείτε στο σωστό σημείο",
+      "hu": "Szállj fel a jó helyen",
+      "tr": "Doğru yerden bin"
+     },
+     "text": {
+      "en": "At a change Publit says which part of the train to board, and if it is wrong, “Not right?” lets you pick the right one.",
+      "de": "Beim Umsteigen zeigt Publit, in welchen Teil des Zugs du einsteigst, und wenn es nicht passt, wählst du mit „Stimmt nicht?“ den richtigen.",
+      "fr": "À une correspondance, Publit indique dans quelle partie du train monter et, si c’est faux, « Pas correct ? » vous laisse choisir la bonne.",
+      "it": "A un cambio Publit indica in quale parte del treno salire e, se è sbagliato, con «Non è giusto?» scegli quella giusta.",
+      "es": "En un transbordo Publit indica en qué parte del tren subir y, si no es así, con «¿No es correcto?» eliges la buena.",
+      "pt-PT": "Num transbordo o Publit indica em que parte do comboio entrar e, se estiver errado, «Não está certo?» deixa-o escolher a certa.",
+      "nl": "Bij een overstap zegt Publit in welk deel van de trein je instapt, en klopt het niet, dan kies je met ‘Klopt niet?’ het juiste.",
+      "pl": "Przy przesiadce Publit pokazuje, do której części pociągu wsiąść, a gdy to nieprawda, w „Nieprawidłowe?” wybierasz właściwą.",
+      "uk": "Під час пересадки Publit показує, у яку частину потяга сідати, а якщо це не так, у «Неправильно?» ви обираєте правильну.",
+      "ro": "La o schimbare, Publit arată în ce parte a trenului să urci, iar dacă nu e corect, cu „Nu e corect?” o alegi pe cea bună.",
+      "cs": "Při přestupu Publit ukáže, do které části vlaku nastoupit, a když to nesedí, v „Nesedí to?“ vyberete správnou.",
+      "sv": "Vid ett byte visar Publit i vilken del av tåget du ska kliva på, och stämmer det inte väljer du rätt del med ”Stämmer inte?”.",
+      "el": "Σε μετεπιβίβαση το Publit δείχνει σε ποιο τμήμα του τρένου να επιβιβαστείτε και, αν δεν ισχύει, με το «Δεν είναι σωστό;» επιλέγετε το σωστό.",
+      "hu": "Átszállásnál a Publit megmutatja, a vonat melyik részére szállj fel, és ha nem stimmel, a „Nem stimmel?” alatt kiválaszthatod a jót.",
+      "tr": "Aktarmada Publit trenin hangi kısmına bineceğini gösterir; doğru değilse “Doğru değil mi?” ile doğrusunu seçersin."
+     }
+    },
+    {
+     "symbol": "bicycle",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Your own cycling speed",
+      "de": "Dein eigenes Radtempo",
+      "fr": "Votre vitesse à vélo",
+      "it": "La tua velocità in bici",
+      "es": "Tu propia velocidad en bici",
+      "pt-PT": "A sua velocidade de bicicleta",
+      "nl": "Je eigen fietssnelheid",
+      "pl": "Twoja prędkość na rowerze",
+      "uk": "Ваша швидкість на велосипеді",
+      "ro": "Viteza ta pe bicicletă",
+      "cs": "Vaše rychlost na kole",
+      "sv": "Din egen cykelfart",
+      "el": "Η δική σας ταχύτητα με ποδήλατο",
+      "hu": "A saját kerékpáros tempód",
+      "tr": "Kendi bisiklet hızın"
+     },
+     "text": {
+      "en": "Bike routes and Bike & Ride can plan at your usual speed, taken from your health data if you allow it.",
+      "de": "Radrouten und Bike & Ride planen auf Wunsch mit deinem üblichen Tempo, übernommen aus deinen Gesundheitsdaten.",
+      "fr": "Les trajets à vélo et Bike & Ride peuvent suivre votre vitesse habituelle, tirée de vos données de santé si vous l’autorisez.",
+      "it": "I percorsi in bici e Bike & Ride possono usare la tua velocità abituale, presa dai tuoi dati sulla salute se lo consenti.",
+      "es": "Las rutas en bici y Bike & Ride pueden usar tu velocidad habitual, tomada de tus datos de salud si lo permites.",
+      "pt-PT": "Os percursos de bicicleta e o Bike & Ride podem usar a sua velocidade habitual, retirada dos seus dados de saúde se o permitir.",
+      "nl": "Fietsroutes en Bike & Ride kunnen plannen met je gewone snelheid, uit je gezondheidsgegevens als je dat toestaat.",
+      "pl": "Trasy rowerowe i Bike & Ride mogą uwzględniać Twoją zwykłą prędkość z danych o zdrowiu, jeśli na to pozwolisz.",
+      "uk": "Велосипедні маршрути та Bike & Ride можуть ураховувати вашу звичну швидкість із даних про здоров’я, якщо ви дозволите.",
+      "ro": "Traseele cu bicicleta și Bike & Ride pot folosi viteza ta obișnuită, preluată din datele de sănătate dacă permiți.",
+      "cs": "Trasy na kole a Bike & Ride mohou počítat s vaší obvyklou rychlostí z údajů o zdraví, pokud to povolíte.",
+      "sv": "Cykelrutter och Bike & Ride kan planeras med din vanliga fart, hämtad från dina hälsodata om du tillåter det.",
+      "el": "Οι διαδρομές με ποδήλατο και το Bike & Ride μπορούν να χρησιμοποιούν τη συνήθη ταχύτητά σας από τα δεδομένα υγείας, αν το επιτρέψετε.",
+      "hu": "A kerékpáros útvonalak és a Bike & Ride a szokásos tempódat is használhatják az egészségügyi adataidból, ha engedélyezed.",
+      "tr": "Bisiklet rotaları ve Bike & Ride, izin verirsen sağlık verilerinden alınan olağan hızınla planlanabilir."
+     }
+    },
+    {
+     "symbol": "scope",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "What's new, live",
+      "de": "Neuigkeiten, live",
+      "fr": "Nouveautés en direct",
+      "it": "Novità dal vivo",
+      "es": "Novedades en directo",
+      "pt-PT": "Novidades em direto",
+      "nl": "Wat is er nieuw, live",
+      "pl": "Nowości na żywo",
+      "uk": "Що нового, наживо",
+      "ro": "Noutăți, live",
+      "cs": "Novinky naživo",
+      "sv": "Nyheter, live",
+      "el": "Τα νέα, ζωντανά",
+      "hu": "Újdonságok élőben",
+      "tr": "Yenilikler, canlı"
+     },
+     "text": {
+      "en": "The update story shows “Picked up nearby” on a real map around you, with a real stop to be picked up at.",
+      "de": "Der Update-Rundgang zeigt „In der Nähe abgeholt“ auf einer echten Karte um dich herum, mit einer echten Haltestelle zum Abholen.",
+      "fr": "L’histoire de la mise à jour montre « Pris en charge tout près » sur une vraie carte autour de vous, avec un vrai arrêt où être récupéré.",
+      "it": "La storia dell’aggiornamento mostra «Ti vengono a prendere vicino» su una vera mappa intorno a te, con una fermata reale.",
+      "es": "La historia de la actualización muestra «Te recogen cerca» en un mapa real a tu alrededor, con una parada real donde recogerte.",
+      "pt-PT": "A história da atualização mostra «Apanhado perto» num mapa real à sua volta, com uma paragem real para ser recolhido.",
+      "nl": "Het update-verhaal toont ‘Dichtbij opgehaald’ op een echte kaart om je heen, met een echte halte om opgehaald te worden.",
+      "pl": "Prezentacja aktualizacji pokazuje „Odbiór w pobliżu” na prawdziwej mapie wokół Ciebie, z prawdziwym przystankiem odbioru.",
+      "uk": "Історія оновлення показує «Підберуть поблизу» на справжній мапі навколо вас зі справжньою зупинкою.",
+      "ro": "Povestea actualizării arată „Luat de aproape” pe o hartă reală în jurul tău, cu o stație reală de preluare.",
+      "cs": "Příběh aktualizace ukazuje „Vyzvednutí poblíž“ na skutečné mapě kolem vás se skutečnou zastávkou.",
+      "sv": "Uppdateringens berättelse visar ”Upphämtad i närheten” på en riktig karta runt dig, med en riktig hållplats.",
+      "el": "Η παρουσίαση της ενημέρωσης δείχνει το «Σε παραλαμβάνουν κοντά» σε πραγματικό χάρτη γύρω σας, με πραγματική στάση.",
+      "hu": "A frissítés bemutatója a „Felvétel a közelben” funkciót valódi térképen mutatja körülötted, valódi megállóval.",
+      "tr": "Güncelleme tanıtımı “Yakında alınırsın” özelliğini çevrendeki gerçek bir haritada, gerçek bir durakla gösterir."
+     }
+    }
+   ]
+  },
+  {
    "build": 122,
    "items": [
     {

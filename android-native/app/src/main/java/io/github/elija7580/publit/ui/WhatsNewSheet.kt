@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.AltRoute
@@ -88,6 +89,8 @@ private const val SHOW_DELAY_MS = 1200L
 private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "bus" to { Icons.Filled.DirectionsBus },
     "train.side.rear.car" to { Icons.Filled.Train },
+    "train" to { Icons.Filled.Train },
+    "bicycle" to { Icons.AutoMirrored.Filled.DirectionsBike },
     "car" to { Icons.Filled.DirectionsCar },
     "map" to { Icons.Filled.Map },
     "mappin" to { Icons.Filled.Place },
