@@ -112,9 +112,10 @@ import java.time.format.DateTimeFormatter
 
 /** The Tickets tab (PassWalletView on iOS): valid now, upcoming, without dates, expired; older ones in the archive. */
 @Composable
-fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit) {
+fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit, onOpenAccountTicket: (String) -> Unit = {}) {
     val ink = LocalInk.current
     val passes by store.passes.collectAsStateWithLifecycle()
+    val account by io.github.elija7580.publit.data.AccountStore.state.collectAsStateWithLifecycle()
     val now = Instant.now()
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
@@ -124,7 +125,9 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
                 IconButton(onClick = onAdd, modifier = Modifier.padding(end = 8.dp).tourTarget(TourTarget.ADD_TICKET)) { Icon(Icons.Filled.Add, L10n.t("Add ticket")) }
             }
         }
-        if (passes.isEmpty()) item {
+        // Tickets bought in Publit (signed in only), above the ones added from PDFs and photos.
+        if (account.signedIn) item("account") { AccountTicketsCard(onOpenAccountTicket) }
+        if (passes.isEmpty() && !(account.signedIn && account.tickets.isNotEmpty())) item {
             Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.Filled.ConfirmationNumber, null, Modifier.size(40.dp), tint = ink.muted)
                 Text(L10n.t("No tickets yet"), fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
@@ -134,7 +137,7 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
             }
         } else {
             val groups = PassGroup_grouped(passes, now)
-            if (groups.isEmpty()) item { Text(L10n.t("No current tickets"), color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
+            if (groups.isEmpty() && passes.isNotEmpty()) item { Text(L10n.t("No current tickets"), color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
             groups.forEach { (g, list) ->
                 item("h" + g.name) { Text(g.title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
                 list.forEach { p -> item(p.id) { PassCardItem(store, p, now, onOpen) } }

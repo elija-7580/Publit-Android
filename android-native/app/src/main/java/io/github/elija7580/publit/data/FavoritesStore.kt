@@ -265,6 +265,12 @@ class FavoritesStore(private val prefs: SharedPreferences) {
     fun removeConnection(id: String) = saveConnections(_state.value.connections.filter { it.id != id })
     fun moveConnection(index: Int, up: Boolean) = saveConnections(SavedOrder.stepped(_state.value.connections, index, up) { true })
 
+    /** Saved places and connections after a sync with the Publit account (`AccountSyncMapper.download`). */
+    fun applySync(items: List<SavedPlace>, connections: List<SavedConnection>) {
+        if (items != _state.value.items) savePlaces(items)
+        if (connections != _state.value.connections) saveConnections(connections)
+    }
+
     private fun saveConnections(list: List<SavedConnection>) {
         _state.value = _state.value.copy(connections = list)
         prefs.edit().putString(CONNECTIONS_KEY, json.encodeToString(connectionsSer, list)).apply()

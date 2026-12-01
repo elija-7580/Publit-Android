@@ -124,7 +124,7 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
         },
         tickets = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                TicketLinksCard(trip.itinerary)
+                ConnectionTickets(trip.itinerary)
                 tickets(trip)
             }
         },
