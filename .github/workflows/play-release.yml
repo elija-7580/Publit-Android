@@ -15,9 +15,10 @@ name: Google Play test release
 # Separate from PUBLIT_UPLOAD_* (GitHub/Obtainium APKs), so a Play upload-key change never changes the GitHub APK signature.
 # Runs on every android-vX.Y.Z tag (together with the GitHub release) and by hand (Actions > Run workflow;
 # workflow_dispatch only shows up once this file is on the default branch, the tag trigger works from native-android).
+# A tag play-vX.Y.Z[-N] runs only this upload again (no GitHub release), e.g. after a failed upload.
 on:
   push:
-    tags: ['android-v*']
+    tags: ['android-v*', 'play-v*']
   workflow_dispatch:
     inputs:
       phone_track:

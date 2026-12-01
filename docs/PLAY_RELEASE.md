@@ -8,7 +8,7 @@ Der Workflow **Google Play test release** (`.github/workflows/play-release.yml`)
 signiert sie mit dem Play-Upload-Key und lädt sie in die geschlossenen Tests hoch: Handy nach „Alpha“,
 Uhr nach „Wear Beta“. In die Produktion lädt er nie.
 
-Starten: automatisch mit jedem Tag `android-vX.Y.Z` (zusammen mit dem GitHub-Release), oder von Hand unter Actions › „Google Play test release“ › Run workflow, sobald die Datei auch auf `main` liegt.
+Starten: automatisch mit jedem Tag `android-vX.Y.Z` (zusammen mit dem GitHub-Release), nur den Play-Upload wiederholen mit einem Tag `play-vX.Y.Z-N`, oder von Hand unter Actions › „Google Play test release“ › Run workflow, sobald die Datei auch auf `main` liegt.
 
 ## Einmalige Einrichtung
 
