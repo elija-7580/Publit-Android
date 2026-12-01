@@ -13,7 +13,11 @@ name: Google Play test release
 #   PLAY_UPLOAD_PASSWORD          its store and key password.
 #   PLAY_UPLOAD_ALIAS             optional, the key alias (default upload).
 # Separate from PUBLIT_UPLOAD_* (GitHub/Obtainium APKs), so a Play upload-key change never changes the GitHub APK signature.
+# Runs on every android-vX.Y.Z tag (together with the GitHub release) and by hand (Actions > Run workflow;
+# workflow_dispatch only shows up once this file is on the default branch, the tag trigger works from native-android).
 on:
+  push:
+    tags: ['android-v*']
   workflow_dispatch:
     inputs:
       phone_track:
@@ -44,14 +48,15 @@ jobs:
     timeout-minutes: 45
     env:
       PACKAGE: io.github.elija7580.publit
+      PHONE_TRACK: ${{ inputs.phone_track || 'Alpha' }}
+      WEAR_TRACK: ${{ github.event_name == 'push' && 'wear:Wear Beta' || inputs.wear_track }}
+      STATUS: ${{ inputs.status || 'completed' }}
     steps:
       - name: Secrets are set, no production
         env:
           SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           KS: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
           PW: ${{ secrets.PLAY_UPLOAD_PASSWORD }}
-          PHONE_TRACK: ${{ inputs.phone_track }}
-          WEAR_TRACK: ${{ inputs.wear_track }}
         run: |
           missing=""
           [ -n "$SA" ] || missing="$missing PLAY_SERVICE_ACCOUNT_JSON"
@@ -142,19 +147,19 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ env.PACKAGE }}
           releaseFiles: ${{ env.PHONE_AAB }}
-          track: ${{ inputs.phone_track }}
-          status: ${{ inputs.status }}
+          track: ${{ env.PHONE_TRACK }}
+          status: ${{ env.STATUS }}
           releaseName: ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }})
           whatsNewDirectory: whatsnew
 
       - name: Upload watch bundle
-        if: inputs.wear_track != ''
+        if: env.WEAR_TRACK != ''
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ env.PACKAGE }}
           releaseFiles: ${{ env.WEAR_AAB }}
-          track: ${{ inputs.wear_track }}
-          status: ${{ inputs.status }}
+          track: ${{ env.WEAR_TRACK }}
+          status: ${{ env.STATUS }}
           releaseName: Wear ${{ steps.version.outputs.wear_n }}
           whatsNewDirectory: whatsnew
