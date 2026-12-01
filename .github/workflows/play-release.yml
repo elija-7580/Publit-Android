@@ -104,8 +104,8 @@ jobs:
         run: |
           export PUBLIT_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
           echo "$KEYSTORE_BASE64" | base64 -d > "$PUBLIT_UPLOAD_KEYSTORE"
-          # Phone: fixed releaseVersionCode (-Ppublit.release=true). Watch: 2000000 + WEAR_N.
-          gradle --no-daemon ${WALLET_SIGNER_URL:+-Ppublit.walletSignerUrl=$WALLET_SIGNER_URL} -Ppublit.release=true :app:bundleRelease 2>&1 | tee build.log
+          # Phone: fixed releaseVersionCode (-Ppublit.release=true), no ABI split APKs (-Ppublit.bundle=true, bundles refuse them). Watch: 2000000 + WEAR_N.
+          gradle --no-daemon ${WALLET_SIGNER_URL:+-Ppublit.walletSignerUrl=$WALLET_SIGNER_URL} -Ppublit.release=true -Ppublit.bundle=true :app:bundleRelease 2>&1 | tee build.log
           s1=${PIPESTATUS[0]}
           PUBLIT_VERSION_CODE="$WEAR_N" gradle --no-daemon :wear:bundleRelease 2>&1 | tee -a build.log
           s2=${PIPESTATUS[0]}
