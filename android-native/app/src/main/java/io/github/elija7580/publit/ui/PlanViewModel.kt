@@ -58,6 +58,8 @@ data class PlanState(
     val badges: Map<String, List<io.github.elija7580.publit.data.SmartRouting.Badge>> = emptyMap(),
     /** The calendar event this search goes to (its title and "Leave by" above the routes). */
     val appointment: io.github.elija7580.publit.data.CalendarAppointment? = null,
+    /** A station the routes must pass through, with the time to stay there (wish #35, iOS PlanModel.via). */
+    val via: io.github.elija7580.publit.data.PlanVia? = null,
 ) {
     /** Depart at, Arrive by or Last (the When switch on iOS). */
     val mode: io.github.elija7580.publit.data.TimeMode get() = when {
@@ -147,6 +149,35 @@ class PlanViewModel(
     }
     fun open(it: Itinerary?) { _state.update { s -> s.copy(opened = it) } }
 
+    /** The via station is being looked up (a place that is not a stop goes via the nearest one). */
+    val resolvingVia = MutableStateFlow(false)
+    /** Said under "Add via station" when no stop was found near the picked place. */
+    val viaMissing = MutableStateFlow<String?>(null)
+
+    /** Via a picked place: a stop as it is, any other place via the nearest stop within about a kilometre. */
+    fun setVia(m: GeocodeMatch) {
+        val stay = _state.value.via?.stayMinutes ?: 0
+        if (m.isStop && m.id.isNotBlank()) {
+            viaMissing.value = null
+            _state.update { it.copy(via = io.github.elija7580.publit.data.PlanVia(m.name, m.id, stay)) }; plan(); return
+        }
+        viewModelScope.launch {
+            resolvingVia.value = true
+            val p = LatLon(m.lat, m.lon)
+            val near = try {
+                val d = 0.01
+                io.github.elija7580.publit.data.PlanVia.nearest(client.mapStops(LatLon(p.lat - d, p.lon - d), LatLon(p.lat + d, p.lon + d), 16), p)
+            } catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("via stops error ${e.javaClass.simpleName}"); null }
+            resolvingVia.value = false
+            if (near == null) { viaMissing.value = L10n.f("No station found near “%@”.", m.name); return@launch }
+            viaMissing.value = null
+            _state.update { it.copy(via = io.github.elija7580.publit.data.PlanVia(near.name, near.stationId, stay)) }
+            plan()
+        }
+    }
+    fun setViaStay(minutes: Int) { val v = _state.value.via ?: return; _state.update { it.copy(via = v.copy(stayMinutes = minutes)) }; plan() }
+    fun clearVia() { if (_state.value.via == null) return; _state.update { it.copy(via = null) }; plan() }
+
     /** A search for building a route leg by leg (#142, #143): from a point onward, with the own route options. */
     suspend fun planOnward(from: LatLon, to: LatLon, time: Instant, cursor: String? = null): io.github.elija7580.publit.data.PlanResponse {
         val o = _state.value.options
@@ -155,6 +186,8 @@ class PlanViewModel(
 
     /** A change no longer works: an earlier way that still catches the same connection (CatchEarlier). */
     suspend fun catchEarlier(route: Itinerary): io.github.elija7580.publit.data.CatchEarlier.Rescue? {
+        // Via a station: the earlier way is planned without it and could miss it.
+        if (_state.value.via != null) return null
         val o = _state.value.options
         // Off the main thread: the chances of every change, decoding and live times would hold up taps.
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
@@ -266,7 +299,7 @@ class PlanViewModel(
                 val lateBase = qt ?: java.time.Instant.now()
                 val lateSearch = if (qa) null else async {
                     val lw = if (o.firstMile == io.github.elija7580.publit.data.FirstMile.CAR) o.copy(firstMile = io.github.elija7580.publit.data.FirstMile.WALK) else o
-                    runCatching { client.plan(a, b, lateBase.minusSeconds(io.github.elija7580.publit.data.LateTrains.LOOKBACK_SECONDS), false, firstWalk, options = lw) }.getOrNull()
+                    runCatching { client.plan(a, b, lateBase.minusSeconds(io.github.elija7580.publit.data.LateTrains.LOOKBACK_SECONDS), false, firstWalk, options = lw, via = s.via) }.getOrNull()
                 }
                 var note: String? = null
                 // The routes were searched with a longer walk than the usual 30 min.
@@ -274,7 +307,7 @@ class PlanViewModel(
                 // Park & Ride: drive to a station near home (one or two searches, see ParkAndRide); when every
                 // route drives most of the way, the usual routes are shown instead.
                 val car = if (o.firstMile == io.github.elija7580.publit.data.FirstMile.CAR)
-                    ParkAndRide.search(minOf(firstWalk, ParkAndRide.MAX_DRIVE_SECONDS)) { d -> client.plan(a, b, qt, qa, d, options = o) }
+                    ParkAndRide.search(minOf(firstWalk, ParkAndRide.MAX_DRIVE_SECONDS)) { d -> client.plan(a, b, qt, qa, d, options = o, via = s.via) }
                 else null
                 if (car != null) {
                     res = car.response
@@ -288,8 +321,8 @@ class PlanViewModel(
                         .filter { !it.isDetour }.distinctBy { it.routeKey }
                     val carOptions = w.copy(firstMile = io.github.elija7580.publit.data.FirstMile.CAR)
                     when (val f = ParkAndRide.walkingFirst(firstWalk, w.maxWalkMinutes != io.github.elija7580.publit.data.RouteOptions.DEFAULT_WALK,
-                        walk = { walk -> val r = client.plan(a, b, qt, qa, walk, options = w); r to keep(r.itineraries) },
-                        car = { ParkAndRide.search(ParkAndRide.MAX_DRIVE_SECONDS) { d -> client.plan(a, b, qt, qa, d, options = carOptions) } })) {
+                        walk = { walk -> val r = client.plan(a, b, qt, qa, walk, options = w, via = s.via); r to keep(r.itineraries) },
+                        car = { ParkAndRide.search(ParkAndRide.MAX_DRIVE_SECONDS) { d -> client.plan(a, b, qt, qa, d, options = carOptions, via = s.via) } })) {
                         is ParkAndRide.Found.Walk -> {
                             res = f.response; found = f.routes; pageWalk = f.walk
                             longWalk = f.walk > io.github.elija7580.publit.data.RouteOptions.DEFAULT_WALK * 60
@@ -369,7 +402,7 @@ class PlanViewModel(
                 val a = point(s.from) ?: return@launch
                 val b = point(to) ?: return@launch
                 val o = pageOptions ?: s.options
-                val res = client.plan(a, b, if (s.lastConnection) pageTime else s.time, s.lastConnection || s.arriveBy, pageWalk ?: (s.options.maxWalkMinutes * 60), cursor, o)
+                val res = client.plan(a, b, if (s.lastConnection) pageTime else s.time, s.lastConnection || s.arriveBy, pageWalk ?: (s.options.maxWalkMinutes * 60), cursor, o, via = s.via)
                 // A new search was started meanwhile: these routes are for the old one and must not join its list.
                 if (no != searchNo) return@launch
                 _state.update { st ->

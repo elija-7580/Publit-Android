@@ -103,6 +103,30 @@ class OwnTicketsTest {
         assertEquals(o, json.decodeFromString(RouteOptions.serializer(), json.encodeToString(RouteOptions.serializer(), o)))
     }
 
+    @Test fun noCoachesLeavesOutLongDistanceBusesOnly() {
+        val o = RouteOptions(noCoaches = true)
+        assertTrue(o.filtersRides)
+        assertFalse(o.isDefault)
+        val modes = o.transitModesValue!!.split(",").toSet()
+        assertTrue(modes.containsAll(listOf("BUS", "HIGHSPEED_RAIL", "REGIONAL_RAIL", "TRAM", "SUBWAY")))
+        assertFalse("COACH" in modes); assertFalse("RAIL" in modes)
+        // City buses stay; FlixBus goes, also when a feed files it as a plain bus; FlixTrain is a train.
+        assertTrue(o.allows(trip(leg("BUS", "13A", agency = "Wiener Linien GmbH & Co KG"))))
+        assertFalse(o.allows(trip(leg("COACH", "FlixBus N1533", agency = "FlixBus-eu"))))
+        assertFalse(o.allows(trip(leg("BUS", "N1533", agency = "FlixBus"))))
+        assertTrue(o.allows(trip(leg("LONG_DISTANCE", "FLX 10", agency = "FlixTrain"))))
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        assertEquals(o, json.decodeFromString(RouteOptions.serializer(), json.encodeToString(RouteOptions.serializer(), o)))
+        assertFalse(json.decodeFromString(RouteOptions.serializer(), """{"wheelchair":true}""").noCoaches)
+    }
+
+    @Test fun viaGoesThroughTheNearestStop() {
+        val c = io.github.elija7580.publit.core.LatLon(48.29, 14.29)
+        fun stop(id: String, lat: Double) = io.github.elija7580.publit.data.MapStop(id, id, null, lat, 14.29)
+        assertEquals("near", io.github.elija7580.publit.data.PlanVia.nearest(listOf(stop("far", 48.30), stop("near", 48.291)), c)?.stopId)
+        assertNull(io.github.elija7580.publit.data.PlanVia.nearest(listOf(stop("far", 48.31)), c))
+    }
+
     @Test fun recognise() {
         assertEquals(OwnTicket.DEUTSCHLANDTICKET, OwnTicket.recognise("Deutschland-Ticket Job"))
         assertEquals(OwnTicket.KLIMATICKET, OwnTicket.recognise("KlimaTicket Ö Classic"))
