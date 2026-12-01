@@ -148,6 +148,13 @@ class PlanViewModel(
         if (old.copy(sort = o.sort) != o) plan()
     }
     fun open(it: Itinerary?) { _state.update { s -> s.copy(opened = it) } }
+    /** The way back after [outbound] (iOS PlanModel.planReturn): ends swapped, leaving when it arrives. */
+    fun planReturn(outbound: Itinerary) {
+        val s = _state.value
+        val to = s.to ?: return
+        _state.update { it.copy(from = to, to = s.from, appointment = null, opened = null, time = outbound.endTime, arriveBy = false, lastConnection = false) }
+        plan()
+    }
 
     /** The via station is being looked up (a place that is not a stop goes via the nearest one). */
     val resolvingVia = MutableStateFlow(false)

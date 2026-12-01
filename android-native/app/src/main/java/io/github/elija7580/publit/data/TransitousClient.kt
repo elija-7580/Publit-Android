@@ -89,6 +89,8 @@ class TransitousClient(
         options.transitModesValue?.let { q += "transitModes" to it }
         options.maxTransfers?.let { q += "maxTransfers" to it.toString() }
         if (options.wheelchair) q += "pedestrianProfile" to "WHEELCHAIR"
+        // Own bike on board: only rides that carry bikes.
+        if (options.bikeAlong) q += "requireBikeTransport" to "true"
         time?.let { q += "time" to it.toString() }
         pageCursor?.let { q += "pageCursor" to it }
         // Via a station (wish #35): only routes through it, staying there at least that long (0 = riding through).

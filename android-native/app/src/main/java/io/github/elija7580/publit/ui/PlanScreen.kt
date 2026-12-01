@@ -8,6 +8,8 @@ import androidx.compose.material.icons.filled.Star
 import kotlin.math.roundToInt
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -135,7 +137,8 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
         }
         opened != null && change != null -> RouteChangeScreen(vm, opened, change!!, onBack = { change = null }) { built -> change = null; vm.open(built) }
         opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, state.from.title, state.to?.title ?: "") },
-            onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) }) }
+            onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
+            onReturnTrip = if (opened.isDirect) null else ({ vm.planReturn(opened) })) }
         comparing && state.routes.isNotEmpty() -> RoutesMapScreen(state.sorted,
             recommended = state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key,
             title = state.to?.title ?: L10n.t("Routes"), onBack = { comparing = false }) { r -> comparing = false; vm.open(r) }
@@ -370,7 +373,8 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                     tickets: @Composable () -> Unit = {}, bar: @Composable () -> Unit = {},
                     onChange: ((LegChange) -> Unit)? = null,
                     findEarlier: (suspend (Itinerary) -> io.github.elija7580.publit.data.CatchEarlier.Rescue?)? = null,
-                    onOpen: ((Itinerary) -> Unit)? = null) {
+                    onOpen: ((Itinerary) -> Unit)? = null,
+                    onReturnTrip: (() -> Unit)? = null) {
     val ink = LocalInk.current
     // A broken or unlikely change before the trip has started: an earlier way to the same connection (iOS build 109).
     var earlier by remember(it.routeKey) { mutableStateOf<io.github.elija7580.publit.data.CatchEarlier.Rescue?>(null) }
@@ -426,6 +430,19 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                     val dist = leg.distance?.let { d -> " · " + Fmt.distance(d) } ?: ""
                     Text(L10n.f("%@ walk", Fmt.duration(leg.duration)) + dist + " → " + leg.to.name, color = ink.muted, fontSize = 14.sp)
                 }
+            }
+        }
+        // The way back in one tap (Plan, iOS "Return trip"): start and destination swapped, from the arrival on.
+        if (onReturnTrip != null) item("return") {
+            Column(Modifier.padding(horizontal = 12.dp)) {
+                Surface(onClick = onReturnTrip, shape = RoundedCornerShape(14.dp), color = ink.fill, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.AutoMirrored.Filled.Undo, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+                        Text(L10n.t("Return trip"), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                Text(L10n.t("Routes back from the destination, leaving from the time you arrive."), color = ink.muted, fontSize = 12.sp,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
             }
         }
         item("tickets") { tickets() }
@@ -591,7 +608,8 @@ fun RouteOptionsScreen(initial: io.github.elija7580.publit.data.RouteOptions, on
                 }
             }
             item {
-                OptionGroup(null, L10n.t("Step-free routes avoid stairs where the data allows it. With sharing, routes can start or end on a rented bike or e-scooter; the search takes a little longer.")) {
+                OptionGroup(null, L10n.t("Step-free routes avoid stairs where the data allows it. With sharing, routes can start or end on a rented bike or e-scooter; the search takes a little longer.") +
+                    "\n" + L10n.t("Bike on board: only rides that let you take your bike, as far as the operators' data says.")) {
                     Text(L10n.t("Walk to and from stops"), modifier = Modifier.padding(start = 16.dp, top = 12.dp))
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(12.dp)) {
                         io.github.elija7580.publit.data.RouteOptions.walkChoices.forEachIndexed { i, m ->
@@ -600,6 +618,7 @@ fun RouteOptionsScreen(initial: io.github.elija7580.publit.data.RouteOptions, on
                     }
                     SwitchRow(L10n.t("Step-free (wheelchair)"), o.wheelchair) { o = o.copy(wheelchair = it) }
                     SwitchRow(L10n.t("Shared bikes and e-scooters"), o.sharing) { o = o.copy(sharing = it) }
+                    SwitchRow(L10n.t("Bike on board"), o.bikeAlong) { o = o.copy(bikeAlong = it) }
                 }
             }
             item {
@@ -1104,6 +1123,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                 }
             }
         }
+        // One-tap filters right above the routes (iOS PlanQuickFilters).
+        if (state.searched) item("quickFilters") { QuickFilters(state.options) { vm.setOptions(it) } }
         when {
             state.loading -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) } }
             state.error != null -> item { Text(state.error, color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
@@ -1253,3 +1274,20 @@ internal fun dayTint(day: java.time.DayOfWeek): androidx.compose.ui.graphics.Col
     java.time.DayOfWeek.SATURDAY -> 0xFFFF375F
     java.time.DayOfWeek.SUNDAY -> 0xFFFF453A
 })
+
+/** The row of one-tap filters above the routes (iOS PlanQuickFilters): fill capsules, a switched-on one in ink. */
+@Composable
+private fun QuickFilters(options: io.github.elija7580.publit.data.RouteOptions, onChange: (io.github.elija7580.publit.data.RouteOptions) -> Unit) {
+    val ink = LocalInk.current
+    Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        io.github.elija7580.publit.data.PlanQuickFilter.ordered(options).forEach { f ->
+            val on = f.isOn(options)
+            Surface(onClick = { onChange(f.toggled(options)) }, shape = RoundedCornerShape(50), color = if (on) ink.ink else ink.fill,
+                contentColor = if (on) ink.onInk else ink.ink, modifier = Modifier.heightIn(min = 34.dp)) {
+                Text(f.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+            }
+        }
+    }
+}
