@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.sp
 import io.github.elija7580.publit.BuildConfig
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.ReleaseNotes
+import io.github.elija7580.publit.data.ReleaseStory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -144,13 +145,16 @@ private fun loadNotes(context: Context): List<ReleaseNotes.Entry> =
     }
 
 /**
- * After an update (not on a fresh install): what's new, with the community card below (iOS WhatsNew, Publit#139).
- * [freshInstall] is true when this start showed the onboarding.
+ * After an update (not on a fresh install): the story of the new version (ReleaseStory) when there is one, otherwise
+ * what's new with the community card below (iOS WhatsNew, Publit#139). [freshInstall] is true when this start showed
+ * the onboarding. "Try it" in the story closes it and calls [onTry] with the tab to open.
  */
 @Composable
-fun WhatsNewAfterUpdate(prefs: SharedPreferences, freshInstall: Boolean, ready: Boolean, onWishes: () -> Unit, onSupport: () -> Unit) {
+fun WhatsNewAfterUpdate(prefs: SharedPreferences, freshInstall: Boolean, ready: Boolean, onWishes: () -> Unit, onSupport: () -> Unit,
+                        onTry: (ReleaseStory.Target) -> Unit = {}) {
     val context = LocalContext.current
     var pending by remember { mutableStateOf<ReleaseNotes.Start?>(null) }
+    var story by remember { mutableStateOf<ReleaseStory?>(null) }
     LaunchedEffect(ready) {
         if (!ready) return@LaunchedEffect
         val notes = withContext(Dispatchers.IO) { loadNotes(context) }
@@ -159,12 +163,23 @@ fun WhatsNewAfterUpdate(prefs: SharedPreferences, freshInstall: Boolean, ready: 
             versionCode = prefs.getLong(ReleaseNotes.SEEN_VERSION_KEY, -1L).takeIf { it >= 0 },
             legacyRelease = prefs.getInt(ReleaseNotes.LEGACY_KEY, -1).takeIf { it >= 0 },
         )
-        val start = ReleaseNotes.onStart(notes, seen, BuildConfig.VERSION_CODE.toLong(), freshInstall)
-        if (start.show.isEmpty()) { record(prefs, start); return@LaunchedEffect }
+        val versionCode = BuildConfig.VERSION_CODE.toLong()
+        val start = ReleaseNotes.onStart(notes, seen, versionCode, freshInstall)
+        val seenStory = prefs.getString(ReleaseStory.SEEN_KEY, null)
+        val storyStart = ReleaseStory.onStart(BuildConfig.VERSION_NAME, versionCode, seen.versionCode, seenStory, freshInstall)
+        if (storyStart.recordSeen != seenStory) prefs.edit().putString(ReleaseStory.SEEN_KEY, storyStart.recordSeen).apply()
+        val found = storyStart.show
+        if (found == null && start.show.isEmpty()) { record(prefs, start); return@LaunchedEffect }
         delay(SHOW_DELAY_MS)
         pending = start
+        story = found
     }
     val start = pending ?: return
+    story?.let { shown ->
+        fun closeStory() { record(prefs, start); prefs.edit().putString(ReleaseStory.SEEN_KEY, shown.version).apply(); story = null; pending = null }
+        ReleaseStoryScreen(shown, onTry = { target -> closeStory(); onTry(target) }, onClose = ::closeStory)
+        return
+    }
     fun close() { record(prefs, start); pending = null }
     WhatsNewSheet(start.show, onWishes = { close(); onWishes() }, onSupport = { close(); onSupport() }, onClose = ::close)
 }

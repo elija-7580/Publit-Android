@@ -37,7 +37,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Notifications
@@ -97,7 +99,7 @@ fun PublitAppIcon(size: Dp) {
 
 /** Settings (SettingsView on iOS), the parts that exist on Android so far. */
 @Composable
-fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSupport: () -> Unit = {}, onBack: () -> Unit) {
+fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSupport: () -> Unit = {}, onStory: () -> Unit = {}, onBack: () -> Unit) {
     val ink = LocalInk.current
     val context = LocalContext.current
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -107,6 +109,8 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
     if (page != null) androidx.activity.compose.BackHandler { page = null }
     var whatsNew by remember { mutableStateOf(false) }
     if (whatsNew) WhatsNewFromSettings(onWishes, onSupport) { whatsNew = false }
+    /** The story of the newest version (ReleaseStory), or the plain note when there is none. */
+    val openWhatsNew: () -> Unit = { if (io.github.elija7580.publit.data.ReleaseStory.all.isNotEmpty()) onStory() else { whatsNew = true } }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { if (page != null) page = null else onBack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
@@ -127,6 +131,15 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 item {
                     Text(L10n.t("Community"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, top = 8.dp, bottom = 6.dp))
                     CommunityCard(onWishes, onSupport, Modifier.padding(horizontal = 12.dp))
+                }
+                // As on iOS: what's new and the guided tour sit with the community card.
+                item {
+                    Group(null) {
+                        CommunityRow(Icons.Filled.AutoAwesome, L10n.t("What's new in Publit"), openWhatsNew)
+                        Line()
+                        // The guided tour of the first start, again: Settings closes and the tour begins.
+                        CommunityRow(Icons.Filled.Explore, L10n.t("Take the tour")) { onBack(); TourGuide.start() }
+                    }
                 }
                     item {
                         Group(null) {
@@ -342,11 +355,6 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     Group(L10n.t("About"), footer = listOf(
                         L10n.t("Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device."),
                         "Publit ${BuildConfigInfo.version}")) {
-                        LinkRow(L10n.t("What's new in Publit")) { whatsNew = true }
-                        Line()
-                        // The guided tour of the first start, again: Settings closes and the tour begins.
-                        LinkRow(L10n.t("Take the tour")) { onBack(); TourGuide.start() }
-                        Line()
                         LinkRow(L10n.t("Source code and feedback")) { open(REPOSITORY) }
                         Line()
                         LinkRow(L10n.t("Privacy policy")) { open("https://elija-7580.github.io/publit-site/privacy/") }
@@ -354,6 +362,20 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 }
             }
         }
+    }
+}
+
+/** A row under the community card: a yellow symbol in a soft tile, the name, and a chevron (SettingsView on iOS). */
+@Composable
+private fun CommunityRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, onClick: () -> Unit) {
+    val ink = LocalInk.current
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(ink.fill), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(16.dp), tint = Signature)
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(title, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Icon(Icons.Filled.ChevronRight, null, tint = ink.muted)
     }
 }
 
