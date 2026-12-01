@@ -47,6 +47,8 @@ import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.Tram
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -89,6 +91,8 @@ private const val SHOW_DELAY_MS = 1200L
 /** Material icons for the SF Symbol names in the release notes file; shorter forms ("bell.badge" → "bell") are tried too. */
 private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "bus" to { Icons.Filled.DirectionsBus },
+    "tram" to { Icons.Filled.Tram },
+    "arrow.clockwise" to { Icons.Filled.Refresh },
     "train.side.rear.car" to { Icons.Filled.Train },
     "train" to { Icons.Filled.Train },
     "bicycle" to { Icons.AutoMirrored.Filled.DirectionsBike },

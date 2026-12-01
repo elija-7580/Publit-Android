@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material.icons.filled.Work
@@ -99,7 +100,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
-private enum class Field { FROM, TO }
+private enum class Field { FROM, TO, VIA }
 
 @Composable
 fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), onSetRole: ((io.github.elija7580.publit.data.PlaceRole, io.github.elija7580.publit.data.SavedPlace) -> Unit)? = null, favorites: io.github.elija7580.publit.data.FavoritesStore? = null, actions: @Composable (Itinerary, String, String) -> Unit = { _, _, _ -> }) {
@@ -123,6 +124,9 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
     }
     when {
         options -> { BackHandler { options = false }; RouteOptionsScreen(state.options, onDone = { vm.setOptions(it); options = false }) }
+        // "Via": search results only; a stop is used as it is, any other place via the nearest stop (wish #35).
+        searching == Field.VIA -> PlaceSearch(vm, allowHere = false, onBack = { searching = null },
+            onMatch = { m -> searching = null; vm.setVia(m) }) { }
         searching != null -> PlaceSearch(vm, allowHere = searching == Field.FROM, onBack = { searching = null }, saved = saved, onSetRole = onSetRole, chooseOnMap = true,
             // Upcoming calendar events as destinations (PlaceSearchView on iOS): only where a destination is picked.
             onAppointment = if (searching == Field.TO) ::routeToAppointment else null) { e ->
@@ -177,6 +181,8 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
                 }
             }
         }
+        // A station in between, with the time to stay there (wish #35, iOS PlanView.viaRow).
+        item("via") { ViaRow(state, vm) { onPick(Field.VIA) } }
         item("when") { PlanWhen(state, vm) }
         // One clear search key under From, To and the time, full width, as in the ÖBB app (UX feedback 2026-11-03).
         // Picking a place still searches right away; the key searches again with the current settings.
@@ -208,6 +214,45 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
             CoverageBanner(notices)
         }
         routeResults(state, vm, ink, timelines, onOptions, onMap)
+    }
+}
+
+/** "Via": the added station, its stay, and the key to remove it; otherwise one quiet "Add via station" key. */
+@Composable
+private fun ViaRow(state: PlanState, vm: PlanViewModel, onPick: () -> Unit) {
+    val ink = LocalInk.current
+    val via = state.via
+    val resolving by vm.resolvingVia.collectAsStateWithLifecycle()
+    val missing by vm.viaMissing.collectAsStateWithLifecycle()
+    if (via != null) {
+        var stayMenu by remember { mutableStateOf(false) }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(L10n.f("Via %@", via.name), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clickable(onClick = onPick))
+                Box {
+                    Text(io.github.elija7580.publit.data.PlanVia.stayTitle(via.stayMinutes) + " ▾", color = ink.ink, fontSize = 13.sp,
+                        modifier = Modifier.clickable { stayMenu = true }.padding(vertical = 4.dp))
+                    androidx.compose.material3.DropdownMenu(expanded = stayMenu, onDismissRequest = { stayMenu = false }) {
+                        io.github.elija7580.publit.data.PlanVia.stayChoices.forEach { m ->
+                            androidx.compose.material3.DropdownMenuItem(text = { Text(io.github.elija7580.publit.data.PlanVia.stayTitle(m)) },
+                                onClick = { stayMenu = false; vm.setViaStay(m) })
+                        }
+                    }
+                }
+            }
+            IconButton(onClick = vm::clearVia) { Icon(Icons.Filled.Close, L10n.t("Remove via")) }
+        }
+    } else {
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            Row(Modifier.clickable(enabled = !resolving, onClick = onPick).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (resolving) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                else Icon(Icons.Filled.Add, null, Modifier.size(18.dp), tint = ink.ink)
+                Spacer(Modifier.width(6.dp))
+                Text(L10n.t("Add via station"), color = ink.ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            }
+            missing?.let { Text(it, color = ink.muted, fontSize = 13.sp) }
+        }
     }
 }
 
@@ -495,7 +540,8 @@ fun RouteOptionsScreen(initial: io.github.elija7580.publit.data.RouteOptions, on
         LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item {
                 OptionGroup(L10n.t("Transport modes"), L10n.t("Routes only use the modes that are switched on.") + "\n" +
-                    L10n.t("Long-distance trains are high-speed, intercity and night trains (ICE, TGV, Railjet …).")) {
+                    L10n.t("Long-distance trains are high-speed, intercity and night trains (ICE, TGV, Railjet …).") + "\n" +
+                    L10n.t("Long-distance buses are coaches between cities (FlixBus, BlaBlaCar …). City and regional buses stay.")) {
                     val f = o.filter
                     io.github.elija7580.publit.data.ModeGroup.entries.forEach { g ->
                         val on = f.allows(g)
@@ -507,6 +553,7 @@ fun RouteOptionsScreen(initial: io.github.elija7580.publit.data.RouteOptions, on
                         }
                     }
                     SwitchRow(L10n.t("Without long-distance trains"), o.regionalOnly) { v -> o = o.copy(regionalOnly = v) }
+                    SwitchRow(L10n.t("Without long-distance buses"), o.noCoaches) { v -> o = o.copy(noCoaches = v) }
                 }
             }
             item {

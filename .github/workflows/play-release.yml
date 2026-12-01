@@ -15,15 +15,17 @@ name: Google Play test release
 # Separate from PUBLIT_UPLOAD_* (GitHub/Obtainium APKs), so a Play upload-key change never changes the GitHub APK signature.
 # Runs on every android-vX.Y.Z tag (together with the GitHub release) and by hand (Actions > Run workflow;
 # workflow_dispatch only shows up once this file is on the default branch, the tag trigger works from native-android).
+# A tag play-vX.Y.Z[-N] runs only this upload again (no GitHub release), e.g. after a failed upload: it builds the
+# app sources of android-vX.Y.Z with this workflow, so the tag can sit on a newer commit.
 on:
   push:
-    tags: ['android-v*']
+    tags: ['android-v*', 'play-v*']
   workflow_dispatch:
     inputs:
       phone_track:
-        description: 'Phone track (closed test "Alpha"; never production)'
+        description: 'Phone track (API id of the closed test "Alpha" is alpha; never production)'
         required: true
-        default: 'Alpha'
+        default: 'alpha'
       wear_track:
         description: 'Wear OS track ("wear:" + name of the Wear OS closed test); empty = no watch upload'
         required: false
@@ -48,9 +50,12 @@ jobs:
     timeout-minutes: 45
     env:
       PACKAGE: io.github.elija7580.publit
-      PHONE_TRACK: ${{ inputs.phone_track || 'Alpha' }}
+      PHONE_TRACK: ${{ inputs.phone_track || 'alpha' }}
       WEAR_TRACK: ${{ github.event_name == 'push' && 'wear:Wear Beta' || inputs.wear_track }}
       STATUS: ${{ inputs.status || 'completed' }}
+      # A tag with "draft" in its name (play-v1.2.0-2-draft) only uploads the phone bundle; that release then waits in
+      # the Play Console (e.g. for a new policy declaration). The watch is rolled out as usual.
+      PHONE_STATUS: ${{ inputs.status || (contains(github.ref_name, 'draft') && 'draft') || 'completed' }}
     steps:
       - name: Secrets are set, no production
         env:
@@ -69,7 +74,18 @@ jobs:
             case "${t,,}" in production|*:production) echo "::error::This workflow only uploads to test tracks, not '$t'."; exit 1;; esac
           done
 
+      # play-vX.Y.Z[-N] builds the app sources of android-vX.Y.Z (the GitHub release), so Play and GitHub get the same code.
+      - name: Source
+        id: source
+        env: { REF: '${{ github.ref_name }}' }
+        run: |
+          case "$REF" in
+            play-v*) v="${REF#play-v}"; echo "ref=refs/tags/android-v${v%%-*}" >> "$GITHUB_OUTPUT";;
+            *) echo "ref=${{ github.ref }}" >> "$GITHUB_OUTPUT";;
+          esac
+
       - uses: actions/checkout@v4
+        with: { ref: '${{ steps.source.outputs.ref }}' }
 
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
@@ -104,8 +120,8 @@ jobs:
         run: |
           export PUBLIT_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
           echo "$KEYSTORE_BASE64" | base64 -d > "$PUBLIT_UPLOAD_KEYSTORE"
-          # Phone: fixed releaseVersionCode (-Ppublit.release=true). Watch: 2000000 + WEAR_N.
-          gradle --no-daemon ${WALLET_SIGNER_URL:+-Ppublit.walletSignerUrl=$WALLET_SIGNER_URL} -Ppublit.release=true :app:bundleRelease 2>&1 | tee build.log
+          # Phone: fixed releaseVersionCode (-Ppublit.release=true), no ABI split APKs (-Ppublit.bundle=true, bundles refuse them). Watch: 2000000 + WEAR_N.
+          gradle --no-daemon ${WALLET_SIGNER_URL:+-Ppublit.walletSignerUrl=$WALLET_SIGNER_URL} -Ppublit.release=true -Ppublit.bundle=true :app:bundleRelease 2>&1 | tee build.log
           s1=${PIPESTATUS[0]}
           PUBLIT_VERSION_CODE="$WEAR_N" gradle --no-daemon :wear:bundleRelease 2>&1 | tee -a build.log
           s2=${PIPESTATUS[0]}
@@ -141,6 +157,15 @@ jobs:
           done
           ls -l whatsnew
 
+      # Keep the signed bundles for a few days, e.g. to drag one into the Play Console by hand.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-bundles
+          path: |
+            ${{ env.PHONE_AAB }}
+            ${{ env.WEAR_AAB }}
+          retention-days: 3
+
       - name: Upload phone bundle
         uses: r0adkll/upload-google-play@v1
         with:
@@ -148,12 +173,13 @@ jobs:
           packageName: ${{ env.PACKAGE }}
           releaseFiles: ${{ env.PHONE_AAB }}
           track: ${{ env.PHONE_TRACK }}
-          status: ${{ env.STATUS }}
+          status: ${{ env.PHONE_STATUS }}
           releaseName: ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }})
           whatsNewDirectory: whatsnew
 
+      # The watch has its own track: it is uploaded even if the phone upload failed.
       - name: Upload watch bundle
-        if: env.WEAR_TRACK != ''
+        if: ${{ !cancelled() && env.WEAR_TRACK != '' && env.WEAR_AAB != '' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}

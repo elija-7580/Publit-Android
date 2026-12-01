@@ -277,8 +277,8 @@ object TripNotifications {
     internal fun endFromNotification(ctx: Context, tripId: String?) {
         val app = ctx.applicationContext as? PublitApplication ?: return
         val t = tripId?.let { id -> app.trips.trip(id) } ?: app.trips.activeTrip ?: run { endLive(ctx); return }
+        // TripSession.stop already ends the live notification (once is enough).
         io.github.elija7580.publit.ui.TripSession.stop(ctx, app.trips, t)
-        endLive(ctx)
     }
 
     fun endLive(ctx: Context) {
@@ -376,12 +376,31 @@ class BootReceiver : BroadcastReceiver() {
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        runCatching {
-            when (intent.action) {
-                TripNotifications.ACTION_POST -> TripNotifications.post(context, intent)
-                TripNotifications.ACTION_LIVE -> TripNotifications.liveTick(context)
-                TripNotifications.ACTION_END -> TripNotifications.endFromNotification(context, intent.getStringExtra(TripNotifications.EXTRA_TRIP))
-            }
+        // Off the main thread (goAsync): "End trip" and the live tick write the saved trips to disk, rebuild the live
+        // notification and stop the location and watch services. On the main thread, next to an open app, that ran
+        // into "Publit isn't responding". One worker in order, so a tick never overtakes an "End trip" tapped before it.
+        val pending = goAsync()
+        // Handed back after 8 s at the latest (Android allows about 10), the work itself runs on to its end.
+        val handed = java.util.concurrent.atomic.AtomicBoolean(false)
+        val finish = { if (handed.compareAndSet(false, true)) pending.finish() }
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ finish() }, 8_000)
+        val app = context.applicationContext
+        worker.execute {
+            try {
+                runCatching {
+                    when (intent.action) {
+                        TripNotifications.ACTION_POST -> TripNotifications.post(app, intent)
+                        TripNotifications.ACTION_LIVE -> TripNotifications.liveTick(app)
+                        TripNotifications.ACTION_END -> TripNotifications.endFromNotification(app, intent.getStringExtra(TripNotifications.EXTRA_TRIP))
+                    }
+                }
+            } finally { finish() }
+        }
+    }
+
+    companion object {
+        private val worker: java.util.concurrent.ExecutorService = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread(r, "publit-reminders").apply { isDaemon = true }
         }
     }
 }

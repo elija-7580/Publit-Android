@@ -67,6 +67,8 @@ data class RouteOptions(
     val tickets: List<String> = emptyList(),
     /** "Without long-distance trains" (iOS RouteOptions.regionalOnly, Publit#119): no high-speed, intercity or night trains. */
     val regionalOnly: Boolean = false,
+    /** "Without long-distance buses" (iOS RouteOptions.noCoaches, wish #35): no FlixBus or other coaches; city and regional buses stay. */
+    val noCoaches: Boolean = false,
 ) {
     val ownTickets: Set<OwnTicket> get() = tickets.mapNotNull { OwnTicket.of(it) }.toSet()
     /**
@@ -79,17 +81,19 @@ data class RouteOptions(
             // "RAIL" stands for every train in MOTIS (ICE included); the train classes are listed one by one.
             var excluded = OwnTicket.excludedModes(ownTickets) + "RAIL"
             if (regionalOnly) excluded = excluded + OwnTicket.LONG_DISTANCE_MODES + "NIGHT_RAIL"
+            if (noCoaches) excluded = excluded + "COACH"
             return ModeGroup.entries.filter { filter.allows(it) }.flatMap { it.apiModes }.filter { it !in excluded }.joinToString(",")
         }
     /** The answer needs a second look ride by ride (`allows`), not only the modes sent to the server. */
-    val filtersRides get() = ownTickets.isNotEmpty() || regionalOnly
+    val filtersRides get() = ownTickets.isNotEmpty() || regionalOnly || noCoaches
     /**
      * Drops routes with a ride none of the tickets covers and, with "Without long-distance trains",
      * routes with a long-distance train by any name (an IC filed as a plain train).
      */
-    fun allows(it: Itinerary) = OwnTicket.covers(it, ownTickets) && !(regionalOnly && it.legs.any { leg -> OwnTicket.isLongDistance(leg) })
+    fun allows(it: Itinerary) = OwnTicket.covers(it, ownTickets) && !(regionalOnly && it.legs.any { leg -> OwnTicket.isLongDistance(leg) }) &&
+        !(noCoaches && it.legs.any { leg -> isCoach(leg) })
     val filter: ModeFilter get() = ModeFilter(modes.mapNotNull { ModeGroup.fromRaw(it) }.toSet())
-    val isDefault get() = !filter.isActive && maxTransfers == null && maxWalkMinutes == DEFAULT_WALK && !wheelchair && !sharing && firstMile == FirstMile.WALK && ownTickets.isEmpty() && !regionalOnly
+    val isDefault get() = !filter.isActive && maxTransfers == null && maxWalkMinutes == DEFAULT_WALK && !wheelchair && !sharing && firstMile == FirstMile.WALK && ownTickets.isEmpty() && !regionalOnly && !noCoaches
     val preTransitModes: List<String> get() = listOfNotNull("WALK", firstMile.apiMode, if (sharing) "RENTAL" else null)
     val postTransitModes: List<String> get() = if (sharing) listOf("WALK", "RENTAL") else listOf("WALK")
     val comparisonModes: List<String> get() = if (compareStreetModes) listOf("BIKE", "CAR") else emptyList()
@@ -102,6 +106,7 @@ data class RouteOptions(
             val parts = ArrayList<String>()
             filter.summary?.let { parts += it }
             if (regionalOnly) parts += L10n.t("Without long-distance trains")
+            if (noCoaches) parts += L10n.t("Without long-distance buses")
             maxTransfers?.let { parts += if (it == 0) L10n.t("Direct only") else L10n.f("Changes: up to %lld", it) }
             if (maxWalkMinutes != DEFAULT_WALK) parts += L10n.f("Walk up to %lld min", maxWalkMinutes)
             if (wheelchair) parts += L10n.t("Step-free")
@@ -115,6 +120,15 @@ data class RouteOptions(
         const val DEFAULT_WALK = 30
         val walkChoices = listOf(5, 10, 15, 20, 30)
         val transferChoices = listOf(null, 0, 1, 2)
+        /** Long-distance bus operators (agency names, lowercased parts), for feeds that file a coach as a plain bus. */
+        val coachBrands = listOf("flixbus", "blablacar", "eurolines", "regiojet", "slovak lines express", "ecolines", "megabus", "national express")
+        /** A long-distance bus: COACH by mode, or a bus of a long-distance brand (iOS RouteOptions.isCoach). */
+        fun isCoach(leg: Leg): Boolean {
+            if (leg.mode == "COACH") return true
+            if (ModeGroup.of(leg.mode) != ModeGroup.BUS) return false
+            val agency = leg.agencyName?.lowercase() ?: return false
+            return coachBrands.any { agency.contains(it) }
+        }
         fun transferTitle(n: Int?) = when (n) { null -> L10n.t("Any"); 0 -> L10n.t("Direct only"); else -> L10n.f("Up to %lld", n) }
         private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
         fun load(p: SharedPreferences) = p.getString("routeOptions", null)?.let { runCatching { json.decodeFromString(serializer(), it) }.getOrNull() } ?: RouteOptions()
