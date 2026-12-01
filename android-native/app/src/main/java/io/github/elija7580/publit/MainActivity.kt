@@ -94,7 +94,11 @@ class MainActivity : ComponentActivity() {
                 if (lat != null && lon != null) { openTrip.value = "place:${app.getQueryParameter("name") ?: ""}|$lat|$lon"; return }
             }
         }
-        i?.data?.takeIf { it.scheme == "publit" && it.host == "go" }?.lastPathSegment?.let { openTrip.value = "go:$it"; return }
+        i?.data?.takeIf { it.scheme == "publit" && it.host == "go" }?.lastPathSegment?.let {
+            // Launchers and the assistant suggest shortcuts that are used.
+            runCatching { androidx.core.content.pm.ShortcutManagerCompat.reportShortcutUsed(this, "go-$it") }
+            openTrip.value = "go:$it"; return
+        }
         val text = SharedPlace.text(i) ?: return
         lifecycleScope.launch {
             val f = SharedPlace.resolve(text)
