@@ -75,6 +75,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.runtime.setValue
@@ -270,17 +271,39 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
             val first = it.transitLegs.firstOrNull()
             // Where to board for the first change, as three cars (iOS: next to "1 change").
             val changePart = remember(it) { io.github.elija7580.publit.data.ExitAdvice.firstChange(it.legs) }
+            // When the first ride itself leaves, after a walk worth saying (wish #34, iOS RideDeparture).
+            val departure = remember(it) { io.github.elija7580.publit.data.RideDeparture.make(it) }
+            val factColor = if (it.isCancelled) ink.danger else ink.muted
             Row(verticalAlignment = Alignment.CenterVertically) {
             changePart?.part?.let { part -> TrainPartGlyph(part); Spacer(Modifier.width(6.dp)) }
+            // Up to the boarding stop: a long stop name is cut here, before the ride's time and the fare.
             Text(listOfNotNull(
                 // Walking the whole way: "Walk · 1.2 km", not "Direct" (that is a ride without a change).
                 if (it.isDirect) L10n.t("Walk") else if (it.transfers == 0) L10n.t("Direct") else if (it.transfers == 1) L10n.t("1 change") else L10n.f("%lld changes", it.transfers),
                 if (it.isDirect) it.legs.mapNotNull { l -> l.distance }.sum().takeIf { d -> d > 0 }?.let { d -> Fmt.distance(d) } else null,
                 first?.let { f -> L10n.f("%@ from %@", f.lineName, f.from.name) },
+            ).joinToString(" · "), color = factColor, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false).semantics { changePart?.boardText?.let { b -> stateDescription = b } })
+            // Then, always whole: the ride's departure ("10:58", live in the live colour, "+3" when late,
+            // struck through when cancelled), "Connection cancelled" and the fare.
+            val tail = listOfNotNull(
                 if (it.isCancelled) L10n.t("Connection cancelled") else null,
                 io.github.elija7580.publit.data.Fares.estimate(it)?.formattedAmount,
-            ).joinToString(" · "), color = if (it.isCancelled) ink.danger else ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { changePart?.boardText?.let { b -> stateDescription = b } })
+            )
+            if (departure != null || tail.isNotEmpty()) Text(androidx.compose.ui.text.buildAnnotatedString {
+                departure?.let { d ->
+                    append(" ")
+                    pushStyle(androidx.compose.ui.text.SpanStyle(
+                        color = if (d.isCancelled) ink.danger else if (d.isLive) ink.live else factColor, fontWeight = FontWeight.SemiBold,
+                        textDecoration = if (d.isCancelled) androidx.compose.ui.text.style.TextDecoration.LineThrough else null))
+                    append(d.time); pop()
+                    d.delayMark?.let { m ->
+                        append(" "); pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.delay, fontWeight = FontWeight.SemiBold)); append(m); pop()
+                    }
+                }
+                tail.forEach { t -> append(" · "); append(t) }
+            }, color = factColor, fontSize = 13.sp, maxLines = 1, softWrap = false,
+                modifier = Modifier.semantics { departure?.let { d -> contentDescription = (listOf(d.spoken) + tail).joinToString(", ") } })
             }
         }
     }
