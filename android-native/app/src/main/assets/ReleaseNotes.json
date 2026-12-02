@@ -1,6 +1,62 @@
 {
  "entries": [
   {
+   "build": 130,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "car",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Park & Ride to the station",
+      "de": "Park & Ride zum Bahnhof",
+      "fr": "Park & Ride jusqu'à la gare",
+      "it": "Park & Ride fino alla stazione",
+      "es": "Park & Ride hasta la estación",
+      "pt-PT": "Park & Ride até à estação",
+      "nl": "Park & Ride naar het station",
+      "pl": "Park & Ride do stacji",
+      "uk": "Park & Ride до вокзалу",
+      "ro": "Park & Ride până la gară",
+      "cs": "Park & Ride na nádraží",
+      "sv": "Park & Ride till stationen",
+      "el": "Park & Ride ως τον σταθμό",
+      "hu": "Park & Ride az állomásig",
+      "tr": "İstasyona Park & Ride"
+     },
+     "text": {
+      "en": "With the car to the first stop, routes now drive to the train station instead of parking round the corner for a bus.",
+      "de": "Mit dem Auto zur ersten Haltestelle fahren die Routen jetzt zum Bahnhof, statt um die Ecke für einen Bus zu parken.",
+      "fr": "En voiture jusqu'au premier arrêt, les itinéraires vont désormais jusqu'à la gare au lieu de se garer au coin de la rue pour un bus.",
+      "it": "In auto fino alla prima fermata, i percorsi ora arrivano alla stazione invece di parcheggiare dietro l'angolo per un autobus.",
+      "es": "En coche hasta la primera parada, las rutas ahora llegan a la estación de tren en lugar de aparcar a la vuelta de la esquina para un autobús.",
+      "pt-PT": "De carro até à primeira paragem, as rotas vão agora até à estação em vez de estacionar ao virar da esquina para um autocarro.",
+      "nl": "Met de auto naar de eerste halte rijden routes nu naar het station in plaats van om de hoek te parkeren voor een bus.",
+      "pl": "Samochodem do pierwszego przystanku trasy prowadzą teraz na dworzec, zamiast parkować za rogiem przy autobusie.",
+      "uk": "Автомобілем до першої зупинки маршрути тепер ведуть до вокзалу, а не до паркування за рогом біля автобуса.",
+      "ro": "Cu mașina până la prima stație, rutele merg acum până la gară, în loc să parcheze după colț pentru un autobuz.",
+      "cs": "Autem k první zastávce teď trasy vedou na nádraží, místo parkování za rohem kvůli autobusu.",
+      "sv": "Med bil till första hållplatsen kör resorna nu till stationen i stället för att parkera runt hörnet för en buss.",
+      "el": "Με το αυτοκίνητο ως την πρώτη στάση, οι διαδρομές πηγαίνουν τώρα στον σιδηροδρομικό σταθμό αντί να παρκάρουν στη γωνία για λεωφορείο.",
+      "hu": "Autóval az első megállóig az útvonalak most az állomásig visznek, nem a sarkon parkolnak le egy buszért.",
+      "tr": "İlk durağa arabayla giderken rotalar artık köşede otobüs için park etmek yerine tren istasyonuna gidiyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Park & Ride: with the car to the first stop, routes drive to the train station (for example Krems) instead of parking two minutes away for a bus."
+    ],
+    "de": [
+     "Park & Ride: Mit dem Auto zur ersten Haltestelle fahren die Routen zum Bahnhof (etwa Krems), statt zwei Minuten entfernt für einen Bus zu parken."
+    ]
+   }
+  },
+  {
    "build": 129,
    "version": "1.2",
    "date": "2026-12-02",
