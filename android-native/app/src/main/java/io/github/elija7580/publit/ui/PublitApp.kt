@@ -3,6 +3,7 @@ package io.github.elija7580.publit.ui
 import kotlinx.coroutines.launch
 
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Tram
 import androidx.compose.material.icons.filled.Directions
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material.icons.filled.Home
