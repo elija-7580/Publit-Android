@@ -13,6 +13,20 @@ data class GuideStep(val kind: Kind, val legIndex: Int) {
 /** Something worth saying (and a short vibration) during a started trip; each key comes once. */
 data class GuideCue(val kind: Kind, val key: String, val text: String) { enum class Kind { STAGE, GET_OFF, PLATFORM } }
 
+/**
+ * Who says a new cue of the live trip (iOS `GuideCueSpeaker`, Publit#300). With TalkBack on it is TalkBack,
+ * also while spoken directions are off: a cue that is only shown and felt does not reach someone who cannot
+ * see the screen. Never both voices at once.
+ */
+enum class GuideCueSpeaker {
+    SCREEN_READER, GUIDE_VOICE, NOBODY;
+
+    companion object {
+        fun choose(screenReaderRunning: Boolean, spokenDirections: Boolean): GuideCueSpeaker =
+            if (screenReaderRunning) SCREEN_READER else if (spokenDirections) GUIDE_VOICE else NOBODY
+    }
+}
+
 /** The guide through a started trip (TripGuide on iOS): the stage now, by the live times and the phone's position. */
 object TripGuide {
     /** Walks shorter than this between two vehicles are part of the change, not a stage. */
