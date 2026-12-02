@@ -199,7 +199,8 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         // A station in between, with the time to stay there (wish #35, iOS PlanView.viaRow).
         item("via") { ViaRow(state, vm) { onPick(Field.VIA) } }
         // "Anywhere nearby" and "Plan in sections" (iOS PlanOptionsTiles, Publit#223 / #144).
-        item("planTiles") { PlanExtraTiles(state, vm, onSections) }
+        // Before a search (or while an area is set): after one, the routes come first on screen.
+        if (state.routes.isEmpty() || state.isAreaSearch) item("planTiles") { PlanExtraTiles(state, vm, onSections) }
         item("when") { PlanWhen(state, vm) }
         // One clear search key under From, To and the time, full width, as in the ÖBB app (UX feedback 2026-11-03).
         // Picking a place still searches right away; the key searches again with the current settings.
@@ -254,6 +255,8 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
             CoverageBanner(notices)
         }
         routeResults(state, vm, ink, timelines, onOptions, onMap, onDay = onDay, modeTiles = true)
+        // After a search the two tiles move under the routes, still one tap away.
+        if (state.routes.isNotEmpty() && !state.isAreaSearch) item("planTilesBelow") { PlanExtraTiles(state, vm, onSections) }
     }
 }
 
@@ -1365,10 +1368,11 @@ private fun ModeTile(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
     val ink = LocalInk.current
     val time = seconds?.let { Fmt.duration(it) } ?: "–"
     Surface(onClick = { onClick?.invoke() }, enabled = onClick != null, shape = RoundedCornerShape(14.dp), color = if (selected) ink.ink else ink.fill,
-        contentColor = if (selected) ink.onInk else ink.ink, modifier = modifier.heightIn(min = 52.dp).semantics { contentDescription = "$title, $time" }) {
-        Column(Modifier.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        contentColor = if (selected) ink.onInk else ink.ink, modifier = modifier.heightIn(min = 40.dp).semantics { contentDescription = "$title, $time" }) {
+        // Icon and time on one line: the tiles stay low so the first route is still in view.
+        Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, Modifier.size(18.dp))
-            Text(time, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(" " + time, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
