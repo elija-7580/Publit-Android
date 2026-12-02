@@ -3,7 +3,6 @@ package io.github.elija7580.publit.ui
 import kotlinx.coroutines.launch
 
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.filled.Tram
 import androidx.compose.material.icons.filled.Directions
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material.icons.filled.Home
@@ -468,7 +467,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
     val mapOn = remember { context.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean(NEARBY_MAP_KEY, true) }
     val located = state.access != LocationAccess.NOT_ASKED && state.servicesOn
     if (mapOn && located) {
-        NearbyMapLayout(state, onOpenMap, onSettings, onOpenStop, header = { WhereToRow(onWhereTo) }) {
+        NearbyMapLayout(state, onOpenMap, onSettings, onOpenStop, header = { WhereToRow(onWhereTo, onAboard) }) {
             nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo = null, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, onSettingsApp = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -522,13 +521,13 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                         onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit,
                         onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit, onSettingsApp: () -> Unit) = with(scope) {
     io.github.elija7580.publit.data.CoverageGuide.notice(state.fix?.coordinate)?.let { n -> item("coverage") { CoverageBanner(listOf(n)) } }
-    if (onWhereTo != null || onAboard != null || nextTrip != null || appointment != null || pinned.isNotEmpty()) item("go") {
+    if (onWhereTo != null || nextTrip != null || appointment != null || pinned.isNotEmpty()) item("go") {
         val ink = LocalInk.current
         // "Where to now?", Home and Work: a route from here in one tap (goSection on iOS).
         Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
             Column {
                 var first = onWhereTo == null
-                if (onWhereTo != null) WhereToRow(onWhereTo)
+                if (onWhereTo != null) WhereToRow(onWhereTo, onAboard)
                 nextTrip?.let { t ->
                     if (!first) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
                     first = false
@@ -565,17 +564,6 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                         if (p.role != null) Text(p.name, color = ink.muted, fontSize = 14.sp, maxLines = 1, modifier = Modifier.padding(start = 12.dp))
                     }
                 }
-                // Already sitting in a tram, bus or train: plan on from it (AboardView on iOS, Publit#326).
-                onAboard?.let { go ->
-                    if (!first) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                    first = false
-                    Row(Modifier.fillMaxWidth().clickable(onClick = go).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Tram, null, Modifier.width(20.dp))
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(L10n.t("I'm already on board"), fontWeight = FontWeight.SemiBold, maxLines = 1)
-                            Text(L10n.t("Pick your vehicle and plan from it"), color = ink.muted, fontSize = 14.sp, maxLines = 1)
-                        }
                     }
                 }
             }

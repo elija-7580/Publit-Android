@@ -1,7 +1,7 @@
 {
  "entries": [
   {
-   "build": 137,
+   "build": 138,
    "version": "1.2",
    "date": "2026-12-02",
    "items": [
@@ -29,30 +29,85 @@
       "tr": "Zaten araçta mısın?"
      },
      "text": {
-      "en": "Tap “I'm already on board” in Nearby, pick your tram, bus or train from the vehicles around you and go straight to “Where to?”.",
-      "de": "Tippe in Nearby auf „Ich sitze schon drin“, wähle deine Tram, deinen Bus oder Zug aus den Fahrzeugen um dich herum und gib gleich dein Ziel ein.",
-      "fr": "Touche « Je suis déjà à bord » dans À proximité, choisis ton tram, bus ou train parmi les véhicules autour de toi et indique tout de suite ta destination.",
-      "it": "Tocca «Sono già a bordo» in Vicino, scegli il tuo tram, bus o treno tra i mezzi intorno a te e inserisci subito la destinazione.",
-      "es": "Toca «Ya voy a bordo» en Cerca, elige tu tranvía, bus o tren entre los vehículos a tu alrededor y escribe tu destino al instante.",
-      "pt-PT": "Toca em «Já estou a bordo» em Perto, escolhe o teu elétrico, autocarro ou comboio entre os veículos à tua volta e indica logo o destino.",
-      "nl": "Tik in Dichtbij op ‘Ik zit er al in’, kies je tram, bus of trein uit de voertuigen om je heen en vul meteen je bestemming in.",
-      "pl": "Stuknij „Już jadę” w zakładce W pobliżu, wybierz swój tramwaj, autobus lub pociąg spośród pojazdów wokół i od razu wpisz cel.",
-      "uk": "Торкнись «Я вже в транспорті» в розділі Поруч, обери свій трамвай, автобус чи потяг серед транспорту навколо й одразу вкажи, куди їдеш.",
-      "ro": "Atinge „Sunt deja în vehicul” în În apropiere, alege tramvaiul, autobuzul sau trenul tău dintre vehiculele din jur și introdu direct destinația.",
-      "cs": "Klepni v Okolí na „Už sedím uvnitř“, vyber svou tramvaj, autobus nebo vlak z vozidel kolem a hned zadej cíl.",
-      "sv": "Tryck på ”Jag sitter redan på” i I närheten, välj din spårvagn, buss eller ditt tåg bland fordonen runt dig och ange direkt vart du ska.",
-      "el": "Πάτησε «Είμαι ήδη μέσα» στο Κοντά, διάλεξε το τραμ, το λεωφορείο ή το τρένο σου από τα οχήματα γύρω σου και γράψε αμέσως πού πας.",
-      "hu": "Koppints a Közelben „Már a járművön ülök” elemére, válaszd ki a villamosodat, buszodat vagy vonatodat a környező járművek közül, és add meg rögtön a célt.",
-      "tr": "Yakında bölümünde “Zaten araçtayım”a dokun, etrafındaki araçlardan tramvayını, otobüsünü veya trenini seç ve hemen nereye gittiğini yaz."
+      "en": "Already sitting in a tram, bus or train? Tap the tram next to “Where to now?” in Nearby, pick yours from the vehicles around you and enter where you're going.",
+      "de": "Schon in Tram, Bus oder Zug? Tippe in Nearby auf die Tram neben „Wohin jetzt?“, wähle dein Fahrzeug aus denen um dich herum und gib gleich dein Ziel ein.",
+      "fr": "Déjà dans un tram, un bus ou un train ? Touche le tram à côté de « Où aller ? » dans À proximité, choisis ton véhicule parmi ceux autour de toi et indique ta destination.",
+      "it": "Sei già su tram, bus o treno? Tocca il tram accanto a «Dove vai?» in Vicino, scegli il tuo mezzo tra quelli intorno a te e inserisci la destinazione.",
+      "es": "¿Ya vas en tranvía, bus o tren? Toca el tranvía junto a «¿Adónde vas?» en Cerca, elige tu vehículo entre los de tu alrededor y escribe tu destino.",
+      "pt-PT": "Já vais de elétrico, autocarro ou comboio? Toca no elétrico ao lado de «Para onde?» em Perto, escolhe o teu veículo entre os que estão à tua volta e indica o destino.",
+      "nl": "Zit je al in tram, bus of trein? Tik in Dichtbij op de tram naast ‘Waarheen?’, kies je voertuig uit die om je heen en vul je bestemming in.",
+      "pl": "Już jedziesz tramwajem, autobusem lub pociągiem? Stuknij tramwaj obok „Dokąd?” w zakładce W pobliżu, wybierz swój pojazd spośród tych wokół i wpisz cel.",
+      "uk": "Вже в трамваї, автобусі чи потязі? Торкнись трамвая поруч із «Куди?» в розділі Поруч, обери свій транспорт серед тих, що навколо, і вкажи, куди їдеш.",
+      "ro": "Ești deja în tramvai, autobuz sau tren? Atinge tramvaiul de lângă „Unde mergi?” în În apropiere, alege-ți vehiculul dintre cele din jur și introdu destinația.",
+      "cs": "Už sedíš v tramvaji, autobusu nebo vlaku? Klepni v Okolí na tramvaj vedle „Kam teď?“, vyber své vozidlo z těch kolem a zadej cíl.",
+      "sv": "Sitter du redan på spårvagn, buss eller tåg? Tryck på spårvagnen bredvid ”Vart nu?” i I närheten, välj ditt fordon bland dem runt dig och ange vart du ska.",
+      "el": "Είσαι ήδη σε τραμ, λεωφορείο ή τρένο; Πάτησε το τραμ δίπλα στο «Πού τώρα;» στο Κοντά, διάλεξε το όχημά σου από όσα είναι γύρω σου και γράψε πού πας.",
+      "hu": "Már villamoson, buszon vagy vonaton ülsz? Koppints a Közelben a „Hova most?” melletti villamosra, válaszd ki a járművedet a környezőek közül, és add meg a célt.",
+      "tr": "Zaten tramvay, otobüs veya trende misin? Yakında bölümünde “Şimdi nereye?” yanındaki tramvaya dokun, etrafındaki araçlardan seninkini seç ve nereye gittiğini yaz."
      }
     }
    ],
    "notes": {
     "en": [
-     "Nearby: new “I'm already on board”. It lists the vehicles within 400 m (nearest first, as on the live map); tapping one opens “Plan from this vehicle” straight at “Where to?”."
+     "Nearby: new tram key “I'm already on board” next to “Where to now?”. It lists the vehicles within 400 m (nearest first, as on the live map); tapping one opens “Plan from this vehicle” straight at “Where to?”."
     ],
     "de": [
-     "Nearby: neu „Ich sitze schon drin“. Zeigt die Fahrzeuge im Umkreis von 400 m (nächstes zuerst, wie auf der Live-Karte); ein Tipp öffnet „Vom Fahrzeug aus planen“ direkt bei „Wohin?“."
+     "Nearby: neue Tram-Taste „Ich sitze schon drin“ neben „Wohin jetzt?“. Zeigt die Fahrzeuge im Umkreis von 400 m (nächstes zuerst, wie auf der Live-Karte); ein Tipp öffnet „Vom Fahrzeug aus planen“ direkt bei „Wohin?“."
+    ]
+   }
+  },
+  {
+   "build": 137,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "car.fill",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Publit in CarPlay",
+      "de": "Publit in CarPlay",
+      "fr": "Publit dans CarPlay",
+      "it": "Publit in CarPlay",
+      "es": "Publit en CarPlay",
+      "pt-PT": "Publit no CarPlay",
+      "nl": "Publit in CarPlay",
+      "pl": "Publit w CarPlay",
+      "uk": "Publit у CarPlay",
+      "ro": "Publit în CarPlay",
+      "cs": "Publit v CarPlay",
+      "sv": "Publit i CarPlay",
+      "el": "Το Publit στο CarPlay",
+      "hu": "Publit a CarPlayben",
+      "tr": "CarPlay'de Publit"
+     },
+     "text": {
+      "en": "Driving to the station? Your car's screen now shows departures at your saved stops and nearby stations, and the trip you follow, with platform and delay.",
+      "de": "Fährst du zum Bahnhof? Der Bildschirm im Auto zeigt jetzt Abfahrten an deinen gespeicherten Haltestellen und Bahnhöfen in der Nähe sowie deine laufende Fahrt mit Steig und Verspätung.",
+      "fr": "Tu vas à la gare en voiture ? L'écran de ta voiture affiche désormais les départs de tes arrêts enregistrés et des gares proches, ainsi que ton trajet en cours avec quai et retard.",
+      "it": "Vai in stazione in auto? Lo schermo dell'auto ora mostra le partenze alle fermate salvate e alle stazioni vicine, e il viaggio che segui, con binario e ritardo.",
+      "es": "¿Vas en coche a la estación? La pantalla de tu coche muestra ahora las salidas de tus paradas guardadas y estaciones cercanas, y el viaje que sigues, con andén y retraso.",
+      "pt-PT": "Vais de carro para a estação? O ecrã do carro mostra agora as partidas nas tuas paragens guardadas e estações próximas, e a viagem que segues, com plataforma e atraso.",
+      "nl": "Rij je naar het station? Het scherm in je auto toont nu vertrektijden bij je bewaarde haltes en stations in de buurt, en de reis die je volgt, met spoor en vertraging.",
+      "pl": "Jedziesz autem na stację? Ekran w samochodzie pokazuje teraz odjazdy z zapisanych przystanków i pobliskich stacji oraz śledzoną podróż z peronem i opóźnieniem.",
+      "uk": "Їдеш автомобілем на станцію? Екран у машині тепер показує відправлення зі збережених зупинок і станцій поблизу, а також твою поїздку з платформою та затримкою.",
+      "ro": "Mergi cu mașina la gară? Ecranul mașinii arată acum plecările din stațiile salvate și gările din apropiere, plus călătoria urmărită, cu peron și întârziere.",
+      "cs": "Jedeš autem na nádraží? Obrazovka v autě teď ukazuje odjezdy z uložených zastávek a stanic poblíž a sledovanou cestu s nástupištěm a zpožděním.",
+      "sv": "Kör du till stationen? Bilens skärm visar nu avgångar vid dina sparade hållplatser och stationer i närheten, och resan du följer, med spår och försening.",
+      "el": "Πηγαίνεις με το αυτοκίνητο στον σταθμό; Η οθόνη του αυτοκινήτου δείχνει τώρα αναχωρήσεις από τις αποθηκευμένες στάσεις και κοντινούς σταθμούς, και το ταξίδι που ακολουθείς, με αποβάθρα και καθυστέρηση.",
+      "hu": "Autóval mész az állomásra? Az autó képernyője most mutatja a mentett megállók és a közeli állomások indulásait, valamint a követett utat vágánnyal és késéssel.",
+      "tr": "İstasyona arabayla mı gidiyorsun? Arabanın ekranı artık kayıtlı duraklarındaki ve yakın istasyonlardaki kalkışları, ayrıca takip ettiğin yolculuğu peron ve gecikmeyle gösteriyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "CarPlay: Publit is now a CarPlay app for driving to a station or park and ride. It shows the trip you follow, your saved stops and stations near the car, each with the next departures, platform and delay. Read only, nothing to type."
+    ],
+    "de": [
+     "CarPlay: Publit ist jetzt eine CarPlay-App für die Fahrt zum Bahnhof oder zu Park & Ride. Sie zeigt die laufende Fahrt, deine gespeicherten Haltestellen und Bahnhöfe in der Nähe des Autos, jeweils mit den nächsten Abfahrten, Steig und Verspätung. Nur lesen, nichts tippen."
     ]
    }
   },
