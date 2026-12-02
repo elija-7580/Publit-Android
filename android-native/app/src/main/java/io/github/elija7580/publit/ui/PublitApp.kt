@@ -384,7 +384,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             fun done() { prefs.edit().putBoolean(ONBOARDING_DONE_KEY, true).apply(); onboarding = false }
             OnboardingScreen(
                 onSkip = { requestLocation(); done() },
-                onTour = { done(); TourGuide.start() })
+                onTour = { done(); TourGuide.start(prefs.getBoolean(TAB_TICKETS_KEY, true)) })
         }
         // A moment of the logo while location and the first departures load underneath.
         var splash by remember { mutableStateOf(!onboarding) }

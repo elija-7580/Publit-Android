@@ -153,7 +153,7 @@ object TripNotifications {
             val l = legs[st.legIndex]
             val mark = if (i < current) "✓" else if (i == current) "▶" else "·"
             val what = when (st.kind) {
-                io.github.elija7580.publit.data.GuideStep.Kind.WALK -> L10n.f("Walk to %@", legs.drop(st.legIndex + 1).firstOrNull { x -> x.isTransit }?.from?.name ?: trip.toName)
+                io.github.elija7580.publit.data.GuideStep.Kind.WALK -> io.github.elija7580.publit.data.ModeStyle.goTo(legs.drop(st.legIndex + 1).firstOrNull { x -> x.isTransit }?.from?.name ?: trip.toName, l.mode)
                 io.github.elija7580.publit.data.GuideStep.Kind.WAIT -> l.lineName + " · " + l.from.name + (io.github.elija7580.publit.data.TransitLabels.clean(l.from.track)?.let { t -> " · " + L10n.f("Pl. %@", t) } ?: "")
                 io.github.elija7580.publit.data.GuideStep.Kind.RIDE -> L10n.f("Get off at %@", l.to.name)
                 io.github.elija7580.publit.data.GuideStep.Kind.ARRIVE -> L10n.f("Arrive at %@", trip.toName)
