@@ -108,6 +108,23 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     if (page != null) androidx.activity.compose.BackHandler { page = null }
     var whatsNew by remember { mutableStateOf(false) }
+    var reportProblem by remember { mutableStateOf(false) }
+    val reportFooter = io.github.elija7580.publit.data.ProblemReport.footer(BuildConfigInfo.version,
+        "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}", android.os.Build.VERSION.RELEASE ?: "?")
+    val issueUrl = io.github.elija7580.publit.data.ProblemReport.issueUrl(reportFooter)
+    if (reportProblem) androidx.compose.material3.AlertDialog(onDismissRequest = { reportProblem = false },
+        title = { Text(L10n.t("Report a problem")) },
+        text = { Text(L10n.t("Tell us what went wrong. Version and device are filled in for you.")) },
+        confirmButton = {
+            TextButton({
+                reportProblem = false
+                val mail = Intent(Intent.ACTION_SENDTO, Uri.parse(io.github.elija7580.publit.data.ProblemReport.mailUri(BuildConfigInfo.version, reportFooter)))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                // No mail app: GitHub instead, so the tap still leads somewhere.
+                if (runCatching { context.startActivity(mail) }.isFailure) open(issueUrl)
+            }) { Text(L10n.t("By email")) }
+        },
+        dismissButton = { TextButton({ reportProblem = false; open(issueUrl) }) { Text(L10n.t("On GitHub (account needed)")) } })
     if (whatsNew) WhatsNewFromSettings(onWishes, onSupport) { whatsNew = false }
     /** The story of the newest version (ReleaseStory), or the plain note when there is none. */
     val openWhatsNew: () -> Unit = { if (io.github.elija7580.publit.data.ReleaseStory.all.isNotEmpty()) onStory() else { whatsNew = true } }
@@ -139,6 +156,9 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         Line()
                         // The guided tour of the first start, again: Settings closes and the tour begins.
                         CommunityRow(Icons.Filled.Explore, L10n.t("Take the tour")) { onBack(); TourGuide.start() }
+                        Line()
+                        // Found at once, not only under Diagnostics: by email (no account) or on GitHub.
+                        CommunityRow(Icons.Filled.BugReport, L10n.t("Report a problem")) { reportProblem = true }
                     }
                 }
                 // The Publit account (optional): tickets bought in Publit and, if wanted, saved places and routes on publit.eu.
@@ -333,7 +353,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         Line()
                         LinkRow(L10n.t("Share diagnostics")) { io.github.elija7580.publit.DataExport.shareDiagnostics(context) }
                         Line()
-                        LinkRow(L10n.t("Report a problem")) { open("$REPOSITORY/issues/new") }
+                        LinkRow(L10n.t("Report a problem")) { open(issueUrl) }
                         Line()
                         LinkRow(L10n.t("Delete diagnostics")) { io.github.elija7580.publit.CrashLog(context).clear(); crashes = 0 }
                     }
