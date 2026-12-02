@@ -1,6 +1,62 @@
 {
  "entries": [
   {
+   "build": 137,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "scope",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "The vehicle is where you are",
+      "de": "Das Fahrzeug ist, wo du bist",
+      "fr": "Le véhicule est là où tu es",
+      "it": "Il mezzo è dove sei tu",
+      "es": "El vehículo está donde estás",
+      "pt-PT": "O veículo está onde estás",
+      "nl": "Het voertuig is waar jij bent",
+      "pl": "Pojazd jest tam, gdzie Ty",
+      "uk": "Транспорт там, де ти",
+      "ro": "Vehiculul e acolo unde ești",
+      "cs": "Vozidlo je tam, kde jsi",
+      "sv": "Fordonet är där du är",
+      "el": "Το όχημα είναι εκεί που είσαι",
+      "hu": "A jármű ott van, ahol te",
+      "tr": "Araç bulunduğun yerde"
+     },
+     "text": {
+      "en": "Tracking a vehicle you are riding now puts it on your location instead of the timetable, and Follow vehicle no longer covers the map buttons.",
+      "de": "Verfolgst du ein Fahrzeug, in dem du sitzt, steht es jetzt auf deinem Standort statt nach Fahrplan, und „Fahrzeug folgen“ verdeckt die Kartenknöpfe nicht mehr.",
+      "fr": "Quand tu suis un véhicule dans lequel tu te trouves, il s'affiche à ta position plutôt que selon l'horaire, et « Suivre le véhicule » ne cache plus les boutons de la carte.",
+      "it": "Se segui un mezzo su cui viaggi, ora appare sulla tua posizione invece che secondo l'orario, e «Segui il mezzo» non copre più i pulsanti della mappa.",
+      "es": "Si sigues un vehículo en el que viajas, ahora aparece en tu ubicación en lugar de según el horario, y «Seguir vehículo» ya no tapa los botones del mapa.",
+      "pt-PT": "Se seguires um veículo em que vais, ele aparece agora na tua localização em vez de segundo o horário, e «Seguir veículo» já não tapa os botões do mapa.",
+      "nl": "Volg je een voertuig waarin je zit, dan staat het nu op je locatie in plaats van volgens de dienstregeling, en ‘Voertuig volgen’ bedekt de kaartknoppen niet meer.",
+      "pl": "Gdy śledzisz pojazd, którym jedziesz, jest on teraz w Twojej lokalizacji zamiast według rozkładu, a „Śledź pojazd” nie zasłania już przycisków mapy.",
+      "uk": "Якщо стежиш за транспортом, у якому їдеш, він тепер на твоєму місці, а не за розкладом, і «Стежити за транспортом» більше не закриває кнопки карти.",
+      "ro": "Când urmărești un vehicul în care ești, apare acum la locația ta în loc de orar, iar „Urmărește vehiculul” nu mai acoperă butoanele hărții.",
+      "cs": "Když sleduješ vozidlo, ve kterém jedeš, je teď na tvé poloze místo podle jízdního řádu a „Sledovat vozidlo“ už nezakrývá tlačítka mapy.",
+      "sv": "Följer du ett fordon du sitter i visas det nu på din plats i stället för enligt tidtabellen, och ”Följ fordonet” täcker inte längre kartknapparna.",
+      "el": "Όταν παρακολουθείς ένα όχημα στο οποίο επιβαίνεις, εμφανίζεται τώρα στη θέση σου αντί για το δρομολόγιο, και το «Παρακολούθηση οχήματος» δεν καλύπτει πια τα κουμπιά του χάρτη.",
+      "hu": "Ha egy járművet követsz, amelyen utazol, most a helyzetednél jelenik meg a menetrend helyett, és a „Jármű követése” már nem takarja el a térkép gombjait.",
+      "tr": "İçinde olduğun bir aracı takip ettiğinde artık tarifeye göre değil konumunda görünüyor ve “Aracı takip et” harita düğmelerini kapatmıyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Track vehicle: while you ride it, the vehicle sits on your location (then carried on from your last fix); Follow vehicle moved to the top left."
+    ],
+    "de": [
+     "Fahrzeug verfolgen: Fährst du mit, steht das Fahrzeug auf deinem Standort (danach ab dem letzten Fix fortgeschrieben); „Fahrzeug folgen“ sitzt jetzt oben links."
+    ]
+   }
+  },
+  {
    "build": 136,
    "version": "1.2",
    "date": "2026-12-02",
