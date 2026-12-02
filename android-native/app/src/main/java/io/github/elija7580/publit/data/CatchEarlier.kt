@@ -19,7 +19,8 @@ object CatchEarlier {
     /** Arrive at the connection's platform this long before it leaves. */
     const val PLATFORM_MARGIN_SECONDS = 120L
 
-    data class Target(val outgoingIndex: Int, val outgoing: Leg, val stopName: String, val chance: Double) {
+    /** [readyAt]: when the way as planned reaches the connection's platform (live arrival plus the walk). */
+    data class Target(val outgoingIndex: Int, val outgoing: Leg, val stopName: String, val chance: Double, val readyAt: Instant? = null) {
         val latestArrival: Instant get() = outgoing.startTime.minusSeconds(PLATFORM_MARGIN_SECONDS)
     }
 
@@ -31,7 +32,7 @@ object CatchEarlier {
         if (!route.startTime.isAfter(now) || route.legs.size < 2) return null
         val c = changes.firstOrNull { it.source != SmartRouting.Change.Source.ThroughRun && (it.spareMinutes < 0 || it.chance < RESCUE_BELOW) } ?: return null
         if (c.outgoingIndex <= 0 || !c.outgoing.startTime.minusSeconds(PLATFORM_MARGIN_SECONDS).isAfter(now)) return null
-        return Target(c.outgoingIndex, c.outgoing, c.stopName, c.chance)
+        return Target(c.outgoingIndex, c.outgoing, c.stopName, c.chance, c.incoming.endTime.plusSeconds(c.walkSeconds.toLong()))
     }
 
     /**
@@ -55,13 +56,77 @@ object CatchEarlier {
     fun minutesEarlier(rescued: Itinerary, route: Itinerary): Int =
         maxOf(0, Math.round((route.startTime.epochSecond - rescued.startTime.epochSecond) / 60.0).toInt())
 
-    /** Plans the way to the connection (`plan` applies live times) and picks one. Null when nothing is needed or works. */
+    /**
+     * Plans the way to the connection (`plan` applies live times) and picks one. Null when nothing is needed or
+     * works, or when simply waiting for the next run of the same line costs less than leaving earlier.
+     *
+     * The principle (feedback 2 Dec 2026: "take the train an hour earlier to catch the U4", while the U4 runs every
+     * five minutes): leaving earlier only pays when missing the connection costs more. That cost, the wait for the
+     * next reachable run, is looked up first and cheaply (the router's alternatives, else one departures query).
+     * A line that runs more often than any earlier way could save skips the route search altogether.
+     */
     suspend fun search(route: Itinerary, plan: suspend (from: Place, to: Place, arriveBy: Instant) -> List<Itinerary>,
-                       now: Instant = Instant.now()): Rescue? {
+                       now: Instant = Instant.now(),
+                       departures: (suspend (stopId: String, mode: String, from: Instant, windowSeconds: Int) -> List<StopTime>)? = null): Rescue? {
         val target = target(route, SmartRouting.changes(route, now), now) ?: return null
         val start = route.legs.firstOrNull()?.from ?: return null
+        val wait = waitForNextRun(target, departures)
+        if (wait != null && wait <= minimumSaving(target)) return null
         val ways = runCatching { plan(start, target.outgoing.from, target.latestArrival) }.getOrNull() ?: return null
         val rescued = pick(ways, route, target, now) { SmartRouting.changes(it, now) } ?: return null
-        return Rescue(rescued, target.outgoing, minutesEarlier(rescued, route))
+        val earlier = minutesEarlier(rescued, route)
+        if (worthWaiting(wait, earlier)) return null
+        return Rescue(rescued, target.outgoing, earlier)
+    }
+
+    /** How far ahead the next run is looked for (seconds). A longer wait counts as "rather leave earlier". */
+    const val WAIT_HORIZON_SECONDS = 3600
+
+    /** Waiting [wait] seconds for the next run is no worse than leaving [minutesEarlier] earlier (null: unknown). */
+    fun worthWaiting(wait: Long?, minutesEarlier: Int): Boolean =
+        wait != null && minutesEarlier > 0 && wait <= minutesEarlier * 60L
+
+    /** The least any earlier way has to leave earlier: reaching the platform by latestArrival instead of readyAt. */
+    fun minimumSaving(target: Target): Long {
+        val ready = target.readyAt ?: return 0
+        return maxOf(0L, ready.epochSecond - target.latestArrival.epochSecond)
+    }
+
+    /**
+     * Seconds from the connection to the next run of the same line that the way as planned still reaches. From the
+     * router's alternatives when it sent them, else the stop's departures. Null when unknown or none within the hour.
+     */
+    suspend fun waitForNextRun(target: Target,
+                               departures: (suspend (stopId: String, mode: String, from: Instant, windowSeconds: Int) -> List<StopTime>)?): Long? {
+        val leg = target.outgoing
+        val ready = target.readyAt ?: leg.startTime
+        SmartRouting.backup(leg)?.let { b ->
+            if (!b.leg.startTime.isBefore(ready)) return b.leg.startTime.epochSecond - leg.startTime.epochSecond
+        }
+        val stopId = leg.from.stopId ?: return null
+        val deps = departures ?: return null
+        val list = runCatching { deps(stopId, leg.mode, leg.startTime, WAIT_HORIZON_SECONDS) }.getOrNull() ?: return null
+        val next = nextRun(list, leg, target.readyAt) ?: return null
+        return next.epochSecond - leg.startTime.epochSecond
+    }
+
+    /** The first later departure of the same line in the same direction that is still reachable. */
+    fun nextRun(deps: List<StopTime>, leg: Leg, readyAt: Instant?): Instant? {
+        val earliest = maxOf(leg.startTime.plusSeconds(59), readyAt ?: Instant.EPOCH)
+        return deps.filter { d ->
+            d.tripId != leg.tripId && d.cancelled != true && d.tripCancelled != true &&
+                sameLine(d, leg) && !d.departureTime.isBefore(earliest)
+        }.minOfOrNull { it.departureTime }
+    }
+
+    /** Same route (by id, or by name when the feed has no id) and the same headsign. */
+    fun sameLine(d: StopTime, leg: Leg): Boolean {
+        val a = d.routeId; val b = leg.routeId
+        val route = if (a != null && b != null) a == b
+            else if (d.routeShortName != null && leg.routeShortName != null) d.routeShortName == leg.routeShortName
+            else return false
+        if (!route) return false
+        val h = leg.headsign
+        return h.isNullOrEmpty() || d.headsign == h
     }
 }
