@@ -41,7 +41,15 @@ data class NearbyState(
     val seen: Set<ModeGroup> = emptySet(),
     /** Seconds since start without a position: the screen offers help after a while. */
     val locatingSeconds: Int = 0,
+    /** Stops hidden for good (wish #38) and kinds shown less (wish #39), see `NearbyPrefs`. */
+    val hidden: List<io.github.elija7580.publit.data.NearbyPrefs.HiddenStop> = emptyList(),
+    val less: Set<ModeGroup> = emptySet(),
+    val lessOpen: Boolean = false,
 ) {
+    /** The board as shown: hidden stops left out, stops of kinds shown less apart (folded below). */
+    val shown: Pair<List<StopGroup>, List<StopGroup>>
+        get() = io.github.elija7580.publit.data.NearbyPrefs.split(io.github.elija7580.publit.data.NearbyPrefs.visible(groups, hidden), less)
+
     val available: List<ModeGroup> get() = ModeGroup.entries.filter { it in seen || it in filter.included }
 }
 
@@ -56,7 +64,9 @@ class NearbyViewModel(
     private val log: CrashLog,
     private val prefs: android.content.SharedPreferences? = null,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(NearbyState(filter = ModeFilter.fromStorage(prefs?.getString("nearbyModes", "") ?: "")))
+    private val _state = MutableStateFlow(NearbyState(filter = ModeFilter.fromStorage(prefs?.getString("nearbyModes", "") ?: ""),
+        hidden = io.github.elija7580.publit.data.NearbyPrefs.hidden(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_KEY, null)),
+        less = io.github.elija7580.publit.data.NearbyPrefs.less(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.LESS_KEY, null))))
     val state: StateFlow<NearbyState> = _state.asStateFlow()
 
     private var tracking: Job? = null
@@ -70,6 +80,7 @@ class NearbyViewModel(
     fun setActive(active: Boolean) {
         log.note("nearby active=$active")
         if (!active) { tracking?.cancel(); loop?.cancel(); tracking = null; loop = null; return }
+        reloadPrefs()
         refreshAccess()
         if (_state.value.access == LocationAccess.NOT_ASKED || _state.value.access == LocationAccess.DENIED) return
         if (tracking == null) startTracking()
@@ -120,6 +131,29 @@ class NearbyViewModel(
     }
 
     fun refresh() { viewModelScope.launch { load(force = true) } }
+
+    /** Wish #38: the stop leaves Nearby for good; Settings → Nearby brings it back. */
+    fun hide(group: StopGroup) {
+        val P = io.github.elija7580.publit.data.NearbyPrefs
+        val raw = P.adding(group, prefs?.getString(P.HIDDEN_KEY, null))
+        prefs?.edit()?.putString(P.HIDDEN_KEY, raw)?.apply()
+        _state.update { it.copy(hidden = P.hidden(raw)) }
+    }
+
+    /** Wish #39: kinds of transport shown less (folded below the others). */
+    fun setLess(less: Set<ModeGroup>) {
+        val P = io.github.elija7580.publit.data.NearbyPrefs
+        prefs?.edit()?.putString(P.LESS_KEY, P.encodeLess(less))?.apply()
+        _state.update { it.copy(less = less) }
+    }
+
+    fun toggleLessOpen() = _state.update { it.copy(lessOpen = !it.lessOpen) }
+
+    /** Settings may have changed the hidden stops or the kinds shown less. */
+    fun reloadPrefs() {
+        val P = io.github.elija7580.publit.data.NearbyPrefs
+        _state.update { it.copy(hidden = P.hidden(prefs?.getString(P.HIDDEN_KEY, null)), less = P.less(prefs?.getString(P.LESS_KEY, null))) }
+    }
 
     private suspend fun showLastBoard() {
         if (_state.value.groups.isNotEmpty()) return

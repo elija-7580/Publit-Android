@@ -60,3 +60,12 @@ object GetOffWatch {
         else -> L10n.f("Get off at %@ in %lld stops.", exit, stopsLeft)
     }
 }
+
+/**
+ * A vehicle's whole trip (TripScreen) cut to end at [stop], for "Remind me to get off here" without a planned
+ * route (wish #43, iOS `GetOffReminder.ride(_:endingAt:)`). The live arrival there counts.
+ */
+fun Leg.endingAt(stop: Place): Leg {
+    val end = stop.arrival ?: stop.departure ?: endTime
+    return copy(to = stop, endTime = end, scheduledEndTime = stop.scheduledArrival ?: stop.scheduledDeparture ?: end, intermediateStops = null)
+}

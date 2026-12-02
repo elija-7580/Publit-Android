@@ -87,6 +87,8 @@ import io.github.elija7580.publit.data.PlaceRole
 import io.github.elija7580.publit.data.SavedPlace
 
 const val START_TAB_KEY = "startTab"
+/** Wish #44: whether the tab bar shows Tickets (on by default). */
+const val TAB_TICKETS_KEY = "tabBarTickets"
 const val ONBOARDING_DONE_KEY = "onboardingDone"
 private const val REPOSITORY = "https://github.com/elija-7580/Publit-Android"
 
@@ -99,7 +101,7 @@ fun PublitAppIcon(size: Dp) {
 
 /** Settings (SettingsView on iOS), the parts that exist on Android so far. */
 @Composable
-fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSupport: () -> Unit = {}, onStory: () -> Unit = {}, onAccount: () -> Unit = {}, onBack: () -> Unit) {
+fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSupport: () -> Unit = {}, onStory: () -> Unit = {}, onAccount: () -> Unit = {}, onTickets: () -> Unit = {}, onBack: () -> Unit) {
     val ink = LocalInk.current
     val context = LocalContext.current
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -178,6 +180,17 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                                         SegmentedButtonDefaults.itemShape(i, 2)) { Text(t) }
                                 }
                             }
+                        }
+                    }
+                }
+                // Wish #44: people without tickets in Publit leave the Tickets tab out.
+                item {
+                    var ticketsTab by remember { mutableStateOf(prefs.getBoolean(TAB_TICKETS_KEY, true)) }
+                    Group(L10n.t("Tab bar"), listOf(L10n.t("Without the tab, your tickets are in Settings → Tickets."))) {
+                        SwitchRow(L10n.t("Tickets tab"), ticketsTab) { ticketsTab = it; prefs.edit().putBoolean(TAB_TICKETS_KEY, it).apply() }
+                        if (!ticketsTab) {
+                            Line()
+                            LinkRow(L10n.t("Tickets")) { onTickets() }
                         }
                     }
                 }
@@ -397,7 +410,7 @@ private fun CategoryRow(c: SettingsCategory, onClick: () -> Unit) {
 
 /** The pages of Settings (SettingsCategory on iOS) and the settings on each, by their words on screen, for the search. */
 enum class SettingsCategory(private val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, private val settings: List<String>) {
-    GENERAL("General", Icons.Filled.Settings, listOf("Start screen")),
+    GENERAL("General", Icons.Filled.Settings, listOf("Start screen", "Tickets tab")),
     TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     MAP("Map", Icons.Filled.Map, listOf("Nearby", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),

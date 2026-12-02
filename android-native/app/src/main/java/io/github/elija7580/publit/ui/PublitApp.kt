@@ -76,12 +76,16 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.clickable
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.ModeFilter
+import io.github.elija7580.publit.data.ModeGroup
 import io.github.elija7580.publit.data.Reach
 import io.github.elija7580.publit.location.LocationAccess
 import kotlinx.coroutines.delay
@@ -193,10 +197,22 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         val openTrip = { t: TripTarget -> tripTarget = t; nav.navigate("trip") }
         // Each open trip screen keeps its own trip: a stop's departures opened from a trip can open another trip, and back returns to the first.
         val tripTargets = remember { mutableMapOf<String, TripTarget>() }
-        val tabs = listOf(
+        // Wish #44: the Tickets tab can be left out (Settings → General); a ticket opened from outside still shows it.
+        var showsTicketsTab by remember { mutableStateOf(prefs.getBoolean(TAB_TICKETS_KEY, true)) }
+        val tabListener = remember {
+            android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
+                if (key == TAB_TICKETS_KEY) showsTicketsTab = p.getBoolean(TAB_TICKETS_KEY, true)
+            }
+        }
+        androidx.compose.runtime.DisposableEffect(prefs) {
+            prefs.registerOnSharedPreferenceChangeListener(tabListener)
+            onDispose { prefs.unregisterOnSharedPreferenceChangeListener(tabListener) }
+        }
+        val tabs = listOfNotNull(
             Triple("nearby", L10n.t("Nearby"), androidx.compose.material.icons.Icons.Filled.NearMe),
             Triple("plan", L10n.t("Plan"), androidx.compose.material.icons.Icons.Filled.Route),
-            Triple("tickets", L10n.t("Tickets"), androidx.compose.material.icons.Icons.Filled.ConfirmationNumber),
+            Triple("tickets", L10n.t("Tickets"), androidx.compose.material.icons.Icons.Filled.ConfirmationNumber)
+                .takeIf { showsTicketsTab || tab == "tickets" },
             Triple("saved", L10n.t("Saved"), androidx.compose.material.icons.Icons.Filled.Star),
         )
         androidx.compose.material3.Scaffold(
@@ -342,7 +358,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onSearch = { plan.route(Endpoint.At(r.fromName, r.from), Endpoint.At(r.toName, r.to)); openPlan() },
                         onStarted = { t -> nav.navigate("savedtrip?id=${t.id}") })
                 }
-                composable("settings") { SettingsScreen(prefs, onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") }, onStory = { storyOpen = true }, onAccount = { nav.navigate("account") }) { nav.popBackStack() } }
+                composable("settings") { SettingsScreen(prefs, onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") }, onStory = { storyOpen = true }, onAccount = { nav.navigate("account") }, onTickets = { tab = "tickets" }) { nav.popBackStack() } }
                 composable("account") { AccountScreen { nav.popBackStack() } }
                 composable("accountticket?id={id}") { e -> AccountTicketScreen(e.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
                 composable("wishes") { WishesScreen(prefs) { nav.popBackStack() } }
@@ -556,13 +572,28 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
         val ink = LocalInk.current
         Text(L10n.t("Couldn't refresh. Times may be out of date."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
     }
-    items(state.groups, key = { it.id }) { group ->
+    val (main, folded) = state.shown
+    val stopCard: @Composable (io.github.elija7580.publit.data.StopGroup, Boolean) -> Unit = { group, nearest ->
         val ink = LocalInk.current
         Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
             Column {
-                Row(Modifier.tourTarget(if (group.id == state.groups.first().id) TourTarget.DEPARTURES else null), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.tourTarget(if (nearest) TourTarget.DEPARTURES else null), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).clickable { onOpenStop(group) }) {
-                        StationHeader(group, nearest = group.id == state.groups.first().id)
+                        StationHeader(group, nearest = nearest)
+                    }
+                    // Wishes #38 and #39: hide the stop, or show a kind of transport less.
+                    var menu by remember { mutableStateOf(false) }
+                    Box {
+                        androidx.compose.material3.IconButton(onClick = { menu = true }) {
+                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.MoreVert, L10n.t("More"))
+                        }
+                        androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            io.github.elija7580.publit.data.NearbyPrefs.kinds(group).filter { it !in state.less && it != ModeGroup.OTHER }.forEach { kind ->
+                                androidx.compose.material3.DropdownMenuItem(text = { Text(L10n.f("Show %@ less", kind.title)) },
+                                    onClick = { menu = false; vm.setLess(state.less + kind) })
+                            }
+                            androidx.compose.material3.DropdownMenuItem(text = { Text(L10n.t("Hide this stop")) }, onClick = { menu = false; vm.hide(group) })
+                        }
                     }
                     // The arrow plans a route there from here, now.
                     androidx.compose.material3.IconButton(onClick = { onRoute(group.name, group.coordinate) }, modifier = Modifier.padding(end = 8.dp)) {
@@ -579,6 +610,26 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                     modifier = Modifier.fillMaxWidth().clickable { onOpenStop(group) }.padding(16.dp))
             }
         }
+    }
+    items(main, key = { it.id }) { group -> stopCard(group, group.id == main.first().id) }
+    // Wish #39: stops served only by kinds shown less, folded into one row below the others.
+    if (folded.isNotEmpty()) {
+        item("lessRow") {
+            val ink = LocalInk.current
+            Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+                Column {
+                    Row(Modifier.fillMaxWidth().clickable { vm.toggleLessOpen() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.Icon(if (state.lessOpen) androidx.compose.material.icons.Icons.Filled.ExpandMore else androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(L10n.f("%lld more stops: %@", folded.size, ModeGroup.entries.filter { it in state.less }.joinToString(", ") { it.title }),
+                            fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    }
+                    HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
+                    Text(L10n.t("Show normally"), fontSize = 14.sp, modifier = Modifier.fillMaxWidth().clickable { vm.setLess(emptySet()) }.padding(16.dp))
+                }
+            }
+        }
+        if (state.lessOpen) items(folded, key = { "less-" + it.id }) { group -> stopCard(group, false) }
     }
 }
 

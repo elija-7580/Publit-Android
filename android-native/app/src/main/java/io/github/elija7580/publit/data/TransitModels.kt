@@ -110,7 +110,8 @@ interface RouteStyled {
         }
 
     val lineColors: LineColors.Pair
-        get() = LineColors.resolve(routeColor, routeTextColor, ModeStyle.defaultHex(mode))
+        // Trains without an operator colour by their kind (wish #40): NS Sprinter and Intercity were the same orange as a delay.
+        get() = LineColors.resolve(routeColor, routeTextColor, ModeStyle.fallbackHex(this))
 }
 
 @Serializable
