@@ -1,6 +1,62 @@
 {
  "entries": [
   {
+   "build": 137,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "tram.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Already on board?",
+      "de": "Schon drin?",
+      "fr": "Déjà à bord ?",
+      "it": "Già a bordo?",
+      "es": "¿Ya vas a bordo?",
+      "pt-PT": "Já estás a bordo?",
+      "nl": "Zit je er al in?",
+      "pl": "Już jedziesz?",
+      "uk": "Вже в транспорті?",
+      "ro": "Ești deja în vehicul?",
+      "cs": "Už sedíš uvnitř?",
+      "sv": "Sitter du redan på?",
+      "el": "Είσαι ήδη μέσα;",
+      "hu": "Már a járművön ülsz?",
+      "tr": "Zaten araçta mısın?"
+     },
+     "text": {
+      "en": "Tap “I'm already on board” in Nearby, pick your tram, bus or train from the vehicles around you and go straight to “Where to?”.",
+      "de": "Tippe in Nearby auf „Ich sitze schon drin“, wähle deine Tram, deinen Bus oder Zug aus den Fahrzeugen um dich herum und gib gleich dein Ziel ein.",
+      "fr": "Touche « Je suis déjà à bord » dans À proximité, choisis ton tram, bus ou train parmi les véhicules autour de toi et indique tout de suite ta destination.",
+      "it": "Tocca «Sono già a bordo» in Vicino, scegli il tuo tram, bus o treno tra i mezzi intorno a te e inserisci subito la destinazione.",
+      "es": "Toca «Ya voy a bordo» en Cerca, elige tu tranvía, bus o tren entre los vehículos a tu alrededor y escribe tu destino al instante.",
+      "pt-PT": "Toca em «Já estou a bordo» em Perto, escolhe o teu elétrico, autocarro ou comboio entre os veículos à tua volta e indica logo o destino.",
+      "nl": "Tik in Dichtbij op ‘Ik zit er al in’, kies je tram, bus of trein uit de voertuigen om je heen en vul meteen je bestemming in.",
+      "pl": "Stuknij „Już jadę” w zakładce W pobliżu, wybierz swój tramwaj, autobus lub pociąg spośród pojazdów wokół i od razu wpisz cel.",
+      "uk": "Торкнись «Я вже в транспорті» в розділі Поруч, обери свій трамвай, автобус чи потяг серед транспорту навколо й одразу вкажи, куди їдеш.",
+      "ro": "Atinge „Sunt deja în vehicul” în În apropiere, alege tramvaiul, autobuzul sau trenul tău dintre vehiculele din jur și introdu direct destinația.",
+      "cs": "Klepni v Okolí na „Už sedím uvnitř“, vyber svou tramvaj, autobus nebo vlak z vozidel kolem a hned zadej cíl.",
+      "sv": "Tryck på ”Jag sitter redan på” i I närheten, välj din spårvagn, buss eller ditt tåg bland fordonen runt dig och ange direkt vart du ska.",
+      "el": "Πάτησε «Είμαι ήδη μέσα» στο Κοντά, διάλεξε το τραμ, το λεωφορείο ή το τρένο σου από τα οχήματα γύρω σου και γράψε αμέσως πού πας.",
+      "hu": "Koppints a Közelben „Már a járművön ülök” elemére, válaszd ki a villamosodat, buszodat vagy vonatodat a környező járművek közül, és add meg rögtön a célt.",
+      "tr": "Yakında bölümünde “Zaten araçtayım”a dokun, etrafındaki araçlardan tramvayını, otobüsünü veya trenini seç ve hemen nereye gittiğini yaz."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Nearby: new “I'm already on board”. It lists the vehicles within 400 m (nearest first, as on the live map); tapping one opens “Plan from this vehicle” straight at “Where to?”."
+    ],
+    "de": [
+     "Nearby: neu „Ich sitze schon drin“. Zeigt die Fahrzeuge im Umkreis von 400 m (nächstes zuerst, wie auf der Live-Karte); ein Tipp öffnet „Vom Fahrzeug aus planen“ direkt bei „Wohin?“."
+    ]
+   }
+  },
+  {
    "build": 136,
    "version": "1.2",
    "date": "2026-12-02",

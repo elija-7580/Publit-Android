@@ -4,6 +4,11 @@ Goal: Publit for Android as a native Kotlin + Jetpack Compose app, as light and 
 The iOS app (Swift, `Sources/Publit/`) is the reference; Android is ported feature by feature, not shared.
 The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the read-only iOS reference until porting is finished.
 
+## „I'm already on board“ / „Ich sitze schon drin“ (2026-12-02, iOS Build 137, Publit#326)
+- [x] `data/Aboard.kt` (Port von `Aboard.swift`): Fahrzeuge im Umkreis von 400 m aus `/map/trips` (Zoom 16, alle Arten, Positionen wie auf der Stationskarte), nächstes zuerst, höchstens 8. `ui/AboardScreen.kt`: Liste mit Linien-Badge, „Next stop: …“, „… away“, Verspätung; ein Tipp lädt die Fahrt (`OnBoardPlan.vehicleRide`) und öffnet „Plan from this vehicle“ (Route `onboard`, die Auswahl fällt aus dem Zurück-Stapel), dort öffnet sich die Ortssuche sofort.
+- Nearby: letzte Zeile der Karte „Where to now?“ (`nearbyBoard`, `onAboard`), auch im Karten-Layout. Anlass: Beta-Tester fand „Vom Fahrzeug aus planen“ nicht.
+- Texte aus dem iOS-Katalog (`upstream/IOS_COMMIT` = Head von Publit#326). What's new: Build 137 in `assets/ReleaseNotes.json`. Test `AboardTest` (Fälle aus `AboardTests.swift`). `versionName` unverändert. Nicht am Gerät getestet.
+
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
 - Port behaviour 1:1 from Swift; keep English string keys exactly as in Swift (`L10n.t("Nearby")`, `L10n.f("%lld min", n)`).
