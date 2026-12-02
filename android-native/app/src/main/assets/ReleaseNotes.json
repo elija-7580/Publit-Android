@@ -1,6 +1,62 @@
 {
  "entries": [
   {
+   "build": 138,
+   "version": "1.2",
+   "date": "2026-12-03",
+   "items": [
+    {
+     "symbol": "person.2.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "How full NS trains are",
+      "de": "Wie voll NS-Züge sind",
+      "fr": "Affluence des trains NS",
+      "it": "Quanto sono pieni i treni NS",
+      "es": "Cuán llenos van los trenes de NS",
+      "pt-PT": "Lotação dos comboios NS",
+      "nl": "Hoe vol NS-treinen zijn",
+      "pl": "Zapełnienie pociągów NS",
+      "uk": "Наскільки заповнені поїзди NS",
+      "ro": "Cât de pline sunt trenurile NS",
+      "cs": "Jak plné jsou vlaky NS",
+      "sv": "Hur fulla NS-tågen är",
+      "el": "Πόσο γεμάτα είναι τα τρένα της NS",
+      "hu": "Mennyire telt NS-vonatok",
+      "tr": "NS trenleri ne kadar dolu"
+     },
+     "text": {
+      "en": "In the Netherlands, each NS train in your route now shows whether you will find a seat and how many coaches it has.",
+      "de": "In den Niederlanden zeigt jeder NS-Zug in deiner Route jetzt, ob du einen Sitzplatz findest und wie viele Wagen er hat.",
+      "fr": "Aux Pays-Bas, chaque train NS de ton itinéraire indique désormais si tu trouveras une place assise et combien de voitures il compte.",
+      "it": "Nei Paesi Bassi ogni treno NS del tuo percorso ora mostra se troverai un posto a sedere e quante carrozze ha.",
+      "es": "En los Países Bajos, cada tren de NS de tu ruta muestra ahora si encontrarás asiento y cuántos coches lleva.",
+      "pt-PT": "Nos Países Baixos, cada comboio NS da tua rota mostra agora se vais encontrar lugar sentado e quantas carruagens tem.",
+      "nl": "In Nederland laat elke NS-trein in je route nu zien of je een zitplaats vindt en hoeveel bakken hij heeft.",
+      "pl": "W Holandii każdy pociąg NS na twojej trasie pokazuje teraz, czy znajdziesz miejsce siedzące i ile ma wagonów.",
+      "uk": "У Нідерландах кожен поїзд NS у твоєму маршруті тепер показує, чи знайдеш ти місце, і скільки в ньому вагонів.",
+      "ro": "În Țările de Jos, fiecare tren NS din ruta ta arată acum dacă vei găsi loc pe scaun și câte vagoane are.",
+      "cs": "V Nizozemsku teď každý vlak NS na tvé trase ukazuje, jestli najdeš místo k sezení a kolik má vozů.",
+      "sv": "I Nederländerna visar varje NS-tåg i din resa nu om du hittar en sittplats och hur många vagnar det har.",
+      "el": "Στην Ολλανδία κάθε τρένο της NS στη διαδρομή σου δείχνει πλέον αν θα βρεις θέση και πόσα βαγόνια έχει.",
+      "hu": "Hollandiában az útvonaladon minden NS-vonat mutatja, találsz-e ülőhelyet, és hány kocsiból áll.",
+      "tr": "Hollanda'da rotandaki her NS treni artık oturacak yer bulup bulamayacağını ve kaç vagonu olduğunu gösteriyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Netherlands: NS trains in routes and the live trip show expected crowding for your part of the ride (many seats, few seats, standing room) with train type and number of coaches, from NS' open forecast via NDOV (CC0), prepared daily on publit.eu."
+    ],
+    "de": [
+     "Niederlande: NS-Züge in Routen und in der Live-Fahrt zeigen die erwartete Auslastung für deinen Abschnitt (viele Plätze, wenige Plätze, Stehplätze) mit Zugtyp und Wagenzahl, aus der offenen NS-Prognose über NDOV (CC0), täglich auf publit.eu aufbereitet."
+    ]
+   }
+  },
+  {
    "build": 137,
    "version": "1.2",
    "date": "2026-12-02",
