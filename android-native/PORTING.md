@@ -40,7 +40,7 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 
 ## Planen ausgebaut (2026-12-02, iOS Publit#292)
 - [x] Schnellfilter über den Routen (`PlanQuickFilter`: Direkt, Wenig Fußweg, Stufenlos, Ohne Fernzüge, Ohne Fernbusse, Fahrrad mit), „Bike on board“ in den Routenoptionen (`RouteOptions.bikeAlong` → `requireBikeTransport`), „Return trip“ in der Route (`PlanViewModel.planReturn`). Test `PlanQuickFilterTest`.
-- [x] Vor der Suche gespeicherte Verbindungen; nach der Suche Kacheln Öffis/Zu Fuß/Rad/Auto statt „Other ways“; „Whole day“ (`DayOverview`, `DayOverviewScreen`). Preis stand in den Karten schon. Test `DayOverviewTest`.
+- [x] Vor der Suche gespeicherte Verbindungen; nach der Suche unter den Routen Kacheln Öffis/Zu Fuß/Rad/Auto statt „Other ways“; „Whole day“ (`DayOverview`, `DayOverviewScreen`). Preis stand in den Karten schon. Test `DayOverviewTest`.
 - [x] „Anywhere nearby“ (`AreaPlan`, Port von iOS `AreaPlan.swift`/Publit#223): Umkreis 1–10 km für Start oder Ziel, je eine Suche mit Auto und zu Fuß, Routen ab der ersten/bis zur letzten Haltestelle, Treffpunkt-Zeile zum Teilen. „Plan in sections“ (`SectionPlan`, `SectionPlanScreen`, vereinfachter Port von `SectionPlanModel`): Beide Kacheln stehen vor der Suche unter Via, danach unter den Routen (die erste Route bleibt im Bild). Orte der Reihe nach, bis vier Halte dazwischen mit Aufenthalt, je Abschnitt Öffis/zu Fuß/Rad/Auto und Auswahl, „Show route“ öffnet alles als eine Route. Noch ohne Verschieben, Aufteilen an Umstiegen und Ticket-Anker. Test `AreaSectionPlanTest`.
 - Texte: alle Schlüssel im iOS-Katalog von IOS_COMMIT, nur die Schnellfilter-/Tagesübersicht-Sätze in `tools/strings-android.json`. Nicht am Gerät getestet.
 
