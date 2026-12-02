@@ -86,7 +86,9 @@ data class Place(
 }
 
 @Serializable
-data class SegmentStop(val name: String, val stopId: String? = null, val lat: Double = 0.0, val lon: Double = 0.0)
+data class SegmentStop(val name: String, val stopId: String? = null, val lat: Double = 0.0, val lon: Double = 0.0,
+                       /** How big the station is (0…1, MOTIS): the zoomed-out city map names the biggest ones. */
+                       val importance: Double? = null)
 
 /** Line styling shared by departures and legs. */
 interface RouteStyled {

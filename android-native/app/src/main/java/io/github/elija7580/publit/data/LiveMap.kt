@@ -67,6 +67,9 @@ data class LiveVehicle(val id: String, val name: String, val mode: String, val c
 /** Part of a line's route, drawn once however many vehicles use it. */
 data class LineShape(val id: String, val mode: String, val colorHex: String, val points: List<LatLon>)
 
+/** A train or metro station on the zoomed-out city map: a dot on its lines, the biggest named (MapHub on iOS). */
+data class MapHub(val id: String, val name: String, val coordinate: LatLon, val importance: Double, val labeled: Boolean)
+
 /** The way one vehicle takes through the visible area, stop to stop. */
 class VehicleTrack(val id: String, val name: String, val mode: String, val colorHex: String, val realTime: Boolean, val pieces: List<Piece>) {
     class Piece(val departure: Instant, val arrival: Instant, val ruler: PolylineRuler, val toName: String, val delayMinutes: Int)
@@ -101,6 +104,74 @@ object LiveMap {
 
     class Snapshot(val shapes: List<LineShape>, val tracks: List<VehicleTrack>)
 
+    /**
+     * How much of the network the map shows at a zoom level (LiveMap.Tier on iOS). CITY: a city as a whole, like
+     * Apple Maps' transit view (wish 2.12.2026): metros and trains in colour, trams (and buses, closer in) as thin
+     * grey lines, the big stations named; only trains and metros move. OVERVIEW: trains only, as dots.
+     */
+    enum class Tier { DETAIL, CITY, OVERVIEW }
+
+    /** Zoomed out, trams and buses are a quiet grey web under the metro and train lines. */
+    const val CITY_GREY_HEX = "8E949C"
+    /** Zoomed out, trains without a colour of their own (most S-Bahn and regional trains) in one railway blue. */
+    const val RAIL_BLUE_HEX = "3F7BE0"
+
+    fun colorHex(routeColor: String?, mode: String, tier: Tier): String {
+        if (tier == Tier.DETAIL) return colorHex(routeColor, mode)
+        val group = ModeGroup.of(mode)
+        if (tier == Tier.CITY && !isRail(mode) && group != ModeGroup.SUBWAY) return CITY_GREY_HEX
+        val c = (routeColor ?: "").trim('#', ' ').uppercase()
+        if (c.length == 6 && c.all { it in "0123456789ABCDEF" }) return c
+        return if (group == ModeGroup.SUBURBAN || mode in setOf("REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "RAIL")) RAIL_BLUE_HEX else colorHex(routeColor, mode)
+    }
+
+    /** What a tier draws. */
+    fun shows(mode: String, tier: Tier, buses: Boolean) = when (tier) {
+        Tier.DETAIL -> true
+        Tier.OVERVIEW -> isRail(mode)
+        Tier.CITY -> when (ModeGroup.of(mode)) { ModeGroup.BUS -> buses && mode != "COACH"; ModeGroup.OTHER -> false; else -> true }
+    }
+
+    /** Vehicles a tier moves: in the city view only trains and metros. */
+    fun moves(mode: String, tier: Tier) = tier == Tier.DETAIL || isRail(mode) || (tier == Tier.CITY && ModeGroup.of(mode) == ModeGroup.SUBWAY)
+
+    /** Zoomed out: trains and metros thicker, trams and buses a fine web under them. */
+    fun thinWidth(mode: String) = when (ModeGroup.of(mode)) { ModeGroup.TRAIN, ModeGroup.SUBURBAN, ModeGroup.SUBWAY -> 2f; else -> 1f }
+
+    const val HUB_MERGE_METERS = 350.0
+    const val MAX_HUBS = 250
+    const val MAX_HUB_LABELS = 14
+
+    /**
+     * Train and metro stations of the city view, biggest first (LiveMap.hubs on iOS): each a dot, the biggest named
+     * when no bigger name is closer than a ninth of the map. The same station under two names within 350 m is one,
+     * with the shorter name ("Wien Hbf" rather than "Wien Hauptbahnhof").
+     */
+    fun hubs(segments: List<TripSegment>, filter: ModeFilter, spanMeters: Double): List<MapHub> {
+        val best = LinkedHashMap<String, SegmentStop>()
+        for (s in segments) {
+            if (s.mode in excluded || !filter.allows(s.mode) || !(isRail(s.mode) || ModeGroup.of(s.mode) == ModeGroup.SUBWAY)) continue
+            for (p in listOf(s.from, s.to)) if (p.lat in -90.0..90.0 && p.lon in -180.0..180.0) best.putIfAbsent(p.stopId ?: "${p.name}@${p.lat},${p.lon}", p)
+        }
+        val sorted = best.values.sortedWith(compareByDescending<SegmentStop> { it.importance ?: 0.0 }.thenBy { it.name })
+        val kept = ArrayList<Pair<SegmentStop, String>>()
+        for (p in sorted) {
+            val at = LatLon(p.lat, p.lon)
+            val i = kept.indexOfFirst { LatLon(it.first.lat, it.first.lon).distanceTo(at) < HUB_MERGE_METERS }
+            if (i >= 0) { if (p.name.length < kept[i].second.length && p.name.length >= 3) kept[i] = kept[i].first to p.name; continue }
+            kept += p to p.name
+            if (kept.size >= MAX_HUBS) break
+        }
+        val gap = maxOf(400.0, spanMeters / 9)
+        val named = ArrayList<LatLon>()
+        return kept.map { (stop, name) ->
+            val at = LatLon(stop.lat, stop.lon)
+            val free = named.size < MAX_HUB_LABELS && (stop.importance ?: 0.0) > 0 && named.none { it.distanceTo(at) < gap }
+            if (free) named += at
+            MapHub(stop.stopId ?: name, name, at, stop.importance ?: 0.0, free)
+        }
+    }
+
     fun colorHex(routeColor: String?, mode: String): String {
         val c = (routeColor ?: "").trim('#', ' ').uppercase()
         return if (c.length == 6 && c.all { it in "0123456789ABCDEF" }) c else ModeStyle.defaultHex(mode)
@@ -117,15 +188,16 @@ object LiveMap {
     /** Trains of every kind: what the zoomed-out map still shows. */
     fun isRail(mode: String) = ModeGroup.of(mode).let { it == ModeGroup.TRAIN || it == ModeGroup.SUBURBAN }
 
-    /** [overview]: zoomed out, only trains (iOS LiveMap.build). */
-    fun build(segments: List<TripSegment>, filter: ModeFilter, precision: Int, tolerance: Double, overview: Boolean = false): Snapshot {
+    /** [tier]: what the zoom level shows ([overview] = trains only); [buses]: in the city view, buses too (iOS LiveMap.build). */
+    fun build(segments: List<TripSegment>, filter: ModeFilter, precision: Int, tolerance: Double, overview: Boolean = false,
+              tier: Tier = if (overview) Tier.OVERVIEW else Tier.DETAIL, buses: Boolean = true): Snapshot {
         val shapes = LinkedHashMap<String, LineShape>()
         val pieces = HashMap<String, MutableList<VehicleTrack.Piece>>()
         val info = HashMap<String, VehicleTrack>()
         for (s in segments) {
-            if (s.mode in excluded || !filter.allows(s.mode) || s.arrival < s.departure || (overview && !isRail(s.mode))) continue
+            if (s.mode in excluded || !filter.allows(s.mode) || s.arrival < s.departure || !shows(s.mode, tier, buses)) continue
             val trip = s.trips.firstOrNull() ?: continue
-            val color = colorHex(s.routeColor, s.mode)
+            val color = colorHex(s.routeColor, s.mode, tier)
             val way = trackPoints(s, Polyline.decode(s.polyline, precision))
             // `distance` is the length of the whole trip (927 km for a Frecciarossa): only a hop without a shape whose
             // stops lie that far apart is left out, it would be a straight line across the country (iOS, Milan feedback).
@@ -134,6 +206,7 @@ object LiveMap {
             if (points.size < 2) continue
             val key = shapeKey(s, color, straight = !way.followsTracks)
             shapes.getOrPut(key) { LineShape(key, s.mode, color, points) }
+            if (!moves(s.mode, tier)) continue
             val delay = ((s.departure.epochSecond - s.scheduledDeparture.epochSecond) / 60.0).let { Math.round(it).toInt().coerceIn(-1440, 1440) }
             pieces.getOrPut(trip.tripId) { ArrayList() } += VehicleTrack.Piece(s.departure, s.arrival, PolylineRuler(points), s.to.name, delay)
             if (trip.tripId !in info) {
