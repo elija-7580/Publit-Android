@@ -77,8 +77,8 @@ class TransitousClient(
     /** Routes; `maxWalk` (s) to the first and from the last stop. `time` null = now. */
     suspend fun plan(from: LatLon, to: LatLon, time: java.time.Instant?, arriveBy: Boolean, maxWalk: Int = 1800,
                      pageCursor: String? = null, options: RouteOptions = RouteOptions(), fromStop: String? = null,
-                     via: PlanVia? = null): PlanResponse {
-        val q = mutableListOf(
+                     via: PlanVia? = null, area: AreaPlan.StreetLegs? = null): PlanResponse {
+        var q = mutableListOf(
             // A stop ID starts at the stop itself (planning from a vehicle: the router can board it there again).
             "fromPlace" to (fromStop ?: from.apiValue), "toPlace" to to.apiValue, "arriveBy" to arriveBy.toString(),
             "useRoutedTransfers" to "true", "maxPreTransitTime" to maxWalk.toString(), "withFares" to "true",
@@ -98,7 +98,9 @@ class TransitousClient(
         // "Arrive by" without slower direct rides: with them the server adds routes from the destination to the start
         // (Publit#188); `facing` below stays as a safety net.
         q += SmartRouting.queryItems(arriveBy)
-        val body = get("/api/v6/plan", q, if (time == null) 20 else 60, if (options.isSlowSearch) 45_000 else 20_000)
+        // "Anywhere nearby" (Publit#223): the area ends' street legs in place of the usual walk.
+        area?.let { q = AreaPlan.query(q, it).toMutableList() }
+        val body = get("/api/v6/plan", q, if (time == null) 20 else 60, if (options.isSlowSearch || area != null) 45_000 else 20_000)
         val res = off { json.decodeFromString(PlanResponse.serializer(), body).facing(from, to) }
         // Own tickets: rides they do not cover (an IC filed as plain RAIL, a train abroad) come out here;
         // so do long-distance trains by name with "Without long-distance trains".

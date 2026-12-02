@@ -60,7 +60,18 @@ data class PlanState(
     val appointment: io.github.elija7580.publit.data.CalendarAppointment? = null,
     /** A station the routes must pass through, with the time to stay there (wish #35, iOS PlanModel.via). */
     val via: io.github.elija7580.publit.data.PlanVia? = null,
+    /** "Anywhere nearby" (iOS PlanModel.fromRadiusKm / toRadiusKm, Publit#223): any stop within this many km will do. */
+    val fromRadiusKm: Int? = null,
+    val toRadiusKm: Int? = null,
+    /** The areas the routes on screen were found for (their meeting stops are shown under each route). */
+    val fromArea: io.github.elija7580.publit.data.AreaPlan.Area? = null,
+    val toArea: io.github.elija7580.publit.data.AreaPlan.Area? = null,
 ) {
+    val isAreaSearch: Boolean get() = fromRadiusKm != null || toRadiusKm != null
+    /** Where to be picked up (or dropped off) for this route, in an area search. */
+    fun meeting(it: Itinerary): io.github.elija7580.publit.data.AreaPlan.Meeting? =
+        toArea?.let { a -> io.github.elija7580.publit.data.AreaPlan.meeting(it, io.github.elija7580.publit.data.AreaPlan.Side.DESTINATION, a) }
+            ?: fromArea?.let { a -> io.github.elija7580.publit.data.AreaPlan.meeting(it, io.github.elija7580.publit.data.AreaPlan.Side.START, a) }
     /** Depart at, Arrive by or Last (the When switch on iOS). */
     val mode: io.github.elija7580.publit.data.TimeMode get() = when {
         lastConnection -> io.github.elija7580.publit.data.TimeMode.LAST
@@ -68,7 +79,7 @@ data class PlanState(
         else -> io.github.elija7580.publit.data.TimeMode.DEPART
     }
     /** The routes in the chosen order. */
-    val sorted: List<Itinerary> get() = options.sort.apply(routes, arriveBy)
+    val sorted: List<Itinerary> get() = if (fromArea != null || toArea != null) routes else options.sort.apply(routes, arriveBy)
 }
 
 data class Recent(val from: Endpoint, val to: Endpoint.At) {
@@ -93,10 +104,15 @@ class PlanViewModel(
     var lastFix: LatLon? = null
         private set
 
-    fun setFrom(e: Endpoint) { _state.update { it.copy(from = e) }; plan() }
-    fun setTo(e: Endpoint) { _state.update { it.copy(to = e, appointment = null) }; plan() }
+    fun setFrom(e: Endpoint) { _state.update { it.copy(from = e, fromRadiusKm = if (it.from == e) it.fromRadiusKm else null) }; plan() }
+    fun setTo(e: Endpoint) { _state.update { it.copy(to = e, appointment = null, toRadiusKm = if (it.to == e) it.toRadiusKm else null) }; plan() }
+    /** "Anywhere nearby": a radius (km) for the start or the destination, null = the exact place. */
+    fun setRadius(destination: Boolean, km: Int?) {
+        _state.update { if (destination) it.copy(toRadiusKm = km) else it.copy(fromRadiusKm = km) }
+        if (_state.value.searched) plan()
+    }
     /** Opens Plan with these endpoints (from a stop of a line: "Route here" / "Route from here"). */
-    fun route(from: Endpoint, to: Endpoint?) { _state.update { it.copy(from = from, to = to, opened = null, appointment = null) }; plan() }
+    fun route(from: Endpoint, to: Endpoint?) { _state.update { it.copy(from = from, to = to, opened = null, appointment = null, fromRadiusKm = null, toRadiusKm = null) }; plan() }
 
     /** A message in place of the routes (a calendar place that was not found). */
     fun showError(message: String) { _state.update { it.copy(loading = false, error = message, routes = emptyList(), searched = true) } }
@@ -128,7 +144,7 @@ class PlanViewModel(
     /** "Where to now?" from Nearby: Plan opens with the destination search. */
     val searchRequest = MutableStateFlow(0)
     fun requestSearch() { searchRequest.value++ }
-    fun swap() { _state.update { s -> s.copy(from = s.to ?: Endpoint.Here, to = s.from, appointment = null) }; plan() }
+    fun swap() { _state.update { s -> s.copy(from = s.to ?: Endpoint.Here, to = s.from, appointment = null, fromRadiusKm = s.toRadiusKm, toRadiusKm = s.fromRadiusKm) }; plan() }
     fun setTime(time: Instant?, arriveBy: Boolean) { _state.update { it.copy(time = time, arriveBy = arriveBy, lastConnection = false) }; plan() }
     /** "Last": the last connection tonight, from the same places. */
     fun setLastConnection(day: Instant? = null) { _state.update { it.copy(time = day, arriveBy = false, lastConnection = true) }; plan() }
@@ -149,6 +165,15 @@ class PlanViewModel(
     }
     fun open(it: Itinerary?) { _state.update { s -> s.copy(opened = it) } }
     /** Every connection of the searched day (iOS PlanModel.dayRoutes), with the same options and via station. */
+    /** One section of "Plan in sections": the ways from `from` to `to` leaving at `time` or later. */
+    suspend fun sectionRoutes(from: Endpoint, to: Endpoint, time: Instant, mode: io.github.elija7580.publit.data.SectionMode): List<Itinerary> {
+        val a = point(from) ?: return emptyList()
+        val b = point(to) ?: return emptyList()
+        val found = mode.streetMode?.let { client.streetRoutes(a, b, time, false, it) }
+            ?: client.plan(a, b, time, false, options = _state.value.options).itineraries
+        return io.github.elija7580.publit.data.SectionPlan.usable(found, time, mode)
+    }
+
     suspend fun dayRoutes(): List<Itinerary> {
         val s = _state.value
         val to = s.to ?: return emptyList()
@@ -163,7 +188,7 @@ class PlanViewModel(
     fun planReturn(outbound: Itinerary) {
         val s = _state.value
         val to = s.to ?: return
-        _state.update { it.copy(from = to, to = s.from, appointment = null, opened = null, time = outbound.endTime, arriveBy = false, lastConnection = false) }
+        _state.update { it.copy(from = to, to = s.from, appointment = null, opened = null, time = outbound.endTime, arriveBy = false, lastConnection = false, fromRadiusKm = s.toRadiusKm, toRadiusKm = s.fromRadiusKm) }
         plan()
     }
 
@@ -305,6 +330,8 @@ class PlanViewModel(
                     _state.update { it.copy(loading = false, error = L10n.t("Location is off. Choose a start point, or allow location access in Settings.")) }
                     return@launch
                 }
+                if (s.isAreaSearch) { areaSearch(s, a, b, qt, qa); return@launch }
+                _state.update { it.copy(fromArea = null, toArea = null) }
                 // Longer walks only when nothing is found (as Reach.walkSteps on iOS).
                 var found = emptyList<Itinerary>()
                 var res: io.github.elija7580.publit.data.PlanResponse? = null
@@ -387,6 +414,31 @@ class PlanViewModel(
                 log.note("plan error ${e.javaClass.simpleName}")
                 _state.update { it.copy(loading = false, error = e.message ?: e.javaClass.simpleName) }
             }
+        }
+    }
+
+    /** "Anywhere nearby" (iOS PlanModel.areaSearch): driving and walking searches side by side, the street legs on
+     *  the area sides dropped, best first; no paging, no comparisons. One failing search leaves the other's routes. */
+    private suspend fun areaSearch(s: PlanState, a: LatLon, b: LatLon, time: Instant?, arriveBy: Boolean) {
+        val start = s.fromRadiusKm?.let { io.github.elija7580.publit.data.AreaPlan.Area(a, it) }
+        val end = s.toRadiusKm?.let { io.github.elija7580.publit.data.AreaPlan.Area(b, it) }
+        val results = kotlinx.coroutines.coroutineScope {
+            io.github.elija7580.publit.data.AreaPlan.searches(start, end).map { legs ->
+                async { runCatching { client.plan(a, b, time, arriveBy, options = s.options, area = legs).itineraries } }
+            }.map { it.await() }
+        }
+        val lists = results.mapNotNull { it.getOrNull() }
+        if (lists.isEmpty()) {
+            val e = results.firstNotNullOfOrNull { it.exceptionOrNull() }
+            if (e is CancellationException) throw e
+            _state.update { it.copy(loading = false, error = e?.message ?: L10n.t("No connections found.")) }
+            return
+        }
+        val found = io.github.elija7580.publit.data.AreaPlan.merge(lists, start, end, arriveBy)
+        _state.update {
+            it.copy(loading = false, routes = found, fromArea = start, toArea = end, nextCursor = null, previousCursor = null, street = emptyList(),
+                badges = emptyMap(), walkOnly = null,
+                error = if (found.isEmpty()) L10n.t("No stop in this area has a connection. Try a larger radius.") else null)
         }
     }
 

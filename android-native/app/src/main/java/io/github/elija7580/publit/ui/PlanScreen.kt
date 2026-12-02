@@ -9,6 +9,9 @@ import kotlin.math.roundToInt
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Tram
@@ -117,6 +120,8 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
     var comparing by remember { mutableStateOf(false) }
     // Every connection of the day (iOS DayOverviewView).
     var dayView by remember { mutableStateOf(false) }
+    // Plan in sections (iOS SectionPlanView): places in order, a way to travel and a stay for each.
+    var sections by remember { mutableStateOf(false) }
     LaunchedEffect(state.routes.isEmpty()) { if (state.routes.isEmpty()) { comparing = false; dayView = false } }
     val searchRequest by vm.searchRequest.collectAsStateWithLifecycle()
     var handled by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(searchRequest) }
@@ -148,8 +153,9 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
         comparing && state.routes.isNotEmpty() -> RoutesMapScreen(state.sorted,
             recommended = state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key,
             title = state.to?.title ?: L10n.t("Routes"), onBack = { comparing = false }) { r -> comparing = false; vm.open(r) }
+        sections -> SectionPlanScreen(vm, state.from, state.to, saved, onBack = { sections = false }) { r -> sections = false; vm.open(r) }
         else -> PlanForm(state, vm, onPick = { searching = it }, onOptions = { options = true }, onSettings = onSettings, pinned = pinned, favorites = favorites, saved = saved,
-            onMap = { comparing = true }, onDay = { dayView = true })
+            onMap = { comparing = true }, onDay = { dayView = true }, onSections = { sections = true })
     }
 }
 
@@ -157,7 +163,7 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
 @Composable
 private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Unit, onOptions: () -> Unit, onSettings: () -> Unit, pinned: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(),
                      favorites: io.github.elija7580.publit.data.FavoritesStore? = null, saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(),
-                     onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null) {
+                     onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null, onSections: () -> Unit = {}) {
     val ink = LocalInk.current
     val timelines = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean("showTimelines", true)
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -192,6 +198,8 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         }
         // A station in between, with the time to stay there (wish #35, iOS PlanView.viaRow).
         item("via") { ViaRow(state, vm) { onPick(Field.VIA) } }
+        // "Anywhere nearby" and "Plan in sections" (iOS PlanOptionsTiles, Publit#223 / #144).
+        item("planTiles") { PlanExtraTiles(state, vm, onSections) }
         item("when") { PlanWhen(state, vm) }
         // One clear search key under From, To and the time, full width, as in the ÖBB app (UX feedback 2026-11-03).
         // Picking a place still searches right away; the key searches again with the current settings.
@@ -1217,6 +1225,19 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                     leave = state.from == Endpoint.Here && state.time == null && !state.lastConnection, day = if (inTimeOrder) null else label,
                     dayTint = tint) { vm.open(r) }
             }
+            // Area search (Publit#223): the stop to be picked up at, shared in one tap (iOS AreaMeetingRow).
+            state.meeting(r)?.let { m -> item("meet-" + r.routeKey) {
+                val place = (if (m.side == io.github.elija7580.publit.data.AreaPlan.Side.START) state.from.title else state.to?.title) ?: ""
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(io.github.elija7580.publit.data.AreaPlan.line(m, place), color = ink.muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    IconButton(onClick = {
+                        val text = io.github.elija7580.publit.data.AreaPlan.shareText(m, place)
+                        ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND)
+                            .setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text), null))
+                    }) { Icon(Icons.Filled.Share, L10n.t(if (m.side == io.github.elija7580.publit.data.AreaPlan.Side.START) "Share drop-off stop" else "Share pick-up stop")) }
+                }
+            } }
         }
         if (!modeTiles && state.street.isNotEmpty()) item("street") {
             Text(L10n.t("Other ways").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
@@ -1348,6 +1369,56 @@ private fun ModeTile(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
         Column(Modifier.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Icon(icon, null, Modifier.size(18.dp))
             Text(time, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
+    }
+}
+
+/**
+ * Two tiles under Via (iOS PlanOptionsTiles): "Anywhere nearby" (a radius for start and destination, Publit#223)
+ * and "Plan in sections" (stops in between, each section its own way, Publit#144).
+ */
+@Composable
+private fun PlanExtraTiles(state: PlanState, vm: PlanViewModel, onSections: () -> Unit) {
+    val ink = LocalInk.current
+    var choosing by remember { mutableStateOf(false) }
+    val summary = when {
+        state.fromRadiusKm == null && state.toRadiusKm == null -> L10n.t("Exact place")
+        state.fromRadiusKm == null -> L10n.f("Destination: %lld km", state.toRadiusKm!!)
+        state.toRadiusKm == null -> L10n.f("Start: %lld km", state.fromRadiusKm!!)
+        else -> L10n.f("Start: %lld km", state.fromRadiusKm!!) + " · " + L10n.f("Destination: %lld km", state.toRadiusKm!!)
+    }
+    Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ExtraTile(L10n.t("Anywhere nearby"), summary, state.isAreaSearch, Modifier.weight(1f)) { choosing = true }
+        ExtraTile(L10n.t("Plan in sections"), L10n.t("Stop in between"), false, Modifier.weight(1f), onClick = onSections)
+    }
+    if (choosing) androidx.compose.material3.AlertDialog(onDismissRequest = { choosing = false },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = { choosing = false }) { Text(L10n.t("Done")) } },
+        title = { Text(L10n.t("Anywhere nearby")) },
+        text = {
+            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+                listOf(true to L10n.t("Destination"), false to L10n.t("Start")).forEach { (destination, title) ->
+                    Text(title.uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+                    val current = if (destination) state.toRadiusKm else state.fromRadiusKm
+                    (listOf<Int?>(null) + io.github.elija7580.publit.data.AreaPlan.radiusChoices).forEach { km ->
+                        Row(Modifier.fillMaxWidth().clickable(enabled = !destination || state.to != null) { vm.setRadius(destination, km) }.padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(km?.let { L10n.f("Within %lld km", it) } ?: L10n.t("Exact place"), modifier = Modifier.weight(1f))
+                            if (km == current) Icon(Icons.Filled.Check, null, tint = ink.ink, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+            }
+        })
+}
+
+@Composable
+private fun ExtraTile(title: String, value: String, active: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val ink = LocalInk.current
+    Surface(onClick = onClick, shape = RoundedCornerShape(14.dp), color = ink.fill, modifier = modifier,
+        border = if (active) androidx.compose.foundation.BorderStroke(1.5.dp, ink.ink) else null) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Text(title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(value, color = if (active) ink.ink else ink.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
