@@ -90,6 +90,12 @@ data class TourStep(val id: String, val tab: String?, val kind: Kind, val target
     enum class Kind { SPOTLIGHT, LOCATION, LIVE, DONE }
 
     companion object {
+        /**
+         * The steps of one tour (TourStep.steps on iOS). With the Tickets tab switched off in Settings (wish #44)
+         * its step is left out: the tour would otherwise bring back the tab the person has put away (Publit#301).
+         */
+        fun steps(showsTickets: Boolean): List<TourStep> = if (showsTickets) all else all.filter { it.tab != "tickets" }
+
         val all = listOf(
             TourStep("location", "nearby", Kind.LOCATION, null, "Nearby", "Departures where you are",
                 "Publit uses your location to show what leaves nearby and to plan from here. It is only sent with a search, never stored or shared.", null),
@@ -116,7 +122,9 @@ data class TourStep(val id: String, val tab: String?, val kind: Kind, val target
 /** Runs the guided tour over the app (TourGuide on iOS): the step, the tab it needs and where the marked elements are. */
 object TourGuide {
     const val DONE_KEY = "tourDone"
-    val steps = TourStep.all
+    /** Set at the start of each tour, so a tour taken again from Settings follows the tab bar of that moment. */
+    var steps by mutableStateOf(TourStep.all)
+        private set
     var index by mutableStateOf<Int?>(null)
         private set
     /** Where the marked elements are (root coordinates, px), while a tour runs. */
@@ -133,7 +141,7 @@ object TourGuide {
     val active: Boolean get() = index != null
     val step: TourStep? get() = index?.let { steps[it] }
 
-    fun start() { frames.clear(); frames.putAll(latest); go(0) }
+    fun start(showsTickets: Boolean = true) { steps = TourStep.steps(showsTickets); frames.clear(); frames.putAll(latest); go(0) }
     fun next() { val i = index ?: return; if (i + 1 < steps.size) go(i + 1) else finish() }
     fun back() { val i = index ?: return; if (i > 0) go(i - 1) }
 

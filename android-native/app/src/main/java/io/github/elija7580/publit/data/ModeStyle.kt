@@ -45,6 +45,32 @@ object ModeStyle {
         else -> L10n.t("Train")
     }
 
+    /**
+     * How a stretch without a line is covered (ModeStyle.streetMove on iOS). Its sentence follows from this:
+     * every such stretch used to say "Walk to …", also under the symbol of a bicycle or a car (Publit#308).
+     * Android's legs carry no hired vehicle, so the mode alone decides: a RENTAL stretch is ridden.
+     */
+    enum class StreetMove { WALK, CYCLE, DRIVE, RIDE }
+
+    fun streetMove(mode: String): StreetMove = when (mode) {
+        "BIKE" -> StreetMove.CYCLE
+        "CAR", "CAR_PARKING", "CAR_DROPOFF", "HGV" -> StreetMove.DRIVE
+        "RENTAL" -> StreetMove.RIDE
+        else -> StreetMove.WALK
+    }
+
+    /** "Walk to Karlsplatz", "Cycle to Karlsplatz", "Drive to Karlsplatz", "Ride to Karlsplatz". */
+    fun goTo(target: String, mode: String): String = when (streetMove(mode)) {
+        StreetMove.WALK -> L10n.f("Walk to %@", target)
+        StreetMove.CYCLE -> L10n.f("Cycle to %@", target)
+        StreetMove.DRIVE -> L10n.f("Drive to %@", target)
+        StreetMove.RIDE -> L10n.f("Ride to %@", target)
+    }
+
+    /** The stretch with how long it takes: "Walk 5 min", otherwise the vehicle, "Bike 12 min", "Car 4 min". */
+    fun streetText(mode: String, duration: String): String =
+        if (streetMove(mode) == StreetMove.WALK) L10n.f("Walk %@", duration) else "${label(mode)} $duration"
+
     /** How far a train goes, from its category ("Intercity", "IC 3037", "ICE 615", "Sprinter"), for its colour when the feed has none (wish #40). */
     enum class RailTier { HIGH_SPEED, INTERCITY, NIGHT, REGIONAL }
 

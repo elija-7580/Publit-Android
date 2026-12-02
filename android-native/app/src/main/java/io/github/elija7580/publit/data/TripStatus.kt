@@ -57,7 +57,7 @@ data class TripStatus(val phase: Phase, val nextEvent: Instant, val headline: St
                     mins < 60 && countdown -> L10n.f("Leave in %lld min", mins)
                     else -> L10n.f("Leave at %@", Fmt.time(it.startTime, tz))
                 }
-                val det = transit.firstOrNull()?.let(::describe) ?: L10n.f("Walk %@", Fmt.duration(it.duration))
+                val det = transit.firstOrNull()?.let(::describe) ?: ModeStyle.streetText(it.legs.maxByOrNull { l -> l.duration }?.mode ?: "WALK", Fmt.duration(it.duration))
                 return TripStatus(Phase.BEFORE_LEAVING, it.startTime, head, det, delay)
             }
             val i = it.legs.indexOfFirst { l -> now < l.endTime }
@@ -74,9 +74,9 @@ data class TripStatus(val phase: Phase, val nextEvent: Instant, val headline: St
             }
             it.legs.drop(i + 1).firstOrNull { l -> l.isTransit }?.let { next ->
                 return TripStatus(if (i == 0) Phase.WALKING else Phase.TRANSFER, next.startTime,
-                    L10n.f("Walk to %@", next.from.name), describe(next), next.delayMinutes)
+                    ModeStyle.goTo(next.from.name, leg.mode), describe(next), next.delayMinutes)
             }
-            return TripStatus(Phase.WALKING, it.endTime, L10n.f("Walk to %@", last?.to?.name ?: L10n.t("destination")),
+            return TripStatus(Phase.WALKING, it.endTime, ModeStyle.goTo(last?.to?.name ?: L10n.t("destination"), leg.mode),
                 L10n.f("Arrive %@", Fmt.time(it.endTime, last?.to?.tz)), 0)
         }
 

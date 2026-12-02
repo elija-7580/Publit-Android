@@ -198,7 +198,9 @@ fun TicketLinksCard(it: Itinerary) {
 /** The calendar app's "New event" screen, prefilled (CalendarText on iOS; no permission needed). */
 private fun openCalendar(ctx: Context, trip: SavedTrip) {
     val lines = trip.itinerary.transitLegs.map { it.lineName }
-    val title = if (lines.isEmpty()) L10n.f("Walk to %@", trip.toName) else "${trip.toName} (${lines.joinToString(", ")})"
+    // A trip without a line is named after its longest stretch: "Cycle to …", not "Walk to …" for a bike ride.
+    val way = trip.itinerary.legs.maxByOrNull { it.duration }?.mode ?: "WALK"
+    val title = if (lines.isEmpty()) io.github.elija7580.publit.data.ModeStyle.goTo(trip.toName, way) else "${trip.toName} (${lines.joinToString(", ")})"
     val notes = trip.itinerary.transitLegs.joinToString("\n") { leg ->
         buildString {
             append(Fmt.time(leg.startTime, leg.from.tz)).append(' ').append(leg.lineName)
