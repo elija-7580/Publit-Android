@@ -1,6 +1,7 @@
 package io.github.elija7580.publit.ui
 
 import android.content.Intent
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -249,6 +250,46 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     Group(L10n.t("Nearby"), footer = listOf(L10n.t("The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list."))) {
                         SwitchRow(L10n.t("Map"), nearbyMap) { nearbyMap = it; prefs.edit().putBoolean(NEARBY_MAP_KEY, it).apply() }
                     }
+                    // Wish #41: the nearby widget by station, both directions of a street stop together.
+                    var byStation by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.widget.NearbyWidget.BY_STATION_KEY, false)) }
+                    val widgetScope = androidx.compose.runtime.rememberCoroutineScope()
+                    Spacer(Modifier.height(12.dp))
+                    Group(L10n.t("Departures nearby")) {
+                        SwitchRow(L10n.t("Both directions together"), byStation) {
+                            byStation = it; prefs.edit().putBoolean(io.github.elija7580.publit.widget.NearbyWidget.BY_STATION_KEY, it).apply()
+                            widgetScope.launch { runCatching { io.github.elija7580.publit.widget.NearbyWidget.refreshAll(context) } }
+                        }
+                    }
+                    // Wishes #38/#39: kinds shown less and stops hidden for good, on this device only.
+                    var less by remember { mutableStateOf(prefs.getString(io.github.elija7580.publit.data.NearbyPrefs.LESS_KEY, null)) }
+                    var hiddenRaw by remember { mutableStateOf(prefs.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_KEY, null)) }
+                    Spacer(Modifier.height(12.dp))
+                    Group(L10n.t("Show less in Nearby"), footer = listOf(L10n.t("Stops served only by these move below the others, folded into one row. Routes still use them."))) {
+                        val kinds = io.github.elija7580.publit.data.ModeGroup.entries.filter { it != io.github.elija7580.publit.data.ModeGroup.OTHER }
+                        kinds.forEachIndexed { i, kind ->
+                            if (i > 0) Line()
+                            val set = io.github.elija7580.publit.data.NearbyPrefs.less(less)
+                            SwitchRow(kind.title, kind in set) { on ->
+                                val next = io.github.elija7580.publit.data.NearbyPrefs.encodeLess(if (on) set + kind else set - kind)
+                                less = next; prefs.edit().putString(io.github.elija7580.publit.data.NearbyPrefs.LESS_KEY, next).apply()
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    val hidden = io.github.elija7580.publit.data.NearbyPrefs.hidden(hiddenRaw)
+                    Group(L10n.t("Hidden stops"), footer = if (hidden.isEmpty()) emptyList() else listOf(L10n.t("Hidden from Nearby only. Search, the map and routes still use them."))) {
+                        if (hidden.isEmpty()) Text(L10n.t("No hidden stops. Hide one from its menu in Nearby (touch and hold the stop)."), fontSize = 13.sp, color = LocalInk.current.muted, modifier = Modifier.padding(16.dp))
+                        hidden.forEachIndexed { i, stop ->
+                            if (i > 0) Line()
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(stop.name, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                                androidx.compose.material3.TextButton(onClick = {
+                                    val next = io.github.elija7580.publit.data.NearbyPrefs.removing(stop.id, hiddenRaw)
+                                    hiddenRaw = next; prefs.edit().putString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_KEY, next).apply()
+                                }) { Text(L10n.t("Show again")) }
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(12.dp))
                     Group(L10n.t("Map")) {
                         Text(L10n.t("Open directions in"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp))
@@ -412,7 +453,7 @@ private fun CategoryRow(c: SettingsCategory, onClick: () -> Unit) {
 enum class SettingsCategory(private val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, private val settings: List<String>) {
     GENERAL("General", Icons.Filled.Settings, listOf("Start screen", "Tickets tab")),
     TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
-    MAP("Map", Icons.Filled.Map, listOf("Nearby", "Open directions in")),
+    MAP("Map", Icons.Filled.Map, listOf("Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
     DATA("Data", Icons.Filled.Storage, listOf("Live data from more operators", "Live data sources", "Export my data")),
     DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Share diagnostics", "Report a problem", "Delete diagnostics")),

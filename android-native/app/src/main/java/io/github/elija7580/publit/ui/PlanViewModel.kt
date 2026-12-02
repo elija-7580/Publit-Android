@@ -228,6 +228,9 @@ class PlanViewModel(
     }
 
     /** A change no longer works: an earlier way that still catches the same connection (CatchEarlier). */
+    /** Wish #45: the search for the same connection at another time. */
+    val shiftSearch: io.github.elija7580.publit.data.RouteShift.Search get() = io.github.elija7580.publit.data.RouteShift.search(client)
+
     suspend fun catchEarlier(route: Itinerary): io.github.elija7580.publit.data.CatchEarlier.Rescue? {
         // Via a station: the earlier way is planned without it and could miss it.
         if (_state.value.via != null) return null

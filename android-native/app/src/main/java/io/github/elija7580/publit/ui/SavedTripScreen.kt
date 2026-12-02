@@ -115,6 +115,16 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
         failedAt = failedAt, loading = loading, onRefresh = { scope.launch { store.trip(tripId)?.let { t -> load(t) } } },
         onPlanFromVehicle = onPlanFromVehicle); return }
     if (details && !openedOnDetails) androidx.activity.compose.BackHandler { details = false }
+    // Wish #45: the same connection at another time opens as a new route over this one, to save or start.
+    var shifted by remember(tripId) { mutableStateOf<io.github.elija7580.publit.data.Itinerary?>(null) }
+    val search = remember(client) { io.github.elija7580.publit.data.RouteShift.search(client) }
+    shifted?.let { moved ->
+        androidx.activity.compose.BackHandler { shifted = null }
+        ItineraryDetail(moved, { shifted = null }, title = trip.toName, tickets = { ConnectionTickets(moved) },
+            shift = search, onShifted = { shifted = it },
+            bar = { TripActionBar(store, moved, trip.fromName, trip.toName) { } })
+        return
+    }
     ItineraryDetail(trip.itinerary, { if (details && !openedOnDetails) details = false else onBack() }, title = trip.toName,
         top = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -128,6 +138,7 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
                 tickets(trip)
             }
         },
+        shift = search, onShifted = { shifted = it },
         bar = { TripActionBar(store, trip.itinerary, trip.fromName, trip.toName) { } })
 }
 

@@ -1,6 +1,156 @@
 {
  "entries": [
   {
+   "build": 132,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "slider.horizontal.3",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Nearby your way",
+      "de": "„In der Nähe“ nach deinem Geschmack",
+      "fr": "À proximité à votre façon",
+      "it": "Vicino a modo tuo",
+      "es": "Cerca a tu manera",
+      "pt-PT": "Perto à tua maneira",
+      "nl": "Dichtbij zoals jij wilt",
+      "pl": "W pobliżu po twojemu",
+      "uk": "«Поруч» по-вашому",
+      "ro": "Aproape, cum vrei tu",
+      "cs": "Okolí podle vás",
+      "sv": "Nära på ditt sätt",
+      "el": "Κοντά όπως θέλεις",
+      "hu": "Közelben, ahogy szeretnéd",
+      "tr": "Yakında, istediğin gibi"
+     },
+     "text": {
+      "en": "Hide a stop for good, fold buses below the trains, and leave out the Tickets tab if you don't need it.",
+      "de": "Blende eine Haltestelle dauerhaft aus, klapp Busse unter die Bahnen und lass den Tickets-Tab weg, wenn du ihn nicht brauchst.",
+      "fr": "Masquez un arrêt pour de bon, repliez les bus sous les trains et retirez l'onglet Billets si vous n'en avez pas besoin.",
+      "it": "Nascondi una fermata per sempre, raccogli i bus sotto i treni e togli la scheda Biglietti se non ti serve.",
+      "es": "Oculta una parada para siempre, pliega los autobuses bajo los trenes y quita la pestaña Billetes si no la necesitas.",
+      "pt-PT": "Oculta uma paragem de vez, recolhe os autocarros abaixo dos comboios e tira o separador Bilhetes se não precisares.",
+      "nl": "Verberg een halte voorgoed, vouw bussen onder de treinen en laat het tabblad Tickets weg als je het niet nodig hebt.",
+      "pl": "Ukryj przystanek na stałe, zwiń autobusy pod pociągami i usuń kartę Bilety, jeśli jej nie potrzebujesz.",
+      "uk": "Приховайте зупинку назавжди, згорніть автобуси під потягами й приберіть вкладку «Квитки», якщо вона не потрібна.",
+      "ro": "Ascunde o stație definitiv, strânge autobuzele sub trenuri și scoate fila Bilete dacă nu ai nevoie de ea.",
+      "cs": "Skryjte zastávku natrvalo, sbalte autobusy pod vlaky a odeberte kartu Jízdenky, pokud ji nepotřebujete.",
+      "sv": "Dölj en hållplats för gott, fäll ihop bussar under tågen och ta bort fliken Biljetter om du inte behöver den.",
+      "el": "Κρύψε μια στάση μόνιμα, μάζεψε τα λεωφορεία κάτω από τα τρένα και βγάλε την καρτέλα Εισιτήρια αν δεν τη χρειάζεσαι.",
+      "hu": "Rejts el egy megállót végleg, csukd a buszokat a vonatok alá, és vedd ki a Jegyek lapot, ha nem kell.",
+      "tr": "Bir durağı kalıcı olarak gizle, otobüsleri trenlerin altına katla ve gerekmiyorsa Biletler sekmesini kaldır."
+     }
+    },
+    {
+     "symbol": "clock.arrow.2.circlepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Same connection, another time",
+      "de": "Gleiche Verbindung, andere Zeit",
+      "fr": "Même trajet, autre horaire",
+      "it": "Stesso collegamento, altro orario",
+      "es": "Misma conexión, otra hora",
+      "pt-PT": "Mesma ligação, outra hora",
+      "nl": "Zelfde verbinding, andere tijd",
+      "pl": "To samo połączenie, inna godzina",
+      "uk": "Те саме сполучення, інший час",
+      "ro": "Aceeași legătură, altă oră",
+      "cs": "Stejné spojení, jiný čas",
+      "sv": "Samma resa, annan tid",
+      "el": "Ίδια σύνδεση, άλλη ώρα",
+      "hu": "Ugyanaz a kapcsolat, más időben",
+      "tr": "Aynı bağlantı, başka saat"
+     },
+     "text": {
+      "en": "A route you built leg by leg moves one departure earlier or later and keeps its lines.",
+      "de": "Eine Route, die du Teilstrecke für Teilstrecke gebaut hast, rückt eine Abfahrt früher oder später und behält ihre Linien.",
+      "fr": "Un itinéraire construit étape par étape avance ou recule d'un départ et garde ses lignes.",
+      "it": "Un percorso costruito tratta per tratta si sposta di una partenza prima o dopo e mantiene le sue linee.",
+      "es": "Una ruta que armaste tramo a tramo se mueve una salida antes o después y mantiene sus líneas.",
+      "pt-PT": "Uma rota construída troço a troço passa uma partida mais cedo ou mais tarde e mantém as linhas.",
+      "nl": "Een route die je stap voor stap hebt gebouwd schuift één vertrek eerder of later en houdt zijn lijnen.",
+      "pl": "Trasa zbudowana odcinek po odcinku przesuwa się o jeden odjazd wcześniej lub później i zachowuje linie.",
+      "uk": "Маршрут, складений частина за частиною, зсувається на рейс раніше чи пізніше й зберігає лінії.",
+      "ro": "O rută construită pe tronsoane se mută cu o plecare mai devreme sau mai târziu și își păstrează liniile.",
+      "cs": "Trasa sestavená úsek po úseku se posune o spoj dříve nebo později a zachová linky.",
+      "sv": "En resa du byggt del för del flyttas en avgång tidigare eller senare och behåller sina linjer.",
+      "el": "Μια διαδρομή που έφτιαξες κομμάτι-κομμάτι μετακινείται μία αναχώρηση νωρίτερα ή αργότερα και κρατά τις γραμμές της.",
+      "hu": "A szakaszonként összerakott útvonal egy indulással korábbra vagy későbbre kerül, a járatok maradnak.",
+      "tr": "Parça parça kurduğun rota, hatlarını koruyarak bir sefer öne veya arkaya kayar."
+     }
+    },
+    {
+     "symbol": "bell.badge",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Get-off alert on any ride",
+      "de": "Ausstiegsalarm bei jeder Fahrt",
+      "fr": "Alerte de descente sur tout trajet",
+      "it": "Avviso di discesa su ogni corsa",
+      "es": "Aviso de bajada en cualquier viaje",
+      "pt-PT": "Alerta de saída em qualquer viagem",
+      "nl": "Uitstapalarm bij elke rit",
+      "pl": "Alarm wysiadania na każdej trasie",
+      "uk": "Сигнал виходу в будь-якій поїздці",
+      "ro": "Alertă de coborâre la orice cursă",
+      "cs": "Upozornění na výstup při každé jízdě",
+      "sv": "Avstigningslarm på varje resa",
+      "el": "Ειδοποίηση αποβίβασης σε κάθε διαδρομή",
+      "hu": "Leszállási jelzés minden útra",
+      "tr": "Her yolculukta inme uyarısı"
+     },
+     "text": {
+      "en": "Open a departure, tap your stop and Publit reminds you to get off, also read out by VoiceOver.",
+      "de": "Öffne eine Abfahrt, tippe auf deine Haltestelle, und Publit erinnert dich ans Aussteigen, auch mit VoiceOver.",
+      "fr": "Ouvrez un départ, touchez votre arrêt et Publit vous rappelle de descendre, aussi avec VoiceOver.",
+      "it": "Apri una partenza, tocca la tua fermata e Publit ti ricorda di scendere, anche con VoiceOver.",
+      "es": "Abre una salida, toca tu parada y Publit te avisa para bajar, también con VoiceOver.",
+      "pt-PT": "Abre uma partida, toca na tua paragem e o Publit lembra-te de sair, também com o VoiceOver.",
+      "nl": "Open een vertrek, tik op je halte en Publit herinnert je eraan uit te stappen, ook met VoiceOver.",
+      "pl": "Otwórz odjazd, stuknij swój przystanek, a Publit przypomni o wysiadaniu, także z VoiceOver.",
+      "uk": "Відкрийте рейс, торкніться своєї зупинки, і Publit нагадає вийти, також із VoiceOver.",
+      "ro": "Deschide o plecare, atinge stația ta și Publit îți amintește să cobori, și cu VoiceOver.",
+      "cs": "Otevřete spoj, klepněte na svou zastávku a Publit vám připomene vystoupit, i s VoiceOverem.",
+      "sv": "Öppna en avgång, tryck på din hållplats så påminner Publit dig att kliva av, även med VoiceOver.",
+      "el": "Άνοιξε μια αναχώρηση, πάτησε τη στάση σου και το Publit σού θυμίζει να κατέβεις, και με VoiceOver.",
+      "hu": "Nyiss meg egy indulást, koppints a megállódra, és a Publit szól, hogy szállj le, VoiceOverrel is.",
+      "tr": "Bir kalkışı aç, durağına dokun; Publit inmeni hatırlatır, VoiceOver ile de."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Nearby: hide a stop for good (touch and hold it); Settings → Stations lists hidden stops.",
+     "Nearby: show a kind of transport less, e.g. buses; their stops fold into one row below the others.",
+     "Settings → General: the Tickets tab can be left out of the tab bar.",
+     "Routes built leg by leg and saved trips: the same lines one departure earlier or later.",
+     "Departures: \"Remind me to get off here\" on every stop of a ride, announced by VoiceOver.",
+     "Widget \"Departures nearby\": both directions of a stop together, and stops to leave out.",
+     "Trains without their own colour are coloured by kind (Intercity blue, regional teal); orange is left for delays."
+    ],
+    "de": [
+     "In der Nähe: Haltestelle dauerhaft ausblenden (lange drücken); Einstellungen → Stationen listet ausgeblendete.",
+     "In der Nähe: eine Verkehrsart weniger zeigen, etwa Busse; ihre Haltestellen klappen in eine Zeile unter den anderen.",
+     "Einstellungen → Allgemein: Der Tickets-Tab lässt sich aus der Tableiste nehmen.",
+     "Selbst gebaute Routen und gespeicherte Fahrten: dieselben Linien eine Abfahrt früher oder später.",
+     "Abfahrten: „Hier ans Aussteigen erinnern“ an jeder Haltestelle einer Fahrt, mit VoiceOver-Ansage.",
+     "Widget „Abfahrten in der Nähe“: beide Richtungen einer Haltestelle zusammen und Haltestellen weglassen.",
+     "Züge ohne eigene Farbe sind nach Art eingefärbt (Intercity blau, Regionalzug petrol); Orange bleibt für Verspätungen."
+    ]
+   }
+  },
+  {
    "build": 130,
    "version": "1.2",
    "date": "2026-12-02",

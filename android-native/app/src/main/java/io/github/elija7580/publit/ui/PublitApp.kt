@@ -80,6 +80,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.elija7580.publit.core.Fmt
@@ -578,11 +579,11 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
         Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
             Column {
                 Row(Modifier.tourTarget(if (nearest) TourTarget.DEPARTURES else null), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f).clickable { onOpenStop(group) }) {
+                    // Wishes #38 and #39: hide the stop, or show a kind of transport less (⋮ or touch and hold).
+                    var menu by remember { mutableStateOf(false) }
+                    Column(Modifier.weight(1f).combinedClickable(onLongClick = { menu = true }, onClick = { onOpenStop(group) })) {
                         StationHeader(group, nearest = nearest)
                     }
-                    // Wishes #38 and #39: hide the stop, or show a kind of transport less.
-                    var menu by remember { mutableStateOf(false) }
                     Box {
                         androidx.compose.material3.IconButton(onClick = { menu = true }) {
                             androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.MoreVert, L10n.t("More"))
