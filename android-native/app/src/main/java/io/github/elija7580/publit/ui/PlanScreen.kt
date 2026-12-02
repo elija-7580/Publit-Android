@@ -1168,17 +1168,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                 }
             }
         }
-        // Transit next to walking, cycling and driving the whole way, each with its time (iOS PlanModeTiles).
-        if (modeTiles && state.street.isNotEmpty()) item("modeTiles") {
-            val best = state.routes.filter { r -> !r.isDirect && !r.isCancelled }.minOfOrNull { r -> r.duration }
-            Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ModeTile(Icons.Filled.Tram, L10n.t("Transit"), best, selected = true, modifier = Modifier.weight(1f), onClick = null)
-                state.street.forEach { c ->
-                    ModeTile(when (c.mode) { "BIKE" -> Icons.AutoMirrored.Filled.DirectionsBike; "CAR" -> Icons.Filled.DirectionsCar; else -> Icons.AutoMirrored.Filled.DirectionsWalk },
-                        L10n.t(when (c.mode) { "BIKE" -> "Bike"; "CAR" -> "Car"; else -> "Walk" }), c.duration, selected = false, modifier = Modifier.weight(1f)) { vm.open(c.itinerary) }
-                }
-            }
-        }
         // One-tap filters right above the routes (iOS PlanQuickFilters).
         if (state.searched) item("quickFilters") { QuickFilters(state.options) { vm.setOptions(it) } }
         when {
@@ -1241,6 +1230,18 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                     }) { Icon(Icons.Filled.Share, L10n.t(if (m.side == io.github.elija7580.publit.data.AreaPlan.Side.START) "Share drop-off stop" else "Share pick-up stop")) }
                 }
             } }
+        }
+        // Transit next to walking, cycling and driving the whole way, each with its time (iOS PlanModeTiles),
+        // under the routes so the first route stays in view after a search.
+        if (modeTiles && state.street.isNotEmpty()) item("modeTiles") {
+            val best = state.routes.filter { r -> !r.isDirect && !r.isCancelled }.minOfOrNull { r -> r.duration }
+            Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ModeTile(Icons.Filled.Tram, L10n.t("Transit"), best, selected = true, modifier = Modifier.weight(1f), onClick = null)
+                state.street.forEach { c ->
+                    ModeTile(when (c.mode) { "BIKE" -> Icons.AutoMirrored.Filled.DirectionsBike; "CAR" -> Icons.Filled.DirectionsCar; else -> Icons.AutoMirrored.Filled.DirectionsWalk },
+                        L10n.t(when (c.mode) { "BIKE" -> "Bike"; "CAR" -> "Car"; else -> "Walk" }), c.duration, selected = false, modifier = Modifier.weight(1f)) { vm.open(c.itinerary) }
+                }
+            }
         }
         if (!modeTiles && state.street.isNotEmpty()) item("street") {
             Text(L10n.t("Other ways").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
