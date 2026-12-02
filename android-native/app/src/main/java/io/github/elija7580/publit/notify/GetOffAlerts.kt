@@ -122,6 +122,8 @@ class GetOffService : Service(), LocationListener {
             runCatching { GetOffAlerts.handle(this, location, trip!!) }
             // Wrong vehicle or past the stop (Publit#273): from the same fixes, only while they follow the trip for the alert.
             runCatching { RideWatch.handle(this, location, trip!!) }
+            // Caught an earlier or later run of the same line: the trip follows it (Publit#306).
+            runCatching { RunSwitchWatch.handle(this, location, trip!!) }
         }
         // Learn from my trips and change alerts on foot (on the device only).
         if (TripLearningSession.wantsTracking(trip)) runCatching { TripLearningSession.handle(this, location, trip!!) }

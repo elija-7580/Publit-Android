@@ -233,6 +233,7 @@ object TripSession {
         TripNotifications.endLive(ctx)
         io.github.elija7580.publit.notify.GetOffAlerts.forget(trip.id)
         io.github.elija7580.publit.notify.RideWatch.forget(trip.id)
+        io.github.elija7580.publit.notify.RunSwitchWatch.forget(trip.id)
     }
 
     fun forget(ctx: Context, store: TripStore, trip: SavedTrip) {
