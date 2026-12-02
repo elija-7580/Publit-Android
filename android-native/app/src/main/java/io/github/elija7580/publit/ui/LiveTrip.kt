@@ -131,9 +131,11 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
         fasterLook = if (found == null) "" to emptyList() else fasterKey to found
     }
     val fasterWays = if (fasterKey.isNotEmpty() && fasterLook.first == fasterKey) TripAlternative.faster(fasterLook.second, it, now) else emptyList()
-    // Each cue once: a short vibration, and the words when spoken directions are on.
+    // Each cue once: a short vibration, and the words: read out by TalkBack when it is on (Publit#300),
+    // otherwise spoken when spoken directions are on.
     val announced = remember { HashSet<String>() }
     val cue = if (index == live) TripGuide.cue(step, it, now, ride) else null
+    val cueView = androidx.compose.ui.platform.LocalView.current
     LaunchedEffect(cue?.key) {
         val c = cue ?: return@LaunchedEffect
         if (!announced.add(c.key)) return@LaunchedEffect
@@ -141,7 +143,14 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
             val v = ctx.getSystemService(android.os.Vibrator::class.java)
             v?.vibrate(android.os.VibrationEffect.createOneShot(if (c.kind == GuideCue.Kind.GET_OFF) 400 else 150, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
         }
-        if (voice) io.github.elija7580.publit.notify.GuideVoice.say(ctx, c.text)
+        val talkBack = ctx.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+            ?.let { m -> m.isEnabled && m.isTouchExplorationEnabled } == true
+        when (GuideCueSpeaker.choose(screenReaderRunning = talkBack, spokenDirections = voice)) {
+            // What is on screen when the live trip opens, TalkBack reads by itself.
+            GuideCueSpeaker.SCREEN_READER -> if (announced.size > 1) cueView.announceForAccessibility(c.text)
+            GuideCueSpeaker.GUIDE_VOICE -> io.github.elija7580.publit.notify.GuideVoice.say(ctx, c.text)
+            GuideCueSpeaker.NOBODY -> {}
+        }
     }
     // At the destination the trip ends by itself.
     val finished = steps[live].kind == GuideStep.Kind.ARRIVE && TripGuide.isFinished(it, now, here)
