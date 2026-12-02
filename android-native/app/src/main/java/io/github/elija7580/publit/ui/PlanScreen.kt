@@ -1,5 +1,8 @@
 package io.github.elija7580.publit.ui
 
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.StarBorder
@@ -148,7 +151,8 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
         opened != null && change != null -> RouteChangeScreen(vm, opened, change!!, onBack = { change = null }) { built -> change = null; vm.open(built) }
         opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, state.from.title, state.to?.title ?: "") },
             onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
-            onReturnTrip = if (opened.isDirect) null else ({ vm.planReturn(opened) })) }
+            onReturnTrip = if (opened.isDirect) null else ({ vm.planReturn(opened) }),
+            shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
         dayView && state.to != null -> DayOverviewScreen(vm, state.from.title + " → " + (state.to?.title ?: ""), onBack = { dayView = false }) { r -> vm.open(r) }
         comparing && state.routes.isNotEmpty() -> RoutesMapScreen(state.sorted,
             recommended = state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key,
@@ -414,7 +418,9 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                     onChange: ((LegChange) -> Unit)? = null,
                     findEarlier: (suspend (Itinerary) -> io.github.elija7580.publit.data.CatchEarlier.Rescue?)? = null,
                     onOpen: ((Itinerary) -> Unit)? = null,
-                    onReturnTrip: (() -> Unit)? = null) {
+                    onReturnTrip: (() -> Unit)? = null,
+                    shift: io.github.elija7580.publit.data.RouteShift.Search? = null,
+                    onShifted: ((Itinerary) -> Unit)? = null) {
     val ink = LocalInk.current
     // A broken or unlikely change before the trip has started: an earlier way to the same connection (iOS build 109).
     var earlier by remember(it.routeKey) { mutableStateOf<io.github.elija7580.publit.data.CatchEarlier.Rescue?>(null) }
@@ -473,6 +479,10 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
             }
         }
         // The way back in one tap (Plan, iOS "Return trip"): start and destination swapped, from the arrival on.
+        // Wish #45: a route built leg by leg (or saved) moves to another departure, its lines kept.
+        if (shift != null && onShifted != null && io.github.elija7580.publit.data.RouteShift.canShift(it)) item("shift") {
+            ShiftRouteCard(it, shift, onShifted)
+        }
         if (onReturnTrip != null) item("return") {
             Column(Modifier.padding(horizontal = 12.dp)) {
                 Surface(onClick = onReturnTrip, shape = RoundedCornerShape(14.dp), color = ink.fill, modifier = Modifier.fillMaxWidth()) {
@@ -518,6 +528,46 @@ private fun FareCard(it: Itinerary, products: List<io.github.elija7580.publit.da
 }
 
 /** "Still catch REX 2814 · Leave 6 min earlier, at 7:35 · U1 at 7:39": opens that route (CatchEarlierRow on iOS). */
+/** "Same connection, another time" (ShiftRouteSection on iOS): the same lines one departure earlier or later. */
+@Composable
+private fun ShiftRouteCard(route: Itinerary, search: io.github.elija7580.publit.data.RouteShift.Search, onShifted: (Itinerary) -> Unit) {
+    val ink = LocalInk.current
+    val view = androidx.compose.ui.platform.LocalView.current
+    val scope = rememberCoroutineScope()
+    var busy by remember(route.routeKey) { mutableStateOf<io.github.elija7580.publit.data.RouteShift.Direction?>(null) }
+    var note by remember(route.routeKey) { mutableStateOf<String?>(null) }
+    fun go(d: io.github.elija7580.publit.data.RouteShift.Direction) {
+        busy = d; note = null
+        scope.launch {
+            val moved = try { io.github.elija7580.publit.data.RouteShift.shift(route, d, search) }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { note = L10n.t("The connection could not be loaded. Check your connection and try again."); null }
+            busy = null
+            if (moved != null) onShifted(moved)
+            else if (note == null) note = L10n.t(if (d == io.github.elija7580.publit.data.RouteShift.Direction.EARLIER) "No earlier departure with the same lines found." else "No later departure with the same lines found.")
+            note?.let { view.announceForAccessibility(it) }
+        }
+    }
+    Column(Modifier.padding(horizontal = 12.dp)) {
+        Text(L10n.t("Same connection, another time"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, bottom = 6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (d in io.github.elija7580.publit.data.RouteShift.Direction.entries) {
+                val earlier = d == io.github.elija7580.publit.data.RouteShift.Direction.EARLIER
+                Surface(onClick = { go(d) }, enabled = busy == null, shape = RoundedCornerShape(14.dp), color = ink.fill, modifier = Modifier.weight(1f)) {
+                    Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        if (busy == d) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        else Icon(if (earlier) Icons.AutoMirrored.Filled.KeyboardArrowLeft else Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(L10n.t(if (earlier) "Earlier" else "Later"), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+        Text(note ?: L10n.t("The same lines and changes, one departure earlier or later."), color = ink.muted, fontSize = 12.sp,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
+    }
+}
+
 @Composable
 private fun CatchEarlierCard(r: io.github.elija7580.publit.data.CatchEarlier.Rescue, onOpen: () -> Unit) {
     val ink = LocalInk.current
@@ -1304,7 +1354,8 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
         }
         opened != null && change != null -> RouteChangeScreen(vm, opened, change!!, onBack = { change = null }) { built -> change = null; vm.open(built) }
         opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, L10n.t("Current location"), state.to?.title ?: "") },
-            onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) }) }
+            onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
+            shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
         else -> {
             BackHandler(onBack = onBack)
             LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {

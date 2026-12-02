@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Lock
@@ -119,6 +120,8 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "chevron.up" to { Icons.Filled.KeyboardArrowUp },
     "clock" to { Icons.Filled.Schedule },
     "clock.arrow.circlepath" to { Icons.Filled.History },
+    "clock.arrow.2.circlepath" to { Icons.Filled.History },
+    "slider.horizontal" to { Icons.Filled.Tune },
     "calendar" to { Icons.Filled.Event },
     "moon" to { Icons.Filled.NightsStay },
     "bell" to { Icons.Filled.NotificationsActive },

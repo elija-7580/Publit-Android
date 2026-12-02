@@ -77,6 +77,9 @@ class NearbyWidget : GlanceAppWidget() {
         /** Saved stops this close (metres) go first (iOS `NearbyBoard.favoriteRadius`). */
         const val FAVORITE_RADIUS = 600.0
 
+        /** Both directions of a street stop together in the widget (wish #41, a widget option on iOS). */
+        const val BY_STATION_KEY = "nearbyWidgetByStation"
+
         suspend fun refreshAll(context: Context) = NearbyWidget().updateAll(context)
 
         /** Closest first, but saved stops within `FAVORITE_RADIUS` before all others (pure, unit-tested). */
@@ -131,7 +134,12 @@ class NearbyWidget : GlanceAppWidget() {
                     res = app.client.departures(here, r, 60)
                 }
                 val now = Instant.now()
-                val groups = StopGrouping.group(StopTime.upcoming(res.stopTimes, now), here)
+                // Wish #41: both directions of a street stop as one; wish #38: stops hidden in Nearby stay out here too.
+                val prefs = context.getSharedPreferences("publit", Context.MODE_PRIVATE)
+                val byStation = prefs.getBoolean(BY_STATION_KEY, false)
+                val hidden = io.github.elija7580.publit.data.NearbyPrefs.hidden(prefs.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_KEY, null))
+                val groups = io.github.elija7580.publit.data.NearbyPrefs.visible(
+                    StopGrouping.group(StopTime.upcoming(res.stopTimes, now), here, separatePoles = !byStation), hidden)
                 val list = JSONArray()
                 for ((g, fav) in ordered(groups, app.favorites.state.value.items).take(3)) {
                     val rows = JSONArray()

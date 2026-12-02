@@ -104,6 +104,7 @@ object TripNotifications {
     fun isGetOffSet(ctx: Context, leg: Leg) = pending(ctx).contains(getOffKey(leg))
 
     fun cancelGetOff(ctx: Context, it: Itinerary) = it.transitLegs.forEach { cancel(ctx, getOffKey(it)) }
+    fun cancelGetOff(ctx: Context, leg: Leg) = cancel(ctx, getOffKey(leg))
 
     /** A live refresh moved an arrival: a pending reminder moves with it. */
     fun followGetOff(ctx: Context, old: Itinerary, new: Itinerary, tripId: String) {

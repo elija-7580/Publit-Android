@@ -22,6 +22,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -62,6 +64,7 @@ import io.github.elija7580.publit.data.StopGrouping
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.TransitousClient
 import io.github.elija7580.publit.data.TripProgress
+import io.github.elija7580.publit.data.endingAt
 import androidx.compose.material.icons.filled.GpsFixed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -88,6 +91,31 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
     val now by produceState(Instant.now()) { while (true) { value = Instant.now(); delay(15_000) } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
+    // "Remind me to get off here" (wish #43): the stop it is set for and what was said about it.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val view = androidx.compose.ui.platform.LocalView.current
+    var getOffStop by remember { mutableStateOf<String?>(null) }
+    var getOffNote by remember { mutableStateOf<String?>(null) }
+    val askNotifications = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
+    fun remindToGetOff(ride: io.github.elija7580.publit.data.Leg, stop: Place) {
+        val N = io.github.elija7580.publit.notify.TripNotifications
+        val current = getOffStop
+        if (current != null) stops.firstOrNull { it.name == current }?.let { N.cancelGetOff(ctx, ride.endingAt(it)) }
+        getOffStop = null
+        if (current == stop.name) {
+            getOffNote = L10n.t("Reminder removed")
+        } else if (!N.allowed(ctx)) {
+            if (android.os.Build.VERSION.SDK_INT >= 33) askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            getOffNote = L10n.t("Notifications are off. Turn them on in Settings to get reminders.")
+        } else {
+            val at = N.scheduleGetOff(ctx, ride.endingAt(stop))
+            if (at == null) getOffNote = L10n.t("This stop is less than two minutes away.")
+            else { getOffStop = stop.name; getOffNote = L10n.f("We'll remind you at %@ to get off at %@.", Fmt.time(at, stop.tz ?: ride.to.tz), stop.name) }
+        }
+        // TalkBack users hear the result right away (the wish came from someone riding with a screen reader).
+        getOffNote?.let { view.announceForAccessibility(it) }
+    }
+
     LaunchedEffect(stopTime.tripId) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
@@ -101,6 +129,11 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                     stops = all
                     trip = fresh
                     error = null
+                    // A get-off reminder set here moves with the live arrival while the trip is open.
+                    val set = getOffStop
+                    if (set != null && leg != null) all.firstOrNull { it.name == set }?.let {
+                        io.github.elija7580.publit.notify.TripNotifications.scheduleGetOff(ctx, leg.endingAt(it))
+                    }
                 } catch (e: CancellationException) { throw e } catch (e: Exception) {
                     error = e.message ?: e.javaClass.simpleName
                 }
@@ -183,6 +216,17 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                         }
                     }
                 }
+                getOffNote?.let { n ->
+                    item("getOffNote") {
+                        Card {
+                            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(if (getOffStop != null) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsOff, null, Modifier.size(18.dp))
+                                Spacer(Modifier.size(10.dp))
+                                Text(n, fontSize = 14.sp)
+                            }
+                        }
+                    }
+                }
                 item("stopsTitle") {
                     Text(L10n.t("Stops"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 28.dp))
@@ -199,6 +243,11 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                                         onClick = { menu = false; onRoute(stopTime.place.copy(name = target.stationName), stop) })
                                     DropdownMenuItem(text = { Text(L10n.t("Route here")) }, onClick = { menu = false; onRoute(null, stop) })
                                     DropdownMenuItem(text = { Text(L10n.t("Route from here")) }, onClick = { menu = false; onRoute(stop, null) })
+                                    // Wish #43: on the bus without a planned trip, an alert before your stop.
+                                    val board = focus.minOrNull() ?: 0
+                                    if (i > board && !isPast(i, progress) && stop.cancelled != true)
+                                        DropdownMenuItem(text = { Text(if (getOffStop == stop.name) L10n.t("Reminder set") else L10n.t("Remind me to get off here")) },
+                                            onClick = { menu = false; remindToGetOff(leg, stop) })
                                     // The stop's own departure board; back returns to this trip (iOS Publit#130).
                                     if (onDepartures != null && stop.boardId != null)
                                         DropdownMenuItem(text = { Text(L10n.t("Departures")) }, onClick = { menu = false; onDepartures(stop) })

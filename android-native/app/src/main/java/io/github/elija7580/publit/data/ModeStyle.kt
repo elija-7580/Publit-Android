@@ -45,6 +45,40 @@ object ModeStyle {
         else -> L10n.t("Train")
     }
 
+    /** How far a train goes, from its category ("Intercity", "IC 3037", "ICE 615", "Sprinter"), for its colour when the feed has none (wish #40). */
+    enum class RailTier { HIGH_SPEED, INTERCITY, NIGHT, REGIONAL }
+
+    private val highSpeedCodes = setOf("ICE", "ECE", "RJ", "RJX", "TGV", "INOUI", "OUIGO", "FR", "FA", "AVE", "EST", "ES", "THA", "EUROSTAR", "RAILJET", "FRECCIAROSSA")
+    private val intercityCodes = setOf("IC", "ICD", "INTERCITY", "EC", "IR", "IRE", "INTERREGIO", "WB", "FLX", "FB", "ALVIA", "SC", "EX", "ICN", "ICL", "EIC", "TLK")
+    private val nightCodes = setOf("NJ", "EN", "NIGHTJET", "EURONIGHT")
+    private val railModes = setOf("HIGHSPEED_RAIL", "LONG_DISTANCE", "REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "NIGHT_RAIL", "RAIL")
+
+    /** The tier of a train from its mode and names; null off the rails and for S-Bahn (iOS `ModeStyle.railTier`). */
+    fun railTier(s: RouteStyled): RailTier? {
+        when (s.mode) {
+            "HIGHSPEED_RAIL" -> return RailTier.HIGH_SPEED
+            "NIGHT_RAIL" -> return RailTier.NIGHT
+        }
+        if (s.mode !in railModes) return null
+        for (value in listOf(s.routeShortName, s.displayName)) {
+            val v = TransitLabels.clean(value) ?: continue
+            val word = v.takeWhile { it.isLetter() }.uppercase()
+            if (word in highSpeedCodes) return RailTier.HIGH_SPEED
+            if (word in nightCodes) return RailTier.NIGHT
+            if (word in intercityCodes) return RailTier.INTERCITY
+        }
+        return if (s.mode == "LONG_DISTANCE") RailTier.INTERCITY else RailTier.REGIONAL
+    }
+
+    /** The colour for a line without its own: by train tier on the rails, else by mode. */
+    fun fallbackHex(s: RouteStyled): String = when (railTier(s)) {
+        RailTier.HIGH_SPEED -> "9E1B32"
+        RailTier.INTERCITY -> "1D3F8F"
+        RailTier.NIGHT -> "33308C"
+        RailTier.REGIONAL -> "17707F"
+        null -> defaultHex(s.mode)
+    }
+
     /** Fallback line colour when the feed has none. */
     fun defaultHex(mode: String): String = when (mode) {
         "BUS", "COACH", "FLEX" -> "2973CC"
@@ -52,13 +86,16 @@ object ModeStyle {
         "SUBWAY" -> "5940B3"
         "FERRY" -> "0D8CA6"
         "SUBURBAN", "METRO" -> "1A8C4D"
-        "HIGHSPEED_RAIL", "LONG_DISTANCE" -> "9E1B32"
+        "HIGHSPEED_RAIL" -> "9E1B32"
+        // Intercity blue (wish #40): long-distance trains are no longer the high-speed red.
+        "LONG_DISTANCE" -> "1D3F8F"
         "NIGHT_RAIL" -> "33308C"
         "FUNICULAR", "AERIAL_LIFT", "AREAL_LIFT", "CABLE_CAR" -> "A15C0F"
         "AIRPLANE" -> "1F6FA8"
         "ODM", "RIDE_SHARING" -> "7A3DB8"
         "WALK", "BIKE", "RENTAL", "CAR", "CAR_PARKING", "CAR_DROPOFF", "HGV" -> "8E8E93"
-        else -> "D0571B"
+        // Regional and other rail: teal, not orange, which stands for delays (wish #40).
+        else -> "17707F"
     }
 }
 
