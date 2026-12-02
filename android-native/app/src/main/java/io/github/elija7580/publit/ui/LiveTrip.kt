@@ -96,6 +96,9 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     // "Wrong vehicle?" / "Missed your stop?" from the ride watch (iOS RideCheckRow, Publit#273): replaces the general card.
     val rideNotices by io.github.elija7580.publit.notify.RideWatch.notices.collectAsState()
     val rideNotice = rideNotices[trip.id]
+    // Caught an earlier or later run than planned: the trip follows it now (iOS RunSwitchRow, Publit#306).
+    val runSwitches by io.github.elija7580.publit.notify.RunSwitchWatch.switched.collectAsState()
+    val runSwitch = io.github.elija7580.publit.notify.RunSwitchWatch.notice(runSwitches, trip.id, now)
     val wrongMessage = when {
         check == TripGuide.Check.OFF_ROUTE -> L10n.t("You seem to be off the route.")
         check == TripGuide.Check.MISSED -> L10n.t("Missed it?")
@@ -193,6 +196,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                 }
                 Spacer(Modifier.height(10.dp))
                 LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 32.dp)) {
+                    if (runSwitch != null) item("runswitch") { RunSwitchCard(store, trip, runSwitch) }
                     if (rideNotice != null) item("ridecheck") {
                         RideCheckCard(client, store, trip, rideNotice, here, onPlanFromVehicle)
                     } else if (wrongMessage != null) item("wrong") {
@@ -874,6 +878,23 @@ private fun FreshnessLine(f: LiveGlance.Freshness, loading: Boolean, onRefresh: 
         Text(text, color = tint, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (loading) CircularProgressIndicator(Modifier.size(12.dp), color = tint, strokeWidth = 2.dp)
         else if (f.isProblem) Icon(Icons.Filled.Refresh, null, tint = tint, modifier = Modifier.size(14.dp))
+    }
+}
+
+/** On the live trip: "On an earlier U1" after the trip followed the run you caught, with undo and OK (iOS RunSwitchRow). */
+@Composable
+private fun RunSwitchCard(store: TripStore, trip: SavedTrip, info: io.github.elija7580.publit.notify.RunSwitchWatch.Switched) {
+    val ink = LocalInk.current
+    val ctx = LocalContext.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(info.title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = ink.live, modifier = Modifier.padding(horizontal = 16.dp))
+        Text(info.message, color = ink.muted, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { io.github.elija7580.publit.notify.RunSwitchWatch.undo(ctx, store, trip.id) }, modifier = Modifier.weight(1f)) {
+                Text(L10n.t("Back to the planned connection"), color = ink.ink)
+            }
+            TextButton(onClick = { io.github.elija7580.publit.notify.RunSwitchWatch.dismiss(trip.id) }) { Text(L10n.t("OK"), color = ink.ink) }
+        }
     }
 }
 

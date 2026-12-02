@@ -100,6 +100,62 @@
    }
   },
   {
+   "build": 133,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "tram.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Caught an earlier train",
+      "de": "Früheren Zug erwischt",
+      "fr": "Un train plus tôt",
+      "it": "Preso un treno prima",
+      "es": "Tomaste un tren antes",
+      "pt-PT": "Apanhaste um comboio antes",
+      "nl": "Eerdere trein gehaald",
+      "pl": "Wcześniejszy pociąg",
+      "uk": "Встиг на раніший потяг",
+      "ro": "Ai prins un tren mai devreme",
+      "cs": "Stihl jsi dřívější vlak",
+      "sv": "Tidigare tåg",
+      "el": "Πρόλαβες νωρίτερο τρένο",
+      "hu": "Korábbi vonatot értél el",
+      "tr": "Daha erken trene bindin"
+     },
+     "text": {
+      "en": "If you board an earlier or later train, tram or U-Bahn of the same line, your live trip switches to it by itself.",
+      "de": "Steigst du in einen früheren oder späteren Zug, eine Straßenbahn oder U-Bahn derselben Linie, wechselt deine Live-Fahrt von selbst darauf.",
+      "fr": "Si tu montes dans un train, tram ou métro plus tôt ou plus tard de la même ligne, ton trajet en direct passe automatiquement dessus.",
+      "it": "Se sali su un treno, tram o metro precedente o successivo della stessa linea, il viaggio live passa da solo a quello.",
+      "es": "Si subes a un tren, tranvía o metro anterior o posterior de la misma línea, tu viaje en vivo cambia a él automáticamente.",
+      "pt-PT": "Se entrares num comboio, elétrico ou metro anterior ou posterior da mesma linha, a viagem ao vivo passa sozinha para ele.",
+      "nl": "Stap je in een eerdere of latere trein, tram of metro van dezelfde lijn, dan schakelt je live reis vanzelf om.",
+      "pl": "Gdy wsiądziesz do wcześniejszego lub późniejszego pociągu, tramwaju lub metra tej samej linii, podróż na żywo sama się przełączy.",
+      "uk": "Якщо ти сів у раніший чи пізніший потяг, трамвай або метро тієї ж лінії, поїздка наживо сама перемкнеться на нього.",
+      "ro": "Dacă urci într-un tren, tramvai sau metrou mai devreme sau mai târziu de pe aceeași linie, călătoria live trece singură pe el.",
+      "cs": "Když nastoupíš do dřívějšího nebo pozdějšího vlaku, tramvaje či metra stejné linky, živá cesta se na něj sama přepne.",
+      "sv": "Kliver du på ett tidigare eller senare tåg, spårvagn eller tunnelbana på samma linje byter din liveresa själv till den.",
+      "el": "Αν ανέβεις σε νωρίτερο ή αργότερο τρένο, τραμ ή μετρό της ίδιας γραμμής, η ζωντανή διαδρομή αλλάζει μόνη της.",
+      "hu": "Ha ugyanannak a vonalnak egy korábbi vagy későbbi vonatára, villamosára vagy metrójára szállsz, az élő utazás magától átvált rá.",
+      "tr": "Aynı hattın daha erken ya da geç bir trenine, tramvayına veya metrosuna binersen canlı yolculuğun kendiliğinden ona geçer."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Live trip: catching an earlier or later run of the same line is detected from your location, and the trip follows it (times, Live Activity, Watch), with an undo."
+    ],
+    "de": [
+     "Live-Fahrt: Ein früherer oder späterer Kurs derselben Linie wird am Standort erkannt, und die Fahrt folgt ihm (Zeiten, Live Activity, Uhr), mit Rückgängig."
+    ]
+   }
+  },
+  {
    "build": 132,
    "version": "1.2",
    "date": "2026-12-02",
