@@ -56,6 +56,8 @@ data class PlanState(
     /** Walking, cycling and driving the whole way, for comparison. */
     val street: List<io.github.elija7580.publit.data.StreetComparison> = emptyList(),
     val badges: Map<String, List<io.github.elija7580.publit.data.SmartRouting.Badge>> = emptyMap(),
+    /** Earlier departures that only wait longer at a change (LongerWait), by route key: how long and where. */
+    val waits: Map<String, io.github.elija7580.publit.data.LongerWait.Mark> = emptyMap(),
     /** The calendar event this search goes to (its title and "Leave by" above the routes). */
     val appointment: io.github.elija7580.publit.data.CalendarAppointment? = null,
     /** A station the routes must pass through, with the time to stay there (wish #35, iOS PlanModel.via). */
@@ -327,7 +329,7 @@ class PlanViewModel(
         pageTime = qt
         searchNo++
         search = viewModelScope.launch {
-            _state.update { it.copy(loading = true, error = null, routes = emptyList(), note = null, noteIsWalk = false, walkOnly = null, searched = true, street = emptyList(), badges = emptyMap()) }
+            _state.update { it.copy(loading = true, error = null, routes = emptyList(), note = null, noteIsWalk = false, walkOnly = null, searched = true, street = emptyList(), badges = emptyMap(), waits = emptyMap()) }
             try {
                 val a = point(s.from)
                 val b = point(to)
@@ -415,6 +417,7 @@ class PlanViewModel(
                         error = if (s.lastConnection && found.isEmpty() && fetched.isNotEmpty()) L10n.t("The last connection there has already left. Choose another day.")
                         else if (found.isEmpty() && (s.lastConnection || res?.direct.isNullOrEmpty())) (if (o.ownTickets.isNotEmpty()) L10n.t("No connection is fully covered by your tickets. Change them in Route options to see all.") else L10n.t("No connections found.")) else null)
                 }
+                addWaitingRoutes(found, a, qt, qa, s.via != null)
             } catch (e: CancellationException) { throw e } catch (e: Exception) {
                 log.note("plan error ${e.javaClass.simpleName}")
                 _state.update { it.copy(loading = false, error = e.message ?: e.javaClass.simpleName) }
@@ -462,6 +465,35 @@ class PlanViewModel(
         val l = io.github.elija7580.publit.data.LastConnection.last(routes) ?: return badges
         val last = io.github.elija7580.publit.data.SmartRouting.Badge.LAST_CONNECTION
         return badges + (l.routeKey to (listOf(last) + badges[l.routeKey].orEmpty().filter { it != last }))
+    }
+
+    /**
+     * Earlier departures the router leaves out because they only wait longer at a change (LongerWait, iOS build 132):
+     * listed after the routes, marked with the wait. Departure searches only (not Arrive by, Last, Park & Ride, via).
+     */
+    private fun addWaitingRoutes(listed: List<Itinerary>, from: LatLon, time: Instant?, arriveBy: Boolean, hasVia: Boolean) {
+        val opts = pageOptions ?: _state.value.options
+        if (arriveBy || hasVia || opts.firstMile == io.github.elija7580.publit.data.FirstMile.CAR || listed.isEmpty()) return
+        val no = searchNo
+        val walk = pageWalk ?: (opts.maxWalkMinutes * 60)
+        val earliest = maxOf(time ?: Instant.now(), Instant.now().minusSeconds(60))
+        viewModelScope.launch {
+            val extra = runCatching {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    io.github.elija7580.publit.data.LongerWait.search(listed, earliest) { out, ready ->
+                        client.plan(from, out.from.coordinate, ready, true, walk, options = opts).itineraries.filter { !it.isDetour }
+                    }
+                }
+            }.getOrDefault(emptyList())
+            if (no != searchNo || extra.isEmpty()) return@launch
+            _state.update { st ->
+                val known = st.routes.map { it.routeKey }.toHashSet()
+                val add = extra.filter { it.first.routeKey !in known }
+                if (add.isEmpty()) st
+                else st.copy(routes = st.routes.filter { it.isDirect } + (st.routes.filter { !it.isDirect } + add.map { it.first }).sortedBy { it.startTime },
+                    waits = st.waits + add.associate { it.first.routeKey to it.second })
+            }
+        }
     }
 
     fun later() = page(true)

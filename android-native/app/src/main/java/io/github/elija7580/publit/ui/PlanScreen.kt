@@ -68,6 +68,7 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.PinDrop
 import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -315,12 +316,14 @@ private fun EndpointRow(label: String, value: String, placeholder: Boolean = fal
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.data.SmartRouting.Badge>, reason: String?, timeStrip: Boolean = true, leave: Boolean = false, day: String? = null,
-                       dayTint: androidx.compose.ui.graphics.Color? = null, onClick: () -> Unit) {
+                       dayTint: androidx.compose.ui.graphics.Color? = null,
+                       wait: io.github.elija7580.publit.data.LongerWait.Mark? = null, onClick: () -> Unit) {
     val ink = LocalInk.current
     val tz = it.legs.firstOrNull()?.from?.tz
     // Already gone (loaded with "Earlier connections"): said, and the card steps back (iOS, Publit#256).
     val departed = it.startTime.isBefore(java.time.Instant.now().minusSeconds(60))
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).alpha(if (departed) 0.55f else 1f).clickable(onClick = onClick), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+    // An earlier departure that only waits longer (LongerWait) steps back a little.
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).alpha(if (departed) 0.55f else if (wait != null) 0.8f else 1f).clickable(onClick = onClick), shape = RoundedCornerShape(14.dp), color = ink.surface) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (departed) Text(L10n.t("Departed"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ink.muted)
             // From your location, leaving now (GoNowView on iOS): when to set off is the first thing.
@@ -396,6 +399,13 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
                 tail.forEach { t -> append(" · "); append(t) }
             }, color = factColor, fontSize = 13.sp, maxLines = 1, softWrap = false,
                 modifier = Modifier.semantics { departure?.let { d -> contentDescription = (listOf(d.spoken) + tail).joinToString(", ") } })
+            }
+            // "Longer wait: 17 min at Marienplatz" (iOS RouteNoteLine with an hourglass).
+            if (wait != null && !it.isCancelled) Row(Modifier.fillMaxWidth().background(ink.muted.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+                .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.HourglassEmpty, null, Modifier.size(14.dp), tint = ink.muted)
+                Spacer(Modifier.width(6.dp))
+                Text(wait.text, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -1265,7 +1275,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                 RouteCard(r, state.badges[r.routeKey].orEmpty(),
                     if (r.routeKey == rec) io.github.elija7580.publit.data.SmartRouting.reason(r, state.routes) else null, timelines,
                     leave = state.from == Endpoint.Here && state.time == null && !state.lastConnection, day = if (inTimeOrder) null else label,
-                    dayTint = tint) { vm.open(r) }
+                    dayTint = tint, wait = state.waits[r.routeKey]) { vm.open(r) }
             }
             // Area search (Publit#223): the stop to be picked up at, shared in one tap (iOS AreaMeetingRow).
             state.meeting(r)?.let { m -> item("meet-" + r.routeKey) {

@@ -1,6 +1,105 @@
 {
  "entries": [
   {
+   "build": 134,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "tram",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Every tram, even with a wait",
+      "de": "Jede Bahn, auch mit Wartezeit",
+      "fr": "Chaque tram, même avec attente",
+      "it": "Ogni tram, anche con attesa",
+      "es": "Cada tranvía, aunque haya espera",
+      "pt-PT": "Cada elétrico, mesmo com espera",
+      "nl": "Elke tram, ook met wachttijd",
+      "pl": "Każdy tramwaj, także z czekaniem",
+      "uk": "Кожен трамвай, навіть з очікуванням",
+      "ro": "Fiecare tramvai, chiar și cu așteptare",
+      "cs": "Každá tramvaj, i s čekáním",
+      "sv": "Varje spårvagn, även med väntan",
+      "el": "Κάθε τραμ, ακόμη και με αναμονή",
+      "hu": "Minden villamos, várakozással is",
+      "tr": "Her tramvay, beklemeli olsa bile"
+     },
+     "text": {
+      "en": "Earlier departures that only wait longer at a change are now listed too, marked with the wait.",
+      "de": "Frühere Abfahrten, die beim Umstieg nur länger warten, stehen jetzt auch in der Liste, mit der Wartezeit markiert.",
+      "fr": "Les départs plus tôt qui attendent seulement plus longtemps à la correspondance sont désormais listés, avec l'attente indiquée.",
+      "it": "Le partenze precedenti che aspettano solo più a lungo al cambio ora compaiono anche, con l'attesa indicata.",
+      "es": "Las salidas anteriores que solo esperan más en el transbordo ahora también aparecen, marcadas con la espera.",
+      "pt-PT": "As partidas anteriores que só esperam mais no transbordo agora também aparecem, marcadas com a espera.",
+      "nl": "Eerdere vertrekken die bij de overstap alleen langer wachten, staan nu ook in de lijst, met de wachttijd erbij.",
+      "pl": "Wcześniejsze odjazdy, które tylko dłużej czekają na przesiadkę, są teraz też na liście, z zaznaczonym czasem czekania.",
+      "uk": "Раніші відправлення, які лише довше чекають на пересадці, тепер теж у списку з позначеним очікуванням.",
+      "ro": "Plecările mai devreme care doar așteaptă mai mult la schimbare apar acum și ele, marcate cu timpul de așteptare.",
+      "cs": "Dřívější odjezdy, které jen déle čekají na přestup, jsou teď také v seznamu i s vyznačeným čekáním.",
+      "sv": "Tidigare avgångar som bara väntar längre vid bytet visas nu också, märkta med väntetiden.",
+      "el": "Οι νωρίτερες αναχωρήσεις που απλώς περιμένουν περισσότερο στη μετεπιβίβαση εμφανίζονται τώρα κι αυτές, με την αναμονή σημειωμένη.",
+      "hu": "A korábbi indulások, amelyek csak tovább várnak az átszállásnál, most szintén megjelennek, a várakozással jelölve.",
+      "tr": "Aktarmada sadece daha uzun bekleyen daha erken kalkışlar artık bekleme süresiyle işaretlenerek listede de görünüyor."
+     }
+    },
+    {
+     "symbol": "figure.walk",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "From walking to riding",
+      "de": "Vom Fußweg zur Fahrt",
+      "fr": "De la marche au trajet",
+      "it": "Dal cammino al viaggio",
+      "es": "Del camino al viaje",
+      "pt-PT": "Da caminhada à viagem",
+      "nl": "Van lopen naar rijden",
+      "pl": "Od dojścia do przejazdu",
+      "uk": "Від пішки до поїздки",
+      "ro": "De la mers la călătorie",
+      "cs": "Od chůze k jízdě",
+      "sv": "Från promenad till resa",
+      "el": "Από το περπάτημα στη διαδρομή",
+      "hu": "A gyaloglástól az utazásig",
+      "tr": "Yürüyüşten yolculuğa"
+     },
+     "text": {
+      "en": "While you walk to the stop, the trip screen now says that it switches to the ride by itself.",
+      "de": "Auf dem Weg zur Haltestelle sagt die Fahrtansicht jetzt, dass sie von selbst zur Fahrt wechselt.",
+      "fr": "Pendant que vous marchez vers l'arrêt, l'écran du trajet indique qu'il passe tout seul au trajet.",
+      "it": "Mentre cammini verso la fermata, la schermata del viaggio dice che passa da sola al viaggio.",
+      "es": "Mientras vas a pie a la parada, la pantalla del viaje indica que pasa sola al viaje.",
+      "pt-PT": "Enquanto caminha até à paragem, o ecrã da viagem indica que muda sozinho para a viagem.",
+      "nl": "Onderweg naar de halte zegt het reisscherm nu dat het vanzelf overschakelt naar de rit.",
+      "pl": "W drodze na przystanek ekran podróży mówi teraz, że sam przełączy się na przejazd.",
+      "uk": "Поки ви йдете до зупинки, екран поїздки тепер каже, що сам перемкнеться на поїздку.",
+      "ro": "În drum spre stație, ecranul călătoriei spune acum că trece singur la călătorie.",
+      "cs": "Cestou na zastávku teď obrazovka cesty říká, že sama přepne na jízdu.",
+      "sv": "På väg till hållplatsen säger resvyn nu att den själv byter till resan.",
+      "el": "Καθώς περπατάτε προς τη στάση, η οθόνη της διαδρομής λέει τώρα ότι περνά μόνη της στη διαδρομή.",
+      "hu": "A megállóhoz menet az utazás képernyője most jelzi, hogy magától átvált az utazásra.",
+      "tr": "Durağa yürürken yolculuk ekranı artık kendiliğinden yolculuğa geçeceğini söylüyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Routes: earlier departures that only wait longer at a change are listed too, marked \"Longer wait\" with the minutes and the stop.",
+     "Trip screen: on the walk to the stop it says that it switches to the ride by itself."
+    ],
+    "de": [
+     "Routen: frühere Abfahrten, die beim Umstieg nur länger warten, stehen auch in der Liste, markiert mit „Längere Wartezeit“, Minuten und Haltestelle.",
+     "Fahrtansicht: auf dem Weg zur Haltestelle steht, dass sie von selbst zur Fahrt wechselt."
+    ]
+   }
+  },
+  {
    "build": 132,
    "version": "1.2",
    "date": "2026-12-02",
