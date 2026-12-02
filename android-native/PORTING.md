@@ -385,6 +385,7 @@ So läuft es:
 - Port von `Sources/Views/Tour/GuidedTour.swift`, `TourOverlay.swift` und dem neuen `OnboardingView` (iOS PR #262).
 - `ui/GuidedTour.kt`: `TourTarget`, `TourStep` (9 Schritte: Standort, Wohin jetzt, Live-Abfahrten, Karte, Planen, Live-Fahrt mit Mini-Demo, Tickets, Zuhause/Arbeit, fertig), `TourGuide` (Compose-State), `Modifier.tourTarget` (Lage über `boundsInRoot`), `TourOverlay` (Schleier mit Loch per EvenOdd-Pfad, gelber Ring, vier Blöcke fangen Taps außerhalb des Lochs ab, dunkle Karte mit Story-Balken, kleine Leiste während man das Element ausprobiert).
 - `OnboardingScreen` (SettingsScreen.kt): zwei dunkle Seiten (Willkommen, Angebot der Tour). „Skip“ fragt den Standort sofort, die Tour fragt ihn im ersten Schritt. Einstellungen → Community → „Take the tour“ (vor 1.2: About) startet sie erneut.
+- „Report a problem“ (Einstellungen → Community, unter „Take the tour“, wie iOS #297): Dialog „By email“ (Mail an support@publit.eu, Version/Gerät/Android vorausgefüllt, `data/ProblemReport.kt`; ohne Mail-App GitHub) oder „On GitHub (account needed)“ (Issue mit denselben Angaben; auch unter Diagnostics).
 - Texte: Android-Varianten für Live-Fahrt (Benachrichtigung/Uhr statt Sperrbildschirm/Apple Watch) und Tickets („phone“ statt „iPhone“) sowie die neuen iOS-Texte in `tools/strings-android.json` (bis `upstream/IOS_COMMIT` sie enthält).
 - Ungetestet auf dem Gerät; nur CI-Build.
 ## Planen: Datum und Uhrzeit, Routenliste wie iOS Build 115, Texte der Fahrtbegleitung (2026-11-29, Publit#245)
