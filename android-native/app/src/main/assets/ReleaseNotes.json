@@ -1,6 +1,118 @@
 {
  "entries": [
   {
+   "build": 136,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "location.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Train where you are",
+      "de": "Zug dort, wo du bist",
+      "fr": "Le train là où tu es",
+      "it": "Il treno dove sei tu",
+      "es": "El tren donde estás",
+      "pt-PT": "O comboio onde estás",
+      "nl": "De trein waar jij bent",
+      "pl": "Pociąg tam, gdzie jesteś",
+      "uk": "Потяг там, де ти",
+      "ro": "Trenul acolo unde ești",
+      "cs": "Vlak tam, kde jsi",
+      "sv": "Tåget där du är",
+      "el": "Το τρένο εκεί που είσαι",
+      "hu": "A vonat ott, ahol vagy",
+      "tr": "Tren bulunduğun yerde"
+     },
+     "text": {
+      "en": "In a tunnel, the vehicle on the map now carries on from your last location instead of falling back to the timetable when your train runs early.",
+      "de": "Im Tunnel fährt das Fahrzeug auf der Karte jetzt ab deinem letzten Standort weiter, statt auf den Fahrplan zurückzufallen, wenn dein Zug früher dran ist.",
+      "fr": "Dans un tunnel, le véhicule sur la carte continue désormais depuis ta dernière position au lieu de revenir à l'horaire quand ton train est en avance.",
+      "it": "In galleria il mezzo sulla mappa ora prosegue dalla tua ultima posizione invece di tornare all'orario quando il tuo treno è in anticipo.",
+      "es": "En un túnel, el vehículo del mapa ahora sigue desde tu última ubicación en lugar de volver al horario cuando tu tren va adelantado.",
+      "pt-PT": "Num túnel, o veículo no mapa continua agora a partir da tua última localização em vez de voltar ao horário quando o teu comboio vai adiantado.",
+      "nl": "In een tunnel rijdt het voertuig op de kaart nu verder vanaf je laatste locatie, in plaats van terug te vallen op de dienstregeling als je trein te vroeg is.",
+      "pl": "W tunelu pojazd na mapie jedzie teraz dalej od Twojej ostatniej lokalizacji, zamiast wracać do rozkładu, gdy Twój pociąg jest przed czasem.",
+      "uk": "У тунелі транспорт на карті тепер рухається далі від твого останнього місцезнаходження, а не повертається до розкладу, коли твій потяг іде раніше.",
+      "ro": "Într-un tunel, vehiculul de pe hartă continuă acum de la ultima ta locație în loc să revină la orar când trenul tău e înainte de timp.",
+      "cs": "V tunelu teď vozidlo na mapě pokračuje od tvé poslední polohy, místo aby se vrátilo k jízdnímu řádu, když tvůj vlak jede dřív.",
+      "sv": "I en tunnel fortsätter fordonet på kartan nu från din senaste plats i stället för att falla tillbaka på tidtabellen när ditt tåg ligger före.",
+      "el": "Σε τούνελ, το όχημα στον χάρτη συνεχίζει τώρα από την τελευταία σου θέση αντί να επιστρέφει στο δρομολόγιο όταν το τρένο σου είναι νωρίτερα.",
+      "hu": "Alagútban a jármű a térképen mostantól az utolsó helyzetedtől halad tovább, nem ugrik vissza a menetrendhez, ha a vonatod korábban jár.",
+      "tr": "Tünelde haritadaki araç artık trenin erken gittiğinde tarifeye dönmek yerine son konumundan devam ediyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Live trip: when GPS drops in a tunnel, the vehicle position carries on from your last location (ahead of or behind the times) instead of the plain timetable."
+    ],
+    "de": [
+     "Live-Fahrt: Fällt GPS im Tunnel aus, läuft die Fahrzeugposition ab deinem letzten Standort weiter (vor oder hinter den Zeiten) statt nach dem reinen Fahrplan."
+    ]
+   }
+  },
+  {
+   "build": 135,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "tram.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Caught an earlier train",
+      "de": "Früheren Zug erwischt",
+      "fr": "Un train plus tôt",
+      "it": "Preso un treno prima",
+      "es": "Tomaste un tren antes",
+      "pt-PT": "Apanhaste um comboio antes",
+      "nl": "Eerdere trein gehaald",
+      "pl": "Wcześniejszy pociąg",
+      "uk": "Встиг на раніший потяг",
+      "ro": "Ai prins un tren mai devreme",
+      "cs": "Stihl jsi dřívější vlak",
+      "sv": "Tidigare tåg",
+      "el": "Πρόλαβες νωρίτερο τρένο",
+      "hu": "Korábbi vonatot értél el",
+      "tr": "Daha erken trene bindin"
+     },
+     "text": {
+      "en": "If you board an earlier or later train, tram or U-Bahn of the same line, your live trip switches to it by itself.",
+      "de": "Steigst du in einen früheren oder späteren Zug, eine Straßenbahn oder U-Bahn derselben Linie, wechselt deine Live-Fahrt von selbst darauf.",
+      "fr": "Si tu montes dans un train, tram ou métro plus tôt ou plus tard de la même ligne, ton trajet en direct passe automatiquement dessus.",
+      "it": "Se sali su un treno, tram o metro precedente o successivo della stessa linea, il viaggio live passa da solo a quello.",
+      "es": "Si subes a un tren, tranvía o metro anterior o posterior de la misma línea, tu viaje en vivo cambia a él automáticamente.",
+      "pt-PT": "Se entrares num comboio, elétrico ou metro anterior ou posterior da mesma linha, a viagem ao vivo passa sozinha para ele.",
+      "nl": "Stap je in een eerdere of latere trein, tram of metro van dezelfde lijn, dan schakelt je live reis vanzelf om.",
+      "pl": "Gdy wsiądziesz do wcześniejszego lub późniejszego pociągu, tramwaju lub metra tej samej linii, podróż na żywo sama się przełączy.",
+      "uk": "Якщо ти сів у раніший чи пізніший потяг, трамвай або метро тієї ж лінії, поїздка наживо сама перемкнеться на нього.",
+      "ro": "Dacă urci într-un tren, tramvai sau metrou mai devreme sau mai târziu de pe aceeași linie, călătoria live trece singură pe el.",
+      "cs": "Když nastoupíš do dřívějšího nebo pozdějšího vlaku, tramvaje či metra stejné linky, živá cesta se na něj sama přepne.",
+      "sv": "Kliver du på ett tidigare eller senare tåg, spårvagn eller tunnelbana på samma linje byter din liveresa själv till den.",
+      "el": "Αν ανέβεις σε νωρίτερο ή αργότερο τρένο, τραμ ή μετρό της ίδιας γραμμής, η ζωντανή διαδρομή αλλάζει μόνη της.",
+      "hu": "Ha ugyanannak a vonalnak egy korábbi vagy későbbi vonatára, villamosára vagy metrójára szállsz, az élő utazás magától átvált rá.",
+      "tr": "Aynı hattın daha erken ya da geç bir trenine, tramvayına veya metrosuna binersen canlı yolculuğun kendiliğinden ona geçer."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Live trip: catching an earlier or later run of the same line is detected from your location, and the trip follows it (times, Live Activity, Watch), with an undo."
+    ],
+    "de": [
+     "Live-Fahrt: Ein früherer oder späterer Kurs derselben Linie wird am Standort erkannt, und die Fahrt folgt ihm (Zeiten, Live Activity, Uhr), mit Rückgängig."
+    ]
+   }
+  },
+  {
    "build": 134,
    "version": "1.2",
    "date": "2026-12-02",
@@ -96,62 +208,6 @@
     "de": [
      "Routen: frühere Abfahrten, die beim Umstieg nur länger warten, stehen auch in der Liste, markiert mit „Längere Wartezeit“, Minuten und Haltestelle.",
      "Fahrtansicht: auf dem Weg zur Haltestelle steht, dass sie von selbst zur Fahrt wechselt."
-    ]
-   }
-  },
-  {
-   "build": 133,
-   "version": "1.2",
-   "date": "2026-12-02",
-   "items": [
-    {
-     "symbol": "tram.fill",
-     "platforms": [
-      "ios",
-      "android"
-     ],
-     "title": {
-      "en": "Caught an earlier train",
-      "de": "Früheren Zug erwischt",
-      "fr": "Un train plus tôt",
-      "it": "Preso un treno prima",
-      "es": "Tomaste un tren antes",
-      "pt-PT": "Apanhaste um comboio antes",
-      "nl": "Eerdere trein gehaald",
-      "pl": "Wcześniejszy pociąg",
-      "uk": "Встиг на раніший потяг",
-      "ro": "Ai prins un tren mai devreme",
-      "cs": "Stihl jsi dřívější vlak",
-      "sv": "Tidigare tåg",
-      "el": "Πρόλαβες νωρίτερο τρένο",
-      "hu": "Korábbi vonatot értél el",
-      "tr": "Daha erken trene bindin"
-     },
-     "text": {
-      "en": "If you board an earlier or later train, tram or U-Bahn of the same line, your live trip switches to it by itself.",
-      "de": "Steigst du in einen früheren oder späteren Zug, eine Straßenbahn oder U-Bahn derselben Linie, wechselt deine Live-Fahrt von selbst darauf.",
-      "fr": "Si tu montes dans un train, tram ou métro plus tôt ou plus tard de la même ligne, ton trajet en direct passe automatiquement dessus.",
-      "it": "Se sali su un treno, tram o metro precedente o successivo della stessa linea, il viaggio live passa da solo a quello.",
-      "es": "Si subes a un tren, tranvía o metro anterior o posterior de la misma línea, tu viaje en vivo cambia a él automáticamente.",
-      "pt-PT": "Se entrares num comboio, elétrico ou metro anterior ou posterior da mesma linha, a viagem ao vivo passa sozinha para ele.",
-      "nl": "Stap je in een eerdere of latere trein, tram of metro van dezelfde lijn, dan schakelt je live reis vanzelf om.",
-      "pl": "Gdy wsiądziesz do wcześniejszego lub późniejszego pociągu, tramwaju lub metra tej samej linii, podróż na żywo sama się przełączy.",
-      "uk": "Якщо ти сів у раніший чи пізніший потяг, трамвай або метро тієї ж лінії, поїздка наживо сама перемкнеться на нього.",
-      "ro": "Dacă urci într-un tren, tramvai sau metrou mai devreme sau mai târziu de pe aceeași linie, călătoria live trece singură pe el.",
-      "cs": "Když nastoupíš do dřívějšího nebo pozdějšího vlaku, tramvaje či metra stejné linky, živá cesta se na něj sama přepne.",
-      "sv": "Kliver du på ett tidigare eller senare tåg, spårvagn eller tunnelbana på samma linje byter din liveresa själv till den.",
-      "el": "Αν ανέβεις σε νωρίτερο ή αργότερο τρένο, τραμ ή μετρό της ίδιας γραμμής, η ζωντανή διαδρομή αλλάζει μόνη της.",
-      "hu": "Ha ugyanannak a vonalnak egy korábbi vagy későbbi vonatára, villamosára vagy metrójára szállsz, az élő utazás magától átvált rá.",
-      "tr": "Aynı hattın daha erken ya da geç bir trenine, tramvayına veya metrosuna binersen canlı yolculuğun kendiliğinden ona geçer."
-     }
-    }
-   ],
-   "notes": {
-    "en": [
-     "Live trip: catching an earlier or later run of the same line is detected from your location, and the trip follows it (times, Live Activity, Watch), with an undo."
-    ],
-    "de": [
-     "Live-Fahrt: Ein früherer oder späterer Kurs derselben Linie wird am Standort erkannt, und die Fahrt folgt ihm (Zeiten, Live Activity, Uhr), mit Rückgängig."
     ]
    }
   },
@@ -302,6 +358,61 @@
      "Abfahrten: „Hier ans Aussteigen erinnern“ an jeder Haltestelle einer Fahrt, mit VoiceOver-Ansage.",
      "Widget „Abfahrten in der Nähe“: beide Richtungen einer Haltestelle zusammen und Haltestellen weglassen.",
      "Züge ohne eigene Farbe sind nach Art eingefärbt (Intercity blau, Regionalzug petrol); Orange bleibt für Verspätungen."
+    ]
+   }
+  },
+  {
+   "build": 131,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "capsule",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Compact Dynamic Island",
+      "de": "Kompakte Dynamic Island",
+      "fr": "Dynamic Island compacte",
+      "it": "Dynamic Island compatta",
+      "es": "Dynamic Island compacta",
+      "pt-PT": "Dynamic Island compacta",
+      "nl": "Compacte Dynamic Island",
+      "pl": "Kompaktowa Dynamic Island",
+      "uk": "Компактний Dynamic Island",
+      "ro": "Dynamic Island compactă",
+      "cs": "Kompaktní Dynamic Island",
+      "sv": "Kompakt Dynamic Island",
+      "el": "Συμπαγές Dynamic Island",
+      "hu": "Kompakt Dynamic Island",
+      "tr": "Kompakt Dynamic Island"
+     },
+     "text": {
+      "en": "During a trip the Dynamic Island stays small again instead of spanning the whole screen.",
+      "de": "Während der Fahrt bleibt die Dynamic Island wieder klein, statt über den ganzen Bildschirm zu reichen.",
+      "fr": "Pendant le trajet, la Dynamic Island reste à nouveau petite au lieu de couvrir tout l'écran.",
+      "it": "Durante il viaggio la Dynamic Island torna piccola invece di occupare tutto lo schermo.",
+      "es": "Durante el viaje, la Dynamic Island vuelve a ser pequeña en lugar de ocupar toda la pantalla.",
+      "pt-PT": "Durante a viagem, a Dynamic Island volta a ficar pequena em vez de ocupar o ecrã inteiro.",
+      "nl": "Tijdens de reis blijft het Dynamic Island weer klein in plaats van over het hele scherm.",
+      "pl": "Podczas podróży Dynamic Island znów jest mała, zamiast zajmować cały ekran.",
+      "uk": "Під час поїздки Dynamic Island знову залишається маленьким, а не на весь екран.",
+      "ro": "În timpul călătoriei, Dynamic Island rămâne din nou mică în loc să ocupe tot ecranul.",
+      "cs": "Během jízdy zůstává Dynamic Island opět malý, místo aby zabíral celou obrazovku.",
+      "sv": "Under resan är Dynamic Island liten igen i stället för att täcka hela skärmen.",
+      "el": "Κατά τη διαδρομή το Dynamic Island μένει ξανά μικρό αντί να καλύπτει όλη την οθόνη.",
+      "hu": "Utazás közben a Dynamic Island újra kicsi marad, nem nyúlik át az egész képernyőn.",
+      "tr": "Yolculuk sırasında Dynamic Island artık tüm ekranı kaplamak yerine yine küçük kalıyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Dynamic Island: during a trip the compact island is small again instead of spanning the whole screen."
+    ],
+    "de": [
+     "Dynamic Island: Während der Fahrt ist die kompakte Insel wieder klein statt über den ganzen Bildschirm."
     ]
    }
   },
@@ -496,16 +607,70 @@
      "Route options: “Bike on board” finds only rides that carry bikes; “Without long-distance buses” and a stop in between right in the form.",
      "Return trip: one tap in a route plans the way back from your arrival.",
      "Plan before a search: Home, Work and your saved connections; after a search, tiles for transit, walking, cycling and driving.",
-     "Whole day: every connection of the day by hour; route cards show an estimated fare.",
-     "Android: “Anywhere nearby” searches from any stop within a radius, and “Plan in sections” plans a trip with stops in between."
+     "Whole day: every connection of the day by hour; route cards show an estimated fare."
     ],
     "de": [
      "Planen: Schnellfilter über den Routen (direkt, wenig Fußweg, stufenlos, ohne Fernzüge oder Fernbusse, Fahrrad mit).",
      "Routenoptionen: „Fahrrad mitnehmen“ findet nur Fahrten mit Fahrradmitnahme; „Ohne Fernbusse“ und ein Zwischenhalt direkt im Formular.",
      "Rückfahrt: Ein Tipp in einer Route plant den Rückweg ab deiner Ankunft.",
      "Planen vor der Suche: Zuhause, Arbeit und gespeicherte Verbindungen; nach der Suche Kacheln für Öffis, zu Fuß, Rad und Auto.",
-     "Ganzer Tag: alle Verbindungen des Tages nach Stunden; Routenkarten zeigen einen geschätzten Preis.",
-     "Android: „Irgendwo in der Nähe“ sucht ab jeder Haltestelle im Umkreis, und „In Abschnitten planen“ plant eine Reise mit Zwischenhalten."
+     "Ganzer Tag: alle Verbindungen des Tages nach Stunden; Routenkarten zeigen einen geschätzten Preis."
+    ]
+   }
+  },
+  {
+   "build": 128,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "arrow.up.arrow.down",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Earlier on top, later below",
+      "de": "Früher oben, später unten",
+      "fr": "Plus tôt en haut, plus tard en bas",
+      "it": "Prima in alto, dopo in basso",
+      "es": "Antes arriba, después abajo",
+      "pt-PT": "Mais cedo em cima, mais tarde em baixo",
+      "nl": "Eerder boven, later onder",
+      "pl": "Wcześniej u góry, później na dole",
+      "uk": "Раніше вгорі, пізніше внизу",
+      "ro": "Mai devreme sus, mai târziu jos",
+      "cs": "Dřív nahoře, později dole",
+      "sv": "Tidigare överst, senare nederst",
+      "el": "Νωρίτερα πάνω, αργότερα κάτω",
+      "hu": "Korábbi fent, későbbi lent",
+      "tr": "Daha erken üstte, daha geç altta"
+     },
+     "text": {
+      "en": "Earlier connections are always at the top of the route list and later ones at the bottom, also when you search by arrival time.",
+      "de": "Frühere Verbindungen stehen immer oben in der Routenliste und spätere unten, auch wenn du nach Ankunftszeit suchst.",
+      "fr": "Les correspondances plus tôt sont toujours en haut de la liste et les plus tardives en bas, même si vous cherchez par heure d'arrivée.",
+      "it": "Le soluzioni precedenti sono sempre in cima all'elenco e quelle successive in fondo, anche quando cerchi per orario di arrivo.",
+      "es": "Las conexiones anteriores están siempre arriba de la lista y las posteriores abajo, también si buscas por hora de llegada.",
+      "pt-PT": "As ligações mais cedo ficam sempre no topo da lista e as mais tarde em baixo, também quando pesquisa pela hora de chegada.",
+      "nl": "Eerdere verbindingen staan altijd bovenaan de lijst en latere onderaan, ook als je op aankomsttijd zoekt.",
+      "pl": "Wcześniejsze połączenia są zawsze na górze listy, a późniejsze na dole, także gdy szukasz według godziny przyjazdu.",
+      "uk": "Раніші сполучення завжди вгорі списку, а пізніші внизу, навіть коли ви шукаєте за часом прибуття.",
+      "ro": "Legăturile mai devreme sunt mereu sus în listă, iar cele mai târzii jos, și când cauți după ora de sosire.",
+      "cs": "Dřívější spojení jsou vždy nahoře v seznamu a pozdější dole, i když hledáte podle času příjezdu.",
+      "sv": "Tidigare förbindelser står alltid överst i listan och senare nederst, även när du söker på ankomsttid.",
+      "el": "Οι νωρίτερες συνδέσεις είναι πάντα στην κορυφή της λίστας και οι αργότερες στο κάτω μέρος, ακόμη κι όταν ψάχνετε με ώρα άφιξης.",
+      "hu": "A korábbi járatok mindig a lista tetején, a későbbiek az alján vannak, akkor is, ha érkezési idő szerint keresel.",
+      "tr": "Daha erken bağlantılar her zaman listenin üstünde, daha geç olanlar altında, varış saatine göre aradığınızda da."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Route list: \"Earlier connections\" is always at the top and \"Later connections\" always at the bottom, also for \"Arrive by\" and \"Last\"."
+    ],
+    "de": [
+     "Routenliste: „Frühere Verbindungen“ stehen immer oben und „Spätere Verbindungen“ immer unten, auch bei „Ankunft“ und „Letzte“."
     ]
    }
   },
@@ -515,96 +680,94 @@
    "date": "2026-12-01",
    "items": [
     {
-     "symbol": "point.topleft.down.to.point.bottomright.curvepath",
+     "symbol": "person.crop.circle",
      "platforms": [
-      "ios",
-      "android"
+      "ios"
      ],
      "title": {
-      "en": "Plan via a station",
-      "de": "Über einen Bahnhof planen",
-      "fr": "Passer par une gare",
-      "it": "Passa per una stazione",
-      "es": "Pasar por una estación",
-      "pt-PT": "Passar por uma estação",
-      "nl": "Via een station plannen",
-      "pl": "Planuj przez stację",
-      "uk": "Маршрут через станцію",
-      "ro": "Planifică prin o stație",
-      "cs": "Plánujte přes stanici",
-      "sv": "Planera via en station",
-      "el": "Διαδρομή μέσω σταθμού",
-      "hu": "Tervezés állomáson át",
-      "tr": "Bir istasyon üzerinden planla"
+      "en": "Publit account",
+      "de": "Publit-Konto",
+      "fr": "Compte Publit",
+      "it": "Account Publit",
+      "es": "Cuenta de Publit",
+      "pt-PT": "Conta Publit",
+      "nl": "Publit-account",
+      "pl": "Konto Publit",
+      "uk": "Обліковий запис Publit",
+      "ro": "Cont Publit",
+      "cs": "Účet Publit",
+      "sv": "Publit-konto",
+      "el": "Λογαριασμός Publit",
+      "hu": "Publit-fiók",
+      "tr": "Publit hesabı"
      },
      "text": {
-      "en": "Add a station under From and To, and choose whether you just ride through it or stay there a while.",
-      "de": "Füge unter Von und Nach einen Bahnhof hinzu und wähle, ob du nur durchfährst oder dort eine Weile bleibst.",
-      "fr": "Ajoutez une gare sous Départ et Arrivée, et choisissez si vous ne faites qu’y passer ou si vous y restez un moment.",
-      "it": "Aggiungi una stazione sotto Da e A e scegli se passarci soltanto o fermarti un po’.",
-      "es": "Añade una estación bajo Origen y Destino y elige si solo pasas por ella o te quedas un rato.",
-      "pt-PT": "Adicione uma estação em De e Para e escolha se só passa por ela ou se fica lá algum tempo.",
-      "nl": "Voeg onder Van en Naar een station toe en kies of je er alleen doorrijdt of er even blijft.",
-      "pl": "Dodaj stację pod Skąd i Dokąd i wybierz, czy tylko przez nią przejeżdżasz, czy zostajesz tam na chwilę.",
-      "uk": "Додайте станцію під «Звідки» і «Куди» та виберіть, чи лише проїжджаєте її, чи зупиняєтеся там на якийсь час.",
-      "ro": "Adaugă o stație sub De la și Până la și alege dacă doar treci prin ea sau rămâi acolo un timp.",
-      "cs": "Přidejte stanici pod Odkud a Kam a zvolte, zda jí jen projedete, nebo tam chvíli zůstanete.",
-      "sv": "Lägg till en station under Från och Till och välj om du bara åker igenom eller stannar där en stund.",
-      "el": "Προσθέστε έναν σταθμό κάτω από το Από και Προς και επιλέξτε αν απλώς περνάτε ή μένετε εκεί λίγο.",
-      "hu": "Adj hozzá egy állomást a Honnan és Hová alatt, és válaszd ki, hogy csak áthaladsz, vagy ott maradsz egy ideig.",
-      "tr": "Nereden ve Nereye altına bir istasyon ekleyin ve sadece geçip geçmeyeceğinizi ya da bir süre kalacağınızı seçin."
+      "en": "Sign in with Apple, Google or e-mail in Settings, the same account as on publit.eu, and Publit works just the same without one.",
+      "de": "Melde dich in den Einstellungen mit Apple, Google oder E-Mail an, mit demselben Konto wie auf publit.eu, und ohne Konto funktioniert Publit genauso.",
+      "fr": "Connectez-vous dans les Réglages avec Apple, Google ou un e-mail, le même compte que sur publit.eu, et Publit fonctionne aussi bien sans compte.",
+      "it": "Accedi nelle Impostazioni con Apple, Google o e-mail, lo stesso account di publit.eu, e Publit funziona allo stesso modo anche senza.",
+      "es": "Inicia sesión en Ajustes con Apple, Google o correo, la misma cuenta que en publit.eu, y Publit funciona igual sin cuenta.",
+      "pt-PT": "Inicie sessão nas Definições com Apple, Google ou e-mail, a mesma conta de publit.eu, e o Publit funciona igual sem conta.",
+      "nl": "Log in bij Instellingen met Apple, Google of e-mail, hetzelfde account als op publit.eu, en Publit werkt zonder account precies hetzelfde.",
+      "pl": "Zaloguj się w Ustawieniach przez Apple, Google lub e-mail, tym samym kontem co na publit.eu, a bez konta Publit działa tak samo.",
+      "uk": "Увійдіть у Налаштуваннях через Apple, Google або e-mail, тим самим обліковим записом, що й на publit.eu, а без нього Publit працює так само.",
+      "ro": "Conectează-te în Setări cu Apple, Google sau e-mail, același cont ca pe publit.eu, iar Publit merge la fel și fără cont.",
+      "cs": "Přihlaste se v Nastavení přes Apple, Google nebo e-mail, stejným účtem jako na publit.eu, a bez účtu Publit funguje stejně.",
+      "sv": "Logga in under Inställningar med Apple, Google eller e-post, samma konto som på publit.eu, och utan konto fungerar Publit precis likadant.",
+      "el": "Συνδεθείτε στις Ρυθμίσεις με Apple, Google ή email, με τον ίδιο λογαριασμό όπως στο publit.eu, και χωρίς λογαριασμό το Publit λειτουργεί το ίδιο.",
+      "hu": "Jelentkezz be a Beállításokban Apple-, Google- vagy e-mail-fiókkal, ugyanazzal, mint a publit.eu-n, és fiók nélkül is ugyanúgy működik a Publit.",
+      "tr": "Ayarlar’da Apple, Google veya e-postayla, publit.eu’dakiyle aynı hesapla giriş yap; Publit hesapsız da aynı şekilde çalışır."
      }
     },
     {
-     "symbol": "bus.doubledecker",
+     "symbol": "arrow.triangle.2.circlepath",
      "platforms": [
-      "ios",
-      "android"
+      "ios"
      ],
      "title": {
-      "en": "Without long-distance buses",
-      "de": "Ohne Fernbusse",
-      "fr": "Sans autocars longue distance",
-      "it": "Senza autobus a lunga percorrenza",
-      "es": "Sin autobuses de larga distancia",
-      "pt-PT": "Sem autocarros de longo curso",
-      "nl": "Zonder langeafstandsbussen",
-      "pl": "Bez autobusów dalekobieżnych",
-      "uk": "Без міжміських автобусів",
-      "ro": "Fără autocare de lung parcurs",
-      "cs": "Bez dálkových autobusů",
-      "sv": "Utan långfärdsbussar",
-      "el": "Χωρίς υπεραστικά λεωφορεία",
-      "hu": "Távolsági buszok nélkül",
-      "tr": "Şehirlerarası otobüsler olmadan"
+      "en": "Saved routes online",
+      "de": "Gespeicherte Routen online",
+      "fr": "Trajets enregistrés en ligne",
+      "it": "Percorsi salvati online",
+      "es": "Rutas guardadas en línea",
+      "pt-PT": "Rotas guardadas online",
+      "nl": "Opgeslagen routes online",
+      "pl": "Zapisane trasy online",
+      "uk": "Збережені маршрути онлайн",
+      "ro": "Rute salvate online",
+      "cs": "Uložené trasy online",
+      "sv": "Sparade rutter online",
+      "el": "Αποθηκευμένες διαδρομές online",
+      "hu": "Mentett útvonalak online",
+      "tr": "Kayıtlı rotalar çevrimiçi"
      },
      "text": {
-      "en": "A new switch in route options leaves out FlixBus and other coaches, while city and regional buses stay.",
-      "de": "Ein neuer Schalter in den Routenoptionen lässt FlixBus und andere Fernbusse weg, Stadt- und Regionalbusse bleiben.",
-      "fr": "Un nouvel interrupteur dans les options d’itinéraire écarte FlixBus et les autres autocars, les bus urbains et régionaux restent.",
-      "it": "Un nuovo interruttore nelle opzioni di percorso esclude FlixBus e gli altri autobus a lunga percorrenza, quelli urbani e regionali restano.",
-      "es": "Un nuevo interruptor en las opciones de ruta deja fuera FlixBus y otros autocares, los autobuses urbanos y regionales se mantienen.",
-      "pt-PT": "Um novo interruptor nas opções de percurso deixa de fora a FlixBus e outros autocarros de longo curso, os urbanos e regionais mantêm-se.",
-      "nl": "Een nieuwe schakelaar in de route-opties laat FlixBus en andere langeafstandsbussen weg, stads- en streekbussen blijven.",
-      "pl": "Nowy przełącznik w opcjach trasy pomija FlixBus i inne autobusy dalekobieżne, autobusy miejskie i regionalne zostają.",
-      "uk": "Новий перемикач у параметрах маршруту прибирає FlixBus та інші міжміські автобуси, міські й приміські залишаються.",
-      "ro": "Un comutator nou în opțiunile de traseu lasă deoparte FlixBus și alte autocare, autobuzele urbane și regionale rămân.",
-      "cs": "Nový přepínač v možnostech trasy vynechá FlixBus a další dálkové autobusy, městské a regionální zůstávají.",
-      "sv": "En ny brytare i ruttalternativen utesluter FlixBus och andra långfärdsbussar, stads- och regionbussar finns kvar.",
-      "el": "Ένας νέος διακόπτης στις επιλογές διαδρομής αφήνει έξω τη FlixBus και άλλα υπεραστικά, τα αστικά και περιφερειακά παραμένουν.",
-      "hu": "Az útvonal-beállítások új kapcsolója kihagyja a FlixBust és más távolsági buszokat, a városi és regionális buszok maradnak.",
-      "tr": "Rota seçeneklerindeki yeni anahtar FlixBus ve diğer şehirlerarası otobüsleri dışarıda bırakır, şehir içi ve bölgesel otobüsler kalır."
+      "en": "If you switch it on, your saved places, connections and trips with all their details are kept in your account and shown on publit.eu.",
+      "de": "Wenn du es einschaltest, liegen deine gespeicherten Orte, Verbindungen und Fahrten mit allen Details in deinem Konto und sind auf publit.eu zu sehen.",
+      "fr": "Si vous l’activez, vos lieux, liaisons et trajets enregistrés sont gardés avec tous leurs détails dans votre compte et visibles sur publit.eu.",
+      "it": "Se lo attivi, luoghi, collegamenti e viaggi salvati restano con tutti i dettagli nel tuo account e si vedono su publit.eu.",
+      "es": "Si lo activas, tus lugares, conexiones y viajes guardados se guardan con todos sus detalles en tu cuenta y se ven en publit.eu.",
+      "pt-PT": "Se o ligar, os locais, ligações e viagens guardados ficam com todos os detalhes na sua conta e aparecem em publit.eu.",
+      "nl": "Als je het aanzet, staan je opgeslagen plaatsen, verbindingen en reizen met alle details in je account en zie je ze op publit.eu.",
+      "pl": "Po włączeniu zapisane miejsca, połączenia i podróże ze wszystkimi szczegółami są na Twoim koncie i widać je na publit.eu.",
+      "uk": "Якщо увімкнути, збережені місця, сполучення й поїздки з усіма деталями зберігаються в обліковому записі й видно на publit.eu.",
+      "ro": "Dacă îl pornești, locurile, legăturile și călătoriile salvate, cu toate detaliile, stau în cont și se văd pe publit.eu.",
+      "cs": "Když to zapnete, uložená místa, spojení a cesty se všemi podrobnostmi budou ve vašem účtu a uvidíte je na publit.eu.",
+      "sv": "Slår du på det sparas dina platser, förbindelser och resor med alla detaljer i ditt konto och syns på publit.eu.",
+      "el": "Αν το ενεργοποιήσετε, τα αποθηκευμένα μέρη, οι συνδέσεις και τα ταξίδια σας με όλες τις λεπτομέρειες μένουν στον λογαριασμό και φαίνονται στο publit.eu.",
+      "hu": "Ha bekapcsolod, a mentett helyeid, kapcsolataid és utaid minden részlettel a fiókodba kerülnek, és a publit.eu-n is látod őket.",
+      "tr": "Açarsan kayıtlı yerlerin, bağlantıların ve yolculukların tüm ayrıntılarıyla hesabında tutulur ve publit.eu’da görünür."
      }
     }
    ],
    "notes": {
     "en": [
-     "Plan: “Add via station” under From and To; routes go through that station, riding through or staying at least 5 minutes to 3 hours (wish “Filter searches”).",
-     "Route options: “Without long-distance buses” leaves out FlixBus and other coaches; city and regional buses stay."
+     "Optional Publit account: sign in with Apple, Google or e-mail in Settings.",
+     "Opt-in: saved places and routes in your account, shown on publit.eu."
     ],
     "de": [
-     "Planen: „Über-Bahnhof hinzufügen“ unter Von und Nach; die Routen führen über diesen Bahnhof, nur durchfahren oder mit mindestens 5 Minuten bis 3 Stunden Aufenthalt (Wunsch „Suchen filtern“).",
-     "Routenoptionen: „Ohne Fernbusse“ lässt FlixBus und andere Fernbusse weg; Stadt- und Regionalbusse bleiben."
+     "Optionales Publit-Konto: Anmelden mit Apple, Google oder E-Mail in den Einstellungen.",
+     "Opt-in: Gespeicherte Orte und Routen im Konto, sichtbar auf publit.eu."
     ]
    }
   },

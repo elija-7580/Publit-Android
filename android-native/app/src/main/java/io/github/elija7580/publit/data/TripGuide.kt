@@ -77,7 +77,7 @@ object TripGuide {
     }
 
     /** Where you are on a ride, and whether that comes from your own position (on board) or the clock. */
-    data class RidePosition(val progress: TripProgress, val fromGps: Boolean)
+    data class RidePosition(val progress: TripProgress, val fromGps: Boolean, val fromLastFix: Boolean = false)
 
     /**
      * Your place on a ride (TripGuide.ridePosition on iOS): from your fix when it lies on the line during the
