@@ -56,38 +56,58 @@ object CatchEarlier {
     fun minutesEarlier(rescued: Itinerary, route: Itinerary): Int =
         maxOf(0, Math.round((route.startTime.epochSecond - rescued.startTime.epochSecond) / 60.0).toInt())
 
-    /** Plans the way to the connection (`plan` applies live times) and picks one. Null when nothing is needed or works. */
+    /**
+     * Plans the way to the connection (`plan` applies live times) and picks one. Null when nothing is needed or
+     * works, or when simply waiting for the next run of the same line costs less than leaving earlier.
+     *
+     * The principle (feedback 2 Dec 2026: "take the train an hour earlier to catch the U4", while the U4 runs every
+     * five minutes): leaving earlier only pays when missing the connection costs more. That cost, the wait for the
+     * next reachable run, is looked up first and cheaply (the router's alternatives, else one departures query).
+     * A line that runs more often than any earlier way could save skips the route search altogether.
+     */
     suspend fun search(route: Itinerary, plan: suspend (from: Place, to: Place, arriveBy: Instant) -> List<Itinerary>,
                        now: Instant = Instant.now(),
                        departures: (suspend (stopId: String, mode: String, from: Instant, windowSeconds: Int) -> List<StopTime>)? = null): Rescue? {
         val target = target(route, SmartRouting.changes(route, now), now) ?: return null
         val start = route.legs.firstOrNull()?.from ?: return null
+        val wait = waitForNextRun(target, departures)
+        if (wait != null && wait <= minimumSaving(target)) return null
         val ways = runCatching { plan(start, target.outgoing.from, target.latestArrival) }.getOrNull() ?: return null
         val rescued = pick(ways, route, target, now) { SmartRouting.changes(it, now) } ?: return null
         val earlier = minutesEarlier(rescued, route)
-        // A line that runs often: just take the next one instead of leaving much earlier (feedback 2 Dec 2026:
-        // "take the train an hour earlier to catch the U4", while the U4 runs every few minutes).
-        if (earlier > 0 && nextRunIsSooner(target, earlier, departures)) return null
+        if (worthWaiting(wait, earlier)) return null
         return Rescue(rescued, target.outgoing, earlier)
     }
 
+    /** How far ahead the next run is looked for (seconds). A longer wait counts as "rather leave earlier". */
+    const val WAIT_HORIZON_SECONDS = 3600
+
+    /** Waiting [wait] seconds for the next run is no worse than leaving [minutesEarlier] earlier (null: unknown). */
+    fun worthWaiting(wait: Long?, minutesEarlier: Int): Boolean =
+        wait != null && minutesEarlier > 0 && wait <= minutesEarlier * 60L
+
+    /** The least any earlier way has to leave earlier: reaching the platform by latestArrival instead of readyAt. */
+    fun minimumSaving(target: Target): Long {
+        val ready = target.readyAt ?: return 0
+        return maxOf(0L, ready.epochSecond - target.latestArrival.epochSecond)
+    }
+
     /**
-     * Whether the next vehicle of the same line, still reachable on the way as planned, leaves no later than
-     * [minutesEarlier] after the connection: waiting for it costs less than leaving earlier. From the router's
-     * own alternatives when it sent them, otherwise from the stop's departures. False when unknown.
+     * Seconds from the connection to the next run of the same line that the way as planned still reaches. From the
+     * router's alternatives when it sent them, else the stop's departures. Null when unknown or none within the hour.
      */
-    suspend fun nextRunIsSooner(target: Target, minutesEarlier: Int,
-                                departures: (suspend (stopId: String, mode: String, from: Instant, windowSeconds: Int) -> List<StopTime>)?): Boolean {
+    suspend fun waitForNextRun(target: Target,
+                               departures: (suspend (stopId: String, mode: String, from: Instant, windowSeconds: Int) -> List<StopTime>)?): Long? {
         val leg = target.outgoing
-        val budget = leg.startTime.plusSeconds(minutesEarlier * 60L)
+        val ready = target.readyAt ?: leg.startTime
         SmartRouting.backup(leg)?.let { b ->
-            if (!b.leg.startTime.isBefore(target.readyAt ?: leg.startTime) && !b.leg.startTime.isAfter(budget)) return true
+            if (!b.leg.startTime.isBefore(ready)) return b.leg.startTime.epochSecond - leg.startTime.epochSecond
         }
-        val stopId = leg.from.stopId ?: return false
-        val deps = departures ?: return false
-        val list = runCatching { deps(stopId, leg.mode, leg.startTime, minutesEarlier * 60 + 60) }.getOrNull() ?: return false
-        val next = nextRun(list, leg, target.readyAt) ?: return false
-        return !next.isAfter(budget)
+        val stopId = leg.from.stopId ?: return null
+        val deps = departures ?: return null
+        val list = runCatching { deps(stopId, leg.mode, leg.startTime, WAIT_HORIZON_SECONDS) }.getOrNull() ?: return null
+        val next = nextRun(list, leg, target.readyAt) ?: return null
+        return next.epochSecond - leg.startTime.epochSecond
     }
 
     /** The first later departure of the same line in the same direction that is still reachable. */

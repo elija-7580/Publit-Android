@@ -237,7 +237,7 @@ class PlanViewModel(
             io.github.elija7580.publit.data.CatchEarlier.search(route, { from, to, at ->
                 client.plan(from.coordinate, to.coordinate, at, true, o.maxWalkMinutes * 60, options = o, fromStop = from.stopId).itineraries
             }, departures = { stopId, mode, from, window ->
-                client.departures(stopId, 40, modes = mode, time = from, window = window, maxAge = 120).stopTimes
+                client.departures(stopId, 40, modes = mode, time = from, window = window, maxAge = 300).stopTimes
             })
         }
     }

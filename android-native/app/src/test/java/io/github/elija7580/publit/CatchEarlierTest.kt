@@ -94,15 +94,28 @@ class CatchEarlierTest {
         assertFalse(CatchEarlier.sameLine(dep(null, null, "Hütteldorf", "x", 25), u4))
     }
 
-    @Test fun noRescueWhenTheLineRunsAgainSoonerThanLeavingEarlier() = kotlinx.coroutines.runBlocking {
+    @Test fun theWaitForTheNextRunDecides() = kotlinx.coroutines.runBlocking {
         val now = time(-20)
         val target = CatchEarlier.target(broken, changes(broken, now), now)!!.copy(outgoing = u4)
         val every5 = (0..12).map { dep("U4", "U4", "Hütteldorf", "u4-$it", 18 + it * 5) }
-        // Leaving 20 min earlier vs. the next U4 at 23: wait for it.
-        assertTrue(CatchEarlier.nextRunIsSooner(target, 20) { _, _, _, _ -> every5 })
-        // Leaving 2 min earlier beats waiting 5 min.
-        assertFalse(CatchEarlier.nextRunIsSooner(target, 2) { _, _, _, _ -> every5 })
-        // Unknown: the rescue stands.
-        assertFalse(CatchEarlier.nextRunIsSooner(target, 20, null))
+        // Ready at 21: the U4 at 23 is the next one reachable, 5 min after the missed one.
+        assertEquals(300L, CatchEarlier.waitForNextRun(target) { _, _, _, _ -> every5 })
+        assertNull(CatchEarlier.waitForNextRun(target, null))
+        // Ready at 21, must be there by 16: any earlier way leaves at least 5 min earlier, so no search.
+        assertEquals(300L, CatchEarlier.minimumSaving(target))
+        assertTrue(CatchEarlier.worthWaiting(300, 60))
+        assertFalse(CatchEarlier.worthWaiting(3600, 5))
+        assertFalse(CatchEarlier.worthWaiting(null, 60))
+        assertFalse(CatchEarlier.worthWaiting(300, 0))
+    }
+
+    @Test fun aFrequentLineSkipsTheRouteSearch() = kotlinx.coroutines.runBlocking {
+        val now = time(-20)
+        val r = route("A", listOf(leg("WALK", 0, 1, 0, 4), leg("SUBWAY", 1, 2, 5, 15, delay = 6), u4))
+        var planned = 0
+        val every5 = (0..12).map { dep("U4", "U4", "Hütteldorf", "u4-$it", 18 + it * 5) }
+        val rescue = CatchEarlier.search(r, { _, _, _ -> planned++; emptyList() }, now) { _, _, _, _ -> every5 }
+        assertNull(rescue)
+        assertEquals(0, planned)
     }
 }
