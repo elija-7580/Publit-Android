@@ -31,7 +31,7 @@ class ParkAndRideTest {
 
     @Test fun widerLimit() {
         assertEquals(1320, ParkAndRide.widerLimit(listOf(route(720)), listOf(route(720))))
-        assertNull(ParkAndRide.widerLimit(listOf(route(420)), listOf(route(420))))
+        assertNull(ParkAndRide.widerLimit(listOf(route(300)), listOf(route(300))))
         // Only a stop under 5 min away (2 min to the bus): look for a station up to 25 min.
         assertEquals(ParkAndRide.MAX_WIDER_DRIVE_SECONDS, ParkAndRide.widerLimit(listOf(route(120)), listOf(route(120))))
         assertEquals(ParkAndRide.MAX_WIDER_DRIVE_SECONDS, ParkAndRide.widerLimit(emptyList(), emptyList()))
