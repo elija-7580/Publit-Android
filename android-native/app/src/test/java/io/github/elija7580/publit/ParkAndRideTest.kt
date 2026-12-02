@@ -31,7 +31,9 @@ class ParkAndRideTest {
 
     @Test fun widerLimit() {
         assertEquals(1320, ParkAndRide.widerLimit(listOf(route(720)), listOf(route(720))))
-        assertNull(ParkAndRide.widerLimit(listOf(route(240)), listOf(route(240))))
+        assertNull(ParkAndRide.widerLimit(listOf(route(300)), listOf(route(300))))
+        // Only a stop under 5 min away (2 min to the bus): look for a station up to 25 min.
+        assertEquals(ParkAndRide.MAX_WIDER_DRIVE_SECONDS, ParkAndRide.widerLimit(listOf(route(120)), listOf(route(120))))
         assertEquals(ParkAndRide.MAX_WIDER_DRIVE_SECONDS, ParkAndRide.widerLimit(emptyList(), emptyList()))
         assertNull(ParkAndRide.widerLimit(listOf(route(480, 120)), emptyList()))
     }
@@ -42,6 +44,16 @@ class ParkAndRideTest {
         }!!
         assertEquals(1320, r.drive)
         assertEquals(listOf(720, 960), r.routes.map(ParkAndRide::driveSeconds))
+    }
+
+    /** Gföhl → Wien (feedback 2 Dec 2026): within 15 min only a 2-min drive to the bus; Krems station is 14 min. */
+    @Test fun shortDriveToABusStillFindsTheStation() = runBlocking {
+        val r = ParkAndRide.search(ParkAndRide.MAX_DRIVE_SECONDS) { d ->
+            PlanResponse(itineraries = if (d <= 900) listOf(route(120)) else listOf(route(120), route(840)))
+        }!!
+        assertEquals(ParkAndRide.MAX_WIDER_DRIVE_SECONDS, r.drive)
+        assertEquals(840, r.nearest)
+        assertEquals(listOf(120, 840), r.routes.map(ParkAndRide::driveSeconds))
     }
 
     // Fallback (iOS): no stop within walking reach → Park & Ride before a two-hour walk.

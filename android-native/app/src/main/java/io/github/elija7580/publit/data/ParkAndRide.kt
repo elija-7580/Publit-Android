@@ -26,11 +26,21 @@ object ParkAndRide {
     fun sensible(list: List<Itinerary>): List<Itinerary> =
         list.filter { val d = driveSeconds(it); d == 0 || d < rideSeconds(it) }
 
-    fun nearestDrive(list: List<Itinerary>): Int? = list.map(::driveSeconds).filter { it > 0 }.minOrNull()
+    /** A drive this short only reaches a stop down the road (park 2 min from home, then a bus): it says
+     *  nothing about where the stations are (Gföhl → Wien, feedback 2 Dec 2026, iOS ParkAndRide.shortDriveSeconds). */
+    const val SHORT_DRIVE_SECONDS = 300
+
+    /** Shortest drive to a station; drives under 5 min count only when no route drives further. */
+    fun nearestDrive(list: List<Itinerary>): Int? {
+        val drives = list.map(::driveSeconds).filter { it > 0 }
+        return drives.filter { it >= SHORT_DRIVE_SECONDS }.minOrNull() ?: drives.minOrNull()
+    }
 
     /** Limit for a second search, or null when the first one already covers it. */
     fun widerLimit(firstSearch: List<Itinerary>, kept: List<Itinerary>): Int? {
         val nearest = nearestDrive(kept) ?: return if (nearestDrive(firstSearch) == null) MAX_WIDER_DRIVE_SECONDS else null
+        // Only a stop round the corner within the first limit: the station may be further, look up to 25 min.
+        if (nearest < SHORT_DRIVE_SECONDS) return MAX_WIDER_DRIVE_SECONDS
         val limit = minOf(nearest + EXTRA_DRIVE_SECONDS, MAX_WIDER_DRIVE_SECONDS)
         return if (limit > MAX_DRIVE_SECONDS) limit else null
     }
@@ -56,7 +66,8 @@ object ParkAndRide {
             val second = runCatching { plan(wider) }.getOrElse { e -> if (e is kotlinx.coroutines.CancellationException) throw e; null }
             if (second != null) {
                 val s = sensible(second.itineraries)
-                val near = nearest ?: nearestDrive(s)
+                // The station nearest by car among both searches (a stop round the corner does not count).
+                val near = nearestDrive(kept + s)
                 val more = nearStations(s, near)
                 if (more.isNotEmpty()) { res = second; kept = more; drive = wider; nearest = near }
             }
