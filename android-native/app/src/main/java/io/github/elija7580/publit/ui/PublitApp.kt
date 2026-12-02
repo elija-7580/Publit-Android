@@ -564,8 +564,6 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                         if (p.role != null) Text(p.name, color = ink.muted, fontSize = 14.sp, maxLines = 1, modifier = Modifier.padding(start = 12.dp))
                     }
                 }
-                    }
-                }
             }
         }
     }
