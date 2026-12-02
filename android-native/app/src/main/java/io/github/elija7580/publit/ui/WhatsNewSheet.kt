@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.ListAlt
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.AltRoute
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ConfirmationNumber
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.filled.DirectionsBus
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.History
@@ -96,6 +98,8 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "train.side.rear.car" to { Icons.Filled.Train },
     "train" to { Icons.Filled.Train },
     "bicycle" to { Icons.AutoMirrored.Filled.DirectionsBike },
+    "arrow.uturn" to { Icons.AutoMirrored.Filled.Undo },
+    "line.3.horizontal.decrease" to { Icons.Filled.FilterList },
     "car" to { Icons.Filled.DirectionsCar },
     "map" to { Icons.Filled.Map },
     "mappin" to { Icons.Filled.Place },
