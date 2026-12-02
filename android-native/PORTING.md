@@ -4,11 +4,6 @@ Goal: Publit for Android as a native Kotlin + Jetpack Compose app, as light and 
 The iOS app (Swift, `Sources/Publit/`) is the reference; Android is ported feature by feature, not shared.
 The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the read-only iOS reference until porting is finished.
 
-## „I'm already on board“ / „Ich sitze schon drin“ (2026-12-02, iOS Build 137, Publit#326)
-- [x] `data/Aboard.kt` (Port von `Aboard.swift`): Fahrzeuge im Umkreis von 400 m aus `/map/trips` (Zoom 16, alle Arten, Positionen wie auf der Stationskarte), nächstes zuerst, höchstens 8. `ui/AboardScreen.kt`: Liste mit Linien-Badge, „Next stop: …“, „… away“, Verspätung; ein Tipp lädt die Fahrt (`OnBoardPlan.vehicleRide`) und öffnet „Plan from this vehicle“ (Route `onboard`, die Auswahl fällt aus dem Zurück-Stapel), dort öffnet sich die Ortssuche sofort.
-- Nearby: letzte Zeile der Karte „Where to now?“ (`nearbyBoard`, `onAboard`), auch im Karten-Layout. Anlass: Beta-Tester fand „Vom Fahrzeug aus planen“ nicht.
-- Texte aus dem iOS-Katalog (`upstream/IOS_COMMIT` = Head von Publit#326). What's new: Build 137 in `assets/ReleaseNotes.json`. Test `AboardTest` (Fälle aus `AboardTests.swift`). `versionName` unverändert. Nicht am Gerät getestet.
-
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
 - Port behaviour 1:1 from Swift; keep English string keys exactly as in Swift (`L10n.t("Nearby")`, `L10n.f("%lld min", n)`).
@@ -42,6 +37,11 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 | 9 | Live sources overlay, offline cache | LiveSources*, ResponseCache | done (offline copies + note; all extra live sources: ÖBB, Wiener Linien, search.ch, VRR, VBB, RMV, VBN, NAH.SH, VRN, ACTV, SL, Carris Metropolitana, TfL; settings toggle and source list) |
 | 10 | Tickets, widget, Wear OS | Tickets/*, DroidWidget.kt, Android/wear | done: tickets as passes (on-device recognition with ML Kit + the full TicketTextParser, ZXing redraw, wallet, detail at full brightness, editor with field assignment, archive, trip tickets), widget (Glance), Wear OS (module `wear/`; the trip under way from the phone over Bluetooth LE (`watch/WatchLink` → `wear/PhoneLinkService`, Publit#242; before Publit#226 via the Data Layer item `/live-trip`): live screen `LiveTripActivity` with labelled countdown, vehicle, progress and stages, map `LiveMapActivity` (MapLibre, OpenFreeMap dark, legs in line colours, walks dotted, stops, own position; opens on the leg under way), an ongoing activity on the watch face, opens by itself when a trip starts and once each time the app comes to the front), operator logos (Wikidata/Wikimedia Commons, website icon fallback), Google Wallet export via services/google-wallet-signer (hidden until the repo variable WALLET_SIGNER_URL is set) |
 | 11 | Switch app ID to `io.github.elija7580.publit`, release signing, remove Skip port | – | app ID switched, Skip Gradle project and its workflow removed; open: Play upload key as CI secret (owner), then remove `Sources/` |
+
+## „I'm already on board“ / „Ich sitze schon drin“ (2026-12-02, iOS Build 137, Publit#326)
+- [x] `data/Aboard.kt` (Port von `Aboard.swift`): Fahrzeuge im Umkreis von 400 m aus `/map/trips` (Zoom 16, alle Arten, Positionen wie auf der Stationskarte), nächstes zuerst, höchstens 8. `ui/AboardScreen.kt`: Liste mit Linien-Badge, „Next stop: …“, „… away“, Verspätung; ein Tipp lädt die Fahrt (`OnBoardPlan.vehicleRide`) und öffnet „Plan from this vehicle“ (Route `onboard`, die Auswahl fällt aus dem Zurück-Stapel), dort öffnet sich die Ortssuche sofort.
+- Nearby: letzte Zeile der Karte „Where to now?“ (`nearbyBoard`, `onAboard`), auch im Karten-Layout. Anlass: Beta-Tester fand „Vom Fahrzeug aus planen“ nicht.
+- Texte aus dem iOS-Katalog (`upstream/IOS_COMMIT` = Head von Publit#326). What's new: Build 137 in `assets/ReleaseNotes.json`. Test `AboardTest` (Fälle aus `AboardTests.swift`). `versionName` unverändert. Nicht am Gerät getestet.
 
 ## Live-Fahrt mit TalkBack (2026-12-02, iOS `GuideCueSpeaker`, Publit#305, Teil von Publit#300)
 - [x] `GuideCueSpeaker` in `data/TripGuide.kt` (Port), angewendet in `ui/LiveTrip.kt`: Läuft TalkBack (`AccessibilityManager.isTouchExplorationEnabled`), liest es jeden neuen Hinweis der Live-Fahrt vor (`View.announceForAccessibility`): an der nächsten Haltestelle aussteigen, neue Etappe, anderes Gleis, auch wenn die Sprachansagen aus sind. Die eigene Stimme (`GuideVoice`) schweigt dann, damit nicht zwei Stimmen zugleich sprechen. Die Vibration bleibt.
