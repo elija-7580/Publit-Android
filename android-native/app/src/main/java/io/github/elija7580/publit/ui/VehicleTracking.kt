@@ -49,6 +49,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.Leg
+import io.github.elija7580.publit.data.RideLead
 import io.github.elija7580.publit.data.StopGrouping
 import io.github.elija7580.publit.data.TransitousClient
 import io.github.elija7580.publit.data.TripProgress
@@ -72,6 +73,25 @@ fun VehicleTrackingScreen(client: TransitousClient, target: TripTarget, onBack: 
     var camera by remember { mutableStateOf<MapCamera?>(null) }
     val now by produceState(Instant.now()) { while (true) { value = Instant.now(); delay(5_000) } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // Your fixes while the screen is open: riding this vehicle puts it on you (iOS VehicleTrackingView, 02.12.2026).
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as io.github.elija7580.publit.PublitApplication
+    var fix by remember { mutableStateOf<io.github.elija7580.publit.location.Fix?>(null) }
+    var speed by remember { mutableStateOf<Double?>(null) }
+    var anchor by remember { mutableStateOf<RideLead.Anchor?>(null) }
+    LaunchedEffect(Unit) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (app.location.access() != io.github.elija7580.publit.location.LocationAccess.NOT_ASKED) app.location.fixes.collect { f ->
+                val prev = fix
+                if (f.accuracy < 200f) {
+                    speed = prev?.let { p ->
+                        val secs = (f.elapsedNanos - p.elapsedNanos) / 1e9
+                        if (secs in 1.0..120.0) f.coordinate.distanceTo(p.coordinate) / secs else null
+                    }
+                    fix = f
+                }
+            }
+        }
+    }
     LaunchedEffect(target.stopTime.tripId) {
         // Only while the screen is resumed (battery, older phones).
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -85,10 +105,13 @@ fun VehicleTrackingScreen(client: TransitousClient, target: TripTarget, onBack: 
     }
     val l = leg
     val stops = l?.allStops.orEmpty()
-    val progress = TripProgress.at(now, stops)
     val shape = remember(l?.legGeometry?.points) { l?.legGeometry?.mapPoints.orEmpty() }
+    // A fix older than a minute no longer says you are riding.
+    val fresh = fix?.takeIf { f -> (android.os.SystemClock.elapsedRealtimeNanos() - f.elapsedNanos) / 1e9 < 60 }
+    val riding = VehiclePositionSource.riding(fresh?.coordinate, speed, stops, shape, now)
+    LaunchedEffect(riding, now) { if (riding != null) anchor = RideLead.Anchor(now, RideLead.lead(riding, now, stops)) }
+    val (progress, source) = VehiclePositionSource.estimate(riding, anchor, stops, l?.realTime ?: false, now)
     val vehicle = TripProgress.position(progress, stops, shape)
-    val source = VehiclePositionSource.of(progress, l?.realTime ?: false)
     // First the whole route; while following, the vehicle in the middle.
     val overview = remember(l == null) { l?.let { MapCamera.Fit(shape + stops.map { it.coordinate }) } }
     val shown = if (follow && vehicle != null) MapCamera.Around(vehicle, 1500.0) else camera ?: overview
@@ -129,6 +152,7 @@ fun VehicleTrackingScreen(client: TransitousClient, target: TripTarget, onBack: 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val tint = if (source == VehiclePositionSource.LIVE_TIMES) ink.live else ink.muted
                     Icon(when (source) { VehiclePositionSource.LIVE_TIMES -> Icons.Filled.Sensors; VehiclePositionSource.TIMETABLE -> Icons.Filled.CalendarMonth
+                        VehiclePositionSource.YOUR_LOCATION, VehiclePositionSource.LAST_FIX -> Icons.Filled.GpsFixed
                         else -> Icons.AutoMirrored.Filled.HelpOutline }, null, Modifier.size(16.dp), tint = tint)
                     Spacer(Modifier.width(6.dp))
                     Text(L10n.t(source.label), fontSize = 13.sp, color = tint)

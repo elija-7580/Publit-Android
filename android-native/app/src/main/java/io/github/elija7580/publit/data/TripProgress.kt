@@ -107,9 +107,39 @@ enum class VehiclePositionSource(val label: String) {
     /** Placed by the timetable: the operator sends no live data for this trip. */
     TIMETABLE("No live data for this trip. Position estimated from the timetable."),
     /** Not under way (not left the first stop yet, or arrived): no position to show. */
-    UNAVAILABLE("Vehicle position unavailable right now.");
+    UNAVAILABLE("Vehicle position unavailable right now."),
+    /** Your own location on the line while riding: you are on this vehicle. */
+    YOUR_LOCATION("Position from your location."),
+    /** Carried on from your last location on the line with the stop times (no fix now). */
+    LAST_FIX("Estimated from your last location and the stop times.");
 
     companion object {
+        /** Riding at least this fast (m/s): in the vehicle, not waiting on the platform. */
+        const val RIDING_SPEED = 3.0
+
+        /**
+         * Your place on this run while you ride it (iOS VehiclePositionSource.riding, 02.12.2026): your fix lies on
+         * its line, you move faster than walking, and the times are within three stops of it. Null at a stop.
+         */
+        fun riding(here: io.github.elija7580.publit.core.LatLon?, speed: Double?, stops: List<Place>, path: List<io.github.elija7580.publit.core.LatLon>, now: java.time.Instant): TripProgress? {
+            if (here == null || speed == null || speed < RIDING_SPEED || stops.size < 2) return null
+            val first = stops.first().let { it.departure ?: it.arrival } ?: return null
+            val last = stops.last().let { it.arrival ?: it.departure } ?: return null
+            if (now < first.minusSeconds(60) || now > last.plusSeconds(600)) return null
+            val gps = TripProgress.located(here, stops, path) ?: return null
+            val byTime = TripProgress.at(now, stops)
+            return if (kotlin.math.abs(gps.stopValue(stops.size) - byTime.stopValue(stops.size)) <= 3) gps else null
+        }
+
+        /** Where the vehicle is: your place while riding it, else the times moved on by the lead at your last fix on it. */
+        fun estimate(riding: TripProgress?, anchor: RideLead.Anchor?, stops: List<Place>, realTime: Boolean, now: java.time.Instant): Pair<TripProgress, VehiclePositionSource> {
+            if (riding != null) return riding to YOUR_LOCATION
+            val lead = RideLead.usable(anchor, now)
+            val progress = TripProgress.at(now.plusMillis((lead * 1000).toLong()), stops)
+            val source = of(progress, realTime)
+            return progress to (if (lead != 0.0 && source != UNAVAILABLE) LAST_FIX else source)
+        }
+
         fun of(progress: TripProgress, realTime: Boolean): VehiclePositionSource = when (progress) {
             TripProgress.NotStarted, TripProgress.Finished -> UNAVAILABLE
             else -> if (realTime) LIVE_TIMES else TIMETABLE

@@ -7,6 +7,8 @@ import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
 import io.github.elija7580.publit.data.RideLead
 import io.github.elija7580.publit.data.TripProgress
+import io.github.elija7580.publit.data.VehiclePositionSource
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -52,5 +54,24 @@ class RideLeadTest {
         assertEquals(TripProgress.at(now.plusSeconds(140), stops), r.progress)
         assertTrue(r.progress.stopValue(stops.size) > TripProgress.at(now, stops).stopValue(stops.size))
         RideLead.forget()
+    }
+
+    @Test fun ridingPutsTheVehicleOnYou() {
+        val now = t0.plusSeconds(100)
+        val here = LatLon(48.0, 16.03)
+        val p = VehiclePositionSource.riding(here, 12.0, stops, emptyList(), now)
+        assertEquals(TripProgress.AtStop(2), p)
+        assertEquals(VehiclePositionSource.YOUR_LOCATION, VehiclePositionSource.estimate(p, null, stops, false, now).second)
+        // Standing on the platform is no ride.
+        assertNull(VehiclePositionSource.riding(here, 0.0, stops, emptyList(), now))
+        assertNull(VehiclePositionSource.riding(here, null, stops, emptyList(), now))
+    }
+
+    @Test fun afterTheFixTheVehicleGoesOnFromIt() {
+        val now = t0.plusSeconds(200)
+        val (p, source) = VehiclePositionSource.estimate(null, RideLead.Anchor(t0.plusSeconds(100), 140.0), stops, false, now)
+        assertEquals(VehiclePositionSource.LAST_FIX, source)
+        assertEquals(TripProgress.at(now.plusSeconds(140), stops), p)
+        assertEquals(VehiclePositionSource.TIMETABLE, VehiclePositionSource.estimate(null, null, stops, false, now).second)
     }
 }
