@@ -1,6 +1,154 @@
 {
  "entries": [
   {
+   "build": 129,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "line.3.horizontal.decrease.circle",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Quick filters in Plan",
+      "de": "Schnellfilter beim Planen",
+      "fr": "Filtres rapides dans Itinéraire",
+      "it": "Filtri rapidi in Pianifica",
+      "es": "Filtros rápidos en Planificar",
+      "pt-PT": "Filtros rápidos em Planear",
+      "nl": "Snelle filters bij Plannen",
+      "pl": "Szybkie filtry w Planowaniu",
+      "uk": "Швидкі фільтри в Плануванні",
+      "ro": "Filtre rapide în Planifică",
+      "cs": "Rychlé filtry v Plánování",
+      "sv": "Snabbfilter i Planera",
+      "el": "Γρήγορα φίλτρα στον Σχεδιασμό",
+      "hu": "Gyorsszűrők a Tervezésben",
+      "tr": "Planla'da hızlı filtreler"
+     },
+     "text": {
+      "en": "Above the routes, one tap shows only direct routes, less walking, step-free trips or rides that take your bike.",
+      "de": "Über den Routen zeigt ein Tipp nur direkte Verbindungen, wenig Fußweg, stufenlose Fahrten oder Fahrten mit Fahrradmitnahme.",
+      "fr": "Au-dessus des itinéraires, un toucher affiche seulement les trajets directs, moins de marche, sans marches ou avec votre vélo.",
+      "it": "Sopra i percorsi, un tocco mostra solo collegamenti diretti, meno cammino, viaggi senza gradini o corse con la bici al seguito.",
+      "es": "Sobre las rutas, un toque muestra solo rutas directas, menos caminata, viajes sin escalones o trayectos que admiten tu bici.",
+      "pt-PT": "Acima das rotas, um toque mostra só ligações diretas, menos caminhada, viagens sem degraus ou viagens que levam a sua bicicleta.",
+      "nl": "Boven de routes toont één tik alleen directe routes, minder lopen, traploze reizen of ritten waarin je fiets mee mag.",
+      "pl": "Nad trasami jedno dotknięcie pokazuje tylko połączenia bezpośrednie, mniej chodzenia, podróże bez schodów lub kursy z przewozem roweru.",
+      "uk": "Над маршрутами один дотик показує лише прямі маршрути, менше пішки, поїздки без сходинок або рейси з велосипедом.",
+      "ro": "Deasupra rutelor, o atingere arată doar rute directe, mai puțin mers pe jos, călătorii fără trepte sau curse care îți iau bicicleta.",
+      "cs": "Nad trasami jedno klepnutí ukáže jen přímé spoje, méně chůze, bezbariérové cesty nebo spoje s přepravou kola.",
+      "sv": "Ovanför resorna visar ett tryck bara direkta resor, mindre gång, resor utan trappsteg eller turer som tar med din cykel.",
+      "el": "Πάνω από τις διαδρομές, ένα άγγιγμα δείχνει μόνο απευθείας διαδρομές, λιγότερο περπάτημα, ταξίδια χωρίς σκαλιά ή δρομολόγια με το ποδήλατό σας.",
+      "hu": "Az útvonalak fölött egy koppintással csak a közvetlen, kevés gyaloglással járó, lépcsőmentes vagy kerékpárszállítást engedő utak látszanak.",
+      "tr": "Rotaların üstünde tek dokunuşla yalnızca aktarmasız, az yürüyüşlü, basamaksız ya da bisikletini alan seferler görünür."
+     }
+    },
+    {
+     "symbol": "arrow.uturn.backward",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Return trip in one tap",
+      "de": "Rückfahrt mit einem Tipp",
+      "fr": "Retour en un toucher",
+      "it": "Ritorno con un tocco",
+      "es": "Vuelta con un toque",
+      "pt-PT": "Regresso com um toque",
+      "nl": "Terugreis met één tik",
+      "pl": "Powrót jednym dotknięciem",
+      "uk": "Зворотна поїздка одним дотиком",
+      "ro": "Întoarcerea dintr-o atingere",
+      "cs": "Zpáteční cesta jedním klepnutím",
+      "sv": "Hemresa med ett tryck",
+      "el": "Επιστροφή με ένα άγγιγμα",
+      "hu": "Visszaút egy koppintással",
+      "tr": "Tek dokunuşla dönüş"
+     },
+     "text": {
+      "en": "Open a route and tap Return trip to plan the way back from the moment you arrive.",
+      "de": "Öffne eine Route und tippe auf „Rückfahrt“, um den Rückweg ab deiner Ankunft zu planen.",
+      "fr": "Ouvrez un itinéraire et touchez Retour pour planifier le trajet inverse dès votre arrivée.",
+      "it": "Apri un percorso e tocca Ritorno per pianificare il viaggio di ritorno dal tuo arrivo.",
+      "es": "Abre una ruta y toca Vuelta para planificar el regreso desde tu llegada.",
+      "pt-PT": "Abra uma rota e toque em Regresso para planear o caminho de volta a partir da sua chegada.",
+      "nl": "Open een route en tik op Terugreis om de weg terug te plannen vanaf je aankomst.",
+      "pl": "Otwórz trasę i dotknij Powrót, aby zaplanować drogę z powrotem od chwili przyjazdu.",
+      "uk": "Відкрийте маршрут і торкніться «Зворотна поїздка», щоб спланувати дорогу назад від моменту прибуття.",
+      "ro": "Deschide o rută și atinge Întoarcere ca să planifici drumul înapoi de la sosire.",
+      "cs": "Otevřete trasu a klepněte na Zpáteční cesta, abyste naplánovali cestu zpět od příjezdu.",
+      "sv": "Öppna en resa och tryck på Hemresa för att planera vägen tillbaka från när du är framme.",
+      "el": "Ανοίξτε μια διαδρομή και πατήστε Επιστροφή για να σχεδιάσετε τον δρόμο πίσω από τη στιγμή που φτάνετε.",
+      "hu": "Nyiss meg egy útvonalat, és koppints a Visszaútra, hogy az érkezésedtől megtervezd a visszautat.",
+      "tr": "Bir rotayı açıp Dönüş'e dokunarak varışından itibaren dönüş yolunu planla."
+     }
+    },
+    {
+     "symbol": "calendar.day.timeline.left",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Whole day at a glance",
+      "de": "Ganzer Tag auf einen Blick",
+      "fr": "Toute la journée d'un coup d'œil",
+      "it": "Tutta la giornata a colpo d'occhio",
+      "es": "Todo el día de un vistazo",
+      "pt-PT": "O dia inteiro num relance",
+      "nl": "De hele dag in één oogopslag",
+      "pl": "Cały dzień w skrócie",
+      "uk": "Увесь день з одного погляду",
+      "ro": "Toată ziua dintr-o privire",
+      "cs": "Celý den na první pohled",
+      "sv": "Hela dagen i en överblick",
+      "el": "Όλη η μέρα με μια ματιά",
+      "hu": "Az egész nap egy pillantásra",
+      "tr": "Bütün gün tek bakışta"
+     },
+     "text": {
+      "en": "Plan shows every connection of the day by hour, with Home, Work and your saved connections ready before you search.",
+      "de": "Planen zeigt alle Verbindungen des Tages nach Stunden, dazu Zuhause, Arbeit und deine gespeicherten Verbindungen schon vor der Suche.",
+      "fr": "Itinéraire montre toutes les liaisons de la journée par heure, avec Domicile, Travail et vos trajets enregistrés prêts avant la recherche.",
+      "it": "Pianifica mostra tutti i collegamenti del giorno per ora, con Casa, Lavoro e i tuoi collegamenti salvati pronti prima della ricerca.",
+      "es": "Planificar muestra todas las conexiones del día por hora, con Casa, Trabajo y tus conexiones guardadas listas antes de buscar.",
+      "pt-PT": "Planear mostra todas as ligações do dia por hora, com Casa, Trabalho e as suas ligações guardadas prontas antes de pesquisar.",
+      "nl": "Plannen toont alle verbindingen van de dag per uur, met Thuis, Werk en je bewaarde verbindingen al klaar vóór het zoeken.",
+      "pl": "Planowanie pokazuje wszystkie połączenia dnia według godzin, a Dom, Praca i zapisane połączenia są gotowe przed wyszukiwaniem.",
+      "uk": "Планування показує всі сполучення дня за годинами, а Дім, Робота й збережені сполучення готові ще до пошуку.",
+      "ro": "Planifică arată toate legăturile zilei pe ore, cu Acasă, Serviciu și legăturile salvate gata înainte de căutare.",
+      "cs": "Plánování ukáže všechna spojení dne po hodinách, s Domovem, Prací a uloženými spoji připravenými už před hledáním.",
+      "sv": "Planera visar dagens alla förbindelser per timme, med Hem, Jobb och dina sparade förbindelser redo innan du söker.",
+      "el": "Ο Σχεδιασμός δείχνει όλες τις συνδέσεις της ημέρας ανά ώρα, με Σπίτι, Εργασία και τις αποθηκευμένες συνδέσεις έτοιμες πριν την αναζήτηση.",
+      "hu": "A Tervezés óránként mutatja a nap összes járatát, az Otthon, a Munkahely és a mentett kapcsolatok már keresés előtt ott vannak.",
+      "tr": "Planla, günün tüm bağlantılarını saat saat gösterir; Ev, İş ve kayıtlı bağlantıların aramadan önce hazırdır."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Plan: quick filters above the routes (direct, less walking, step-free, no long-distance trains or buses, bike on board).",
+     "Route options: “Bike on board” finds only rides that carry bikes; “Without long-distance buses” and a stop in between right in the form.",
+     "Return trip: one tap in a route plans the way back from your arrival.",
+     "Plan before a search: Home, Work and your saved connections; after a search, tiles for transit, walking, cycling and driving.",
+     "Whole day: every connection of the day by hour; route cards show an estimated fare.",
+     "Android: “Anywhere nearby” searches from any stop within a radius, and “Plan in sections” plans a trip with stops in between."
+    ],
+    "de": [
+     "Planen: Schnellfilter über den Routen (direkt, wenig Fußweg, stufenlos, ohne Fernzüge oder Fernbusse, Fahrrad mit).",
+     "Routenoptionen: „Fahrrad mitnehmen“ findet nur Fahrten mit Fahrradmitnahme; „Ohne Fernbusse“ und ein Zwischenhalt direkt im Formular.",
+     "Rückfahrt: Ein Tipp in einer Route plant den Rückweg ab deiner Ankunft.",
+     "Planen vor der Suche: Zuhause, Arbeit und gespeicherte Verbindungen; nach der Suche Kacheln für Öffis, zu Fuß, Rad und Auto.",
+     "Ganzer Tag: alle Verbindungen des Tages nach Stunden; Routenkarten zeigen einen geschätzten Preis.",
+     "Android: „Irgendwo in der Nähe“ sucht ab jeder Haltestelle im Umkreis, und „In Abschnitten planen“ plant eine Reise mit Zwischenhalten."
+    ]
+   }
+  },
+  {
    "build": 127,
    "version": "1.2",
    "date": "2026-12-01",
