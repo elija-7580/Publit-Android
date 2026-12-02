@@ -538,6 +538,8 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
             platformChange(n.from)?.let { c -> Text(L10n.f("Platform changed (was %@)", c.second), color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
             val spare = n.startTime.epochSecond - now.epochSecond - walkSeconds
             if (spare < 60 && n.startTime > now) Text(L10n.t("Walk faster to make it."), color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            // No second start needed: walk, wait and ride are one trip (tester feedback, 2 Dec 2026; iOS build 132).
+            if (isLive && remaining > 50) Text(L10n.t("At the stop, Publit switches to the ride by itself."), color = ink.muted, fontSize = 13.sp)
         }
     }
     val bearing = if (away) PathGeometry.bearing(here!!, leg.to.coordinate) else route.bearing(pos?.along ?: 0.0)

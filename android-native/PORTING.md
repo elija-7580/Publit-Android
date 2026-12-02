@@ -428,3 +428,10 @@ So läuft es:
 - [x] `MainActivity.onStart`: Das Widget wird bei jedem Öffnen der App neu geladen, nicht nur beim ersten Start; ein Tipp auf das Widget holt also einen frischen Standort.
 - Test `WidgetPositionTest`. Kein neuer Text, kein „What's new“-Eintrag, `versionName` unverändert. Nicht am Gerät getestet.
 - Offen (liegt bei Elija, Datenschutz): Nach dem Ende des Prozesses kennt das Widget im Hintergrund keinen Standort mehr. Dauerhaft ginge es nur, wenn der letzte Standort auf dem Gerät gespeichert würde oder Publit „Immer“ erfragte. Die Widgets „Departures“ und „Shortcuts“ lesen keinen Standort und zeigen diesen Text nie (am Code geprüft); der zweite Satz der Meldung („favorite locations widget“) ließ sich nicht zuordnen.
+
+## Frühere Abfahrten mit längerer Wartezeit + Hinweis im Fußweg (2026-12-02, iOS Build 134 `LongerWait`, Publit#307)
+- Tester-Feedback: Bei Tram alle 10 min zur S-Bahn alle 20 min fehlt jede zweite Tram (der Router listet nur Routen, die keine andere schlägt).
+- [x] `data/LongerWait.kt` (Port aus `LongerWait.swift`): nach jeder Abfahrtssuche für bis zu 4 Routen mit Umstieg je eine „Ankunft um“-Suche vom Start zum Bahnsteig des ersten Umstiegs (spätestens wann die Route selbst dort ist), angehängt mit `RouteBuilder.lead`. Nur frühere Fahrten derselben ersten Linie ab derselben Haltestelle, nicht vor der gesuchten Zeit, höchstens 30 min früher, höchstens 20 min Wartezeit, von keiner gelisteten Route geschlagen, je Anschluss die zwei spätesten.
+- [x] `PlanViewModel.addWaitingRoutes`, `PlanState.waits`; `RouteCard` zeigt sie mit 80 % Deckkraft und der Zeile „Longer wait: x min at <Haltestelle>“ (Sanduhr), ohne Smart-Routing-Labels. Nicht bei Arrive by, Last, Park & Ride, Über-Bahnhof, Bereichssuche; spätere Seiten bekommen keine.
+- [x] `LiveTrip.WalkStage`: „At the stop, Publit switches to the ride by itself.“ (Übergabe Fußweg → Fahrt war schon automatisch, nur nicht gesagt).
+- Texte: 2 neue in `tools/strings-android.json` (15 Sprachen), bis IOS_COMMIT Publit#307 enthält. „What's new“: Eintrag Build 134 in `assets/ReleaseNotes.json`. Test `LongerWaitTest`. `versionName` unverändert. Nicht am Gerät getestet.
