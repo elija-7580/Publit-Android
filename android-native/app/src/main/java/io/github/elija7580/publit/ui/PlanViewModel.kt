@@ -148,6 +148,17 @@ class PlanViewModel(
         if (old.copy(sort = o.sort) != o) plan()
     }
     fun open(it: Itinerary?) { _state.update { s -> s.copy(opened = it) } }
+    /** Every connection of the searched day (iOS PlanModel.dayRoutes), with the same options and via station. */
+    suspend fun dayRoutes(): List<Itinerary> {
+        val s = _state.value
+        val to = s.to ?: return emptyList()
+        val a = point(s.from) ?: return emptyList()
+        val b = point(to) ?: return emptyList()
+        val (start, end) = io.github.elija7580.publit.data.DayOverview.window(s.time ?: java.time.Instant.now())
+        return io.github.elija7580.publit.data.DayOverview.collect(start, end) { cursor ->
+            client.plan(a, b, start, false, maxWalk = s.options.maxWalkMinutes * 60, pageCursor = cursor, options = s.options, via = s.via)
+        }
+    }
     /** The way back after [outbound] (iOS PlanModel.planReturn): ends swapped, leaving when it arrives. */
     fun planReturn(outbound: Itinerary) {
         val s = _state.value

@@ -9,6 +9,9 @@ import kotlin.math.roundToInt
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Tram
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Close
@@ -112,7 +115,9 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
     var change by remember { mutableStateOf<LegChange?>(null) }
     // All routes on one map (CompareRoutesMapView on iOS); closed when the routes go away (a new search).
     var comparing by remember { mutableStateOf(false) }
-    LaunchedEffect(state.routes.isEmpty()) { if (state.routes.isEmpty()) comparing = false }
+    // Every connection of the day (iOS DayOverviewView).
+    var dayView by remember { mutableStateOf(false) }
+    LaunchedEffect(state.routes.isEmpty()) { if (state.routes.isEmpty()) { comparing = false; dayView = false } }
     val searchRequest by vm.searchRequest.collectAsStateWithLifecycle()
     var handled by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(searchRequest) }
     LaunchedEffect(searchRequest) { if (searchRequest != handled) { handled = searchRequest; searching = Field.TO } }
@@ -139,11 +144,12 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
         opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, state.from.title, state.to?.title ?: "") },
             onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
             onReturnTrip = if (opened.isDirect) null else ({ vm.planReturn(opened) })) }
+        dayView && state.to != null -> DayOverviewScreen(vm, state.from.title + " → " + (state.to?.title ?: ""), onBack = { dayView = false }) { r -> vm.open(r) }
         comparing && state.routes.isNotEmpty() -> RoutesMapScreen(state.sorted,
             recommended = state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key,
             title = state.to?.title ?: L10n.t("Routes"), onBack = { comparing = false }) { r -> comparing = false; vm.open(r) }
         else -> PlanForm(state, vm, onPick = { searching = it }, onOptions = { options = true }, onSettings = onSettings, pinned = pinned, favorites = favorites, saved = saved,
-            onMap = { comparing = true })
+            onMap = { comparing = true }, onDay = { dayView = true })
     }
 }
 
@@ -151,7 +157,7 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
 @Composable
 private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Unit, onOptions: () -> Unit, onSettings: () -> Unit, pinned: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(),
                      favorites: io.github.elija7580.publit.data.FavoritesStore? = null, saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(),
-                     onMap: (() -> Unit)? = null) {
+                     onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null) {
     val ink = LocalInk.current
     val timelines = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean("showTimelines", true)
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -207,6 +213,29 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
                 }
             }
         }
+        // Saved connections one tap away before a search (iOS PlanStartSections).
+        if (!state.searched && favorites != null) item("connections") {
+            val fav by favorites.state.collectAsStateWithLifecycle()
+            val list = fav.connections.take(4)
+            if (list.isNotEmpty()) Column(Modifier.padding(horizontal = 12.dp)) {
+                Text(L10n.t("Connections").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, bottom = 6.dp))
+                Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+                    Column {
+                        list.forEachIndexed { i, c ->
+                            if (i > 0) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
+                            Row(Modifier.fillMaxWidth().clickable { vm.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to)) }.padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(c.fromName, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("→ " + c.toName, color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = ink.muted, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        }
         // Upcoming calendar events with a clear place (CalendarPlanSection on iOS).
         if (!state.searched) item("calendar") { CalendarPlanSection(vm, saved) }
         if (!state.searched) item("recents") { RecentSearches(vm) }
@@ -216,7 +245,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
             val notices = io.github.elija7580.publit.data.CoverageGuide.notices(pt(state.from), pt(state.to))
             CoverageBanner(notices)
         }
-        routeResults(state, vm, ink, timelines, onOptions, onMap)
+        routeResults(state, vm, ink, timelines, onOptions, onMap, onDay = onDay, modeTiles = true)
     }
 }
 
@@ -1090,7 +1119,8 @@ fun ConnectionGuide(onDismiss: () -> Unit) {
 
 /** Options, sort, the routes, other ways, earlier/later: shared by Plan and Go Now. */
 private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: PlanState, vm: PlanViewModel, ink: Ink, timelines: Boolean, onOptions: () -> Unit,
-                                                                        onMap: (() -> Unit)? = null) {
+                                                                        onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null,
+                                                                        modeTiles: Boolean = false) {
         item("options") {
             Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(onClick = onOptions, shape = RoundedCornerShape(50), color = ink.fill, modifier = Modifier.weight(1f)) {
@@ -1120,6 +1150,21 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                 // All routes on one map (the map key in Plan's bar on iOS): only with routes to show.
                 if (onMap != null && !state.loading && state.routes.isNotEmpty()) Surface(onClick = onMap, shape = RoundedCornerShape(50), color = ink.fill) {
                     Icon(Icons.Filled.Map, L10n.t("Map"), Modifier.padding(horizontal = 12.dp, vertical = 10.dp).size(18.dp))
+                }
+                // The whole day's connections (not for "Last": it asks another question).
+                if (onDay != null && !state.loading && state.routes.isNotEmpty() && !state.lastConnection) Surface(onClick = onDay, shape = RoundedCornerShape(50), color = ink.fill) {
+                    Icon(Icons.Filled.CalendarMonth, L10n.t("Whole day"), Modifier.padding(horizontal = 12.dp, vertical = 10.dp).size(18.dp))
+                }
+            }
+        }
+        // Transit next to walking, cycling and driving the whole way, each with its time (iOS PlanModeTiles).
+        if (modeTiles && state.street.isNotEmpty()) item("modeTiles") {
+            val best = state.routes.filter { r -> !r.isDirect && !r.isCancelled }.minOfOrNull { r -> r.duration }
+            Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ModeTile(Icons.Filled.Tram, L10n.t("Transit"), best, selected = true, modifier = Modifier.weight(1f), onClick = null)
+                state.street.forEach { c ->
+                    ModeTile(when (c.mode) { "BIKE" -> Icons.AutoMirrored.Filled.DirectionsBike; "CAR" -> Icons.Filled.DirectionsCar; else -> Icons.AutoMirrored.Filled.DirectionsWalk },
+                        L10n.t(when (c.mode) { "BIKE" -> "Bike"; "CAR" -> "Car"; else -> "Walk" }), c.duration, selected = false, modifier = Modifier.weight(1f)) { vm.open(c.itinerary) }
                 }
             }
         }
@@ -1173,7 +1218,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                     dayTint = tint) { vm.open(r) }
             }
         }
-        if (state.street.isNotEmpty()) item("street") {
+        if (!modeTiles && state.street.isNotEmpty()) item("street") {
             Text(L10n.t("Other ways").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
             val best = state.routes.filter { r -> !r.isDirect && !r.isCancelled }.minOfOrNull { r -> r.duration }
             Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
@@ -1288,6 +1333,21 @@ private fun QuickFilters(options: io.github.elija7580.publit.data.RouteOptions, 
                 Text(f.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
             }
+        }
+    }
+}
+
+/** One tile of the mode row: symbol and time; transit is the list itself (selected), the others open their route. */
+@Composable
+private fun ModeTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, seconds: Int?, selected: Boolean,
+                     modifier: Modifier = Modifier, onClick: (() -> Unit)?) {
+    val ink = LocalInk.current
+    val time = seconds?.let { Fmt.duration(it) } ?: "–"
+    Surface(onClick = { onClick?.invoke() }, enabled = onClick != null, shape = RoundedCornerShape(14.dp), color = if (selected) ink.ink else ink.fill,
+        contentColor = if (selected) ink.onInk else ink.ink, modifier = modifier.heightIn(min = 52.dp).semantics { contentDescription = "$title, $time" }) {
+        Column(Modifier.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(icon, null, Modifier.size(18.dp))
+            Text(time, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
