@@ -19,6 +19,7 @@ import io.github.elija7580.publit.data.GetOffAlert
 import io.github.elija7580.publit.data.GetOffWatch
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.SavedTrip
+import io.github.elija7580.publit.data.RideLead
 import io.github.elija7580.publit.data.TripGuide
 import io.github.elija7580.publit.data.TripProgress
 import java.time.Instant
@@ -66,7 +67,7 @@ object GetOffAlerts {
         if (!fix.hasAccuracy() || fix.accuracy > MAX_ACCURACY || now.toEpochMilli() - fix.time > 30_000) return
         val here = LatLon(fix.latitude, fix.longitude)
         val leg = rideNow(trip, now, 60) ?: return
-        val ride = TripGuide.ridePosition(leg, now, here)
+        val ride = RideLead.position(leg, now, here)
         if (!ride.fromGps) return
         val stops = leg.allStops
         TripProgress.nextStopIndex(ride.progress, stops.size)?.let { next ->

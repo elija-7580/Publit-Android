@@ -88,7 +88,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     val step = steps[index]
     val leg = it.legs[step.legIndex]
     // On board your own fix (laid onto the line) says where you are; else the clock does.
-    val rideFix = if (step.kind == GuideStep.Kind.RIDE || step.kind == GuideStep.Kind.WAIT) TripGuide.ridePosition(leg, now, here) else null
+    val rideFix = if (step.kind == GuideStep.Kind.RIDE || step.kind == GuideStep.Kind.WAIT) RideLead.position(leg, now, here) else null
     val ride = rideFix?.progress
     val check = if (index == live) TripGuide.check(step, it, now, here, fix?.accuracy?.toDouble() ?: 50.0) else TripGuide.Check.FINE
     val risk = if (index == live && SmartRouting.isEnabled) SmartRouting.changeAtRisk(it, now) else null
@@ -218,7 +218,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                             when (step.kind) {
                                 GuideStep.Kind.WALK -> WalkStage(it, step.legIndex, trip.toName, now, here, index == live)
                                 GuideStep.Kind.WAIT -> WaitStage(it, step.legIndex, now)
-                                GuideStep.Kind.RIDE -> RideStage(it, step.legIndex, now, ride ?: TripProgress.NotStarted)
+                                GuideStep.Kind.RIDE -> RideStage(it, step.legIndex, now, ride ?: TripProgress.NotStarted, rideFix?.fromLastFix == true)
                                 GuideStep.Kind.ARRIVE -> ArriveStage(it, trip.toName, now, here) { TripSession.stop(ctx, store, trip) }
                             }
                             if (step.kind == GuideStep.Kind.WAIT || step.kind == GuideStep.Kind.RIDE) tickets?.invoke()
@@ -639,7 +639,7 @@ private fun ChangeLine(c: SmartRouting.Change) {
 }
 
 @Composable
-private fun RideStage(it: Itinerary, legIndex: Int, now: Instant, progress: TripProgress) {
+private fun RideStage(it: Itinerary, legIndex: Int, now: Instant, progress: TripProgress, fromLastFix: Boolean = false) {
     val ink = LocalInk.current
     val leg = it.legs[legIndex]
     val stops = leg.allStops
@@ -662,7 +662,7 @@ private fun RideStage(it: Itinerary, legIndex: Int, now: Instant, progress: Trip
             else -> null
         }?.let { Text(it, color = ink.muted, fontSize = 15.sp) }
         LinearProgressIndicator(progress = { value.toFloat().coerceIn(0f, 1f) }, color = lineStroke(leg, ink.dark), trackColor = ink.fill, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)))
-        Text(L10n.t(if (leg.realTime) "Position estimated from live stop times." else "Position estimated from the timetable."), color = ink.muted, fontSize = 12.sp)
+        Text(L10n.t(if (fromLastFix) "Estimated from your last location and the stop times." else if (leg.realTime) "Position estimated from live stop times." else "Position estimated from the timetable."), color = ink.muted, fontSize = 12.sp)
         SmartRouting.changes(it).firstOrNull { c -> c.outgoingIndex > legIndex }?.let { c -> ChangeLine(c) }
         leg.alerts.orEmpty().take(2).forEach { a -> Text(a.headerText, color = ink.delay, fontSize = 13.sp) }
     }
