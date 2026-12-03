@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Tram
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -60,11 +62,17 @@ const val NEARBY_MAP_KEY = "nearbyMap"
 
 /** "Where to now?": the route search from here, leaving now (iOS whereToButton). */
 @Composable
-fun WhereToRow(onClick: () -> Unit) {
+fun WhereToRow(onClick: () -> Unit, onAboard: (() -> Unit)? = null) {
     val ink = LocalInk.current
     Row(Modifier.fillMaxWidth().tourTarget(TourTarget.WHERE_TO).clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(L10n.t("To"), color = ink.muted, fontSize = 14.sp, modifier = Modifier.width(56.dp))
         Text(L10n.t("Where to now?"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = ink.muted, modifier = Modifier.weight(1f))
+        // "I'm already on board": pick the vehicle you sit in and plan on from it (AboardView on iOS, Publit#326).
+        // A key in this row, so the board below keeps its height.
+        onAboard?.let { go ->
+            Icon(androidx.compose.material.icons.Icons.Filled.Tram, L10n.t("I'm already on board"),
+                Modifier.padding(end = 8.dp).clip(CircleShape).clickable(onClick = go).background(ink.fill, CircleShape).padding(8.dp), tint = ink.ink)
+        }
         Icon(Icons.Filled.Search, null, Modifier.background(ink.ink, CircleShape).padding(8.dp), tint = ink.onInk)
     }
 }

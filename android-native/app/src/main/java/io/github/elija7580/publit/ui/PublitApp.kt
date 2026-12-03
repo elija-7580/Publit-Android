@@ -250,6 +250,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                             planScope.launch { if (!plan.routeTo(a)) plan.showError(L10n.f("No place found for “%@”.", a.placeName)) }
                         },
                         onWhereTo = { goNow.route(Endpoint.Here, null); nav.navigate("gonow") { launchSingleTop = true } },
+                        onAboard = { nav.navigate("aboard") { launchSingleTop = true } },
                         nextTrip = trips.state.collectAsStateWithLifecycle().value.let { st -> st.trips.filter { t -> t.id != st.activeId && t.startTime > java.time.Instant.now() }.minByOrNull { it.startTime } },
                         onOpenSaved = { id -> nav.navigate("savedtrip?id=$id") },
                         onRoute = { name, at -> goNow.route(Endpoint.Here, Endpoint.At(name, at)); nav.navigate("gonow") { launchSingleTop = true } }, onOpenTrip = { st, g -> openTrip(TripTarget(st, g.name, g.id, g.coordinate)) }) { g -> nav.navigate("stop?id=${Uri.encode(g.id)}&name=${Uri.encode(g.name)}&exact=${g.isPole}") }
@@ -317,6 +318,13 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                             nav.popBackStack()
                             if (isNew) nav.navigate("pass?id=${saved.id}")
                         }
+                    }
+                }
+                composable("aboard") {
+                    // "I'm already on board": pick the vehicle nearby, then Plan from this vehicle replaces this page.
+                    AboardScreen(client, vm.state.value.fix?.coordinate, onBack = { nav.popBackStack() }) { ride, lineName ->
+                        onBoard = ride to lineName
+                        nav.navigate("onboard") { popUpTo("aboard") { inclusive = true } }
                     }
                 }
                 composable("onboard") {
@@ -427,7 +435,7 @@ private fun CrashDialog(report: String?) {
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: () -> Unit = {}, onWhereTo: () -> Unit = {},
+fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: () -> Unit = {}, onWhereTo: () -> Unit = {}, onAboard: () -> Unit = {},
                  onRoute: (String, io.github.elija7580.publit.core.LatLon) -> Unit = { _, _ -> },
                  saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), onAppointment: (io.github.elija7580.publit.data.CalendarAppointment) -> Unit = {},
                  pinned: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), nextTrip: io.github.elija7580.publit.data.SavedTrip? = null, onOpenSaved: (String) -> Unit = {}, onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit = { _, _ -> }, onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit) {
@@ -459,8 +467,8 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
     val mapOn = remember { context.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean(NEARBY_MAP_KEY, true) }
     val located = state.access != LocationAccess.NOT_ASKED && state.servicesOn
     if (mapOn && located) {
-        NearbyMapLayout(state, onOpenMap, onSettings, onOpenStop, header = { WhereToRow(onWhereTo) }) {
-            nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo = null, onOpenSaved, onRoute, onOpenTrip, onOpenStop, onSettingsApp = {
+        NearbyMapLayout(state, onOpenMap, onSettings, onOpenStop, header = { WhereToRow(onWhereTo, onAboard) }) {
+            nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo = null, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, onSettingsApp = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             })
@@ -493,7 +501,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
             else -> PullToRefreshBox(isRefreshing = false, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
-                    nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo, onOpenSaved, onRoute, onOpenTrip, onOpenStop, onSettingsApp = {
+                    nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, onSettingsApp = {
                         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     })
@@ -508,7 +516,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
 private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, state: NearbyState, vm: NearbyViewModel, now: Instant,
                         pinned: List<io.github.elija7580.publit.data.SavedPlace>, nextTrip: io.github.elija7580.publit.data.SavedTrip?,
                         appointment: io.github.elija7580.publit.data.CalendarAppointment?, onAppointment: (io.github.elija7580.publit.data.CalendarAppointment) -> Unit,
-                        onWhereTo: (() -> Unit)?, onOpenSaved: (String) -> Unit,
+                        onWhereTo: (() -> Unit)?, onAboard: (() -> Unit)?, onOpenSaved: (String) -> Unit,
                         onRoute: (String, io.github.elija7580.publit.core.LatLon) -> Unit,
                         onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit,
                         onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit, onSettingsApp: () -> Unit) = with(scope) {
@@ -519,7 +527,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
         Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
             Column {
                 var first = onWhereTo == null
-                if (onWhereTo != null) WhereToRow(onWhereTo)
+                if (onWhereTo != null) WhereToRow(onWhereTo, onAboard)
                 nextTrip?.let { t ->
                     if (!first) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
                     first = false
