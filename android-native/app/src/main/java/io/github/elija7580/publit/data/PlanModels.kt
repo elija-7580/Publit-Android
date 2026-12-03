@@ -50,6 +50,8 @@ data class Leg(
     val alternatives: List<List<Leg>>? = null,
     /** Walking instructions (MOTIS steps). */
     val steps: List<StepInstruction>? = null,
+    /** Train number where the feed has one ("3024" for NS), see `NsCrowding`. */
+    val tripShortName: String? = null,
 ) : RouteStyled {
     val isTransit: Boolean get() = ModeStyle.isTransit(mode)
     val allStops: List<Place> get() = listOf(from) + intermediateStops.orEmpty() + listOf(to)

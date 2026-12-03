@@ -955,6 +955,7 @@ private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null) {
             color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 56.dp))
         StopLine(leg.endTime, leg.to.tz, leg.to.name, leg.to.track, 0, leg.realTime)
         if (leg.cancelled == true) Text(L10n.t("Cancelled"), color = ink.danger, fontWeight = FontWeight.SemiBold)
+        NsCrowdingLine(leg)
         leg.serviceAlerts.firstOrNull()?.let { Text(it.headerText, color = ink.delay, fontSize = 13.sp) }
         // Build your own connection (#142, #143): another way on from this ride, or change somewhere else.
         if (onChange != null) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
