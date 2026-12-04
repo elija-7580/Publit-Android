@@ -56,6 +56,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -112,12 +115,14 @@ fun WishesScreen(prefs: SharedPreferences, onBack: () -> Unit) {
     var failed by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
     var details by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
 
     fun text(f: WishesClient.Failure) = L10n.t(when (f) {
         WishesClient.Failure.TOO_SHORT -> "Please describe the wish in at least 6 characters."
         WishesClient.Failure.LINKS -> "At most two links, please."
+        WishesClient.Failure.EMAIL -> "This e-mail address does not look right. Leave the field empty or check it, please."
         WishesClient.Failure.EXISTS -> "This wish already exists – just vote for it."
         WishesClient.Failure.SLOW_DOWN -> "Too many requests. Please wait a moment."
         WishesClient.Failure.UNAVAILABLE -> "The wish list is not reachable right now. Please try again later."
@@ -137,10 +142,12 @@ fun WishesScreen(prefs: SharedPreferences, onBack: () -> Unit) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), placeholder = { Text(L10n.t("What should Publit do?")) }, singleLine = true)
                         OutlinedTextField(details, { details = it }, Modifier.fillMaxWidth(), placeholder = { Text(L10n.t("Details (optional)")) }, minLines = 2, maxLines = 6)
+                        OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), placeholder = { Text(L10n.t("Your e-mail (optional)")) }, singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
                         Button({
                             sending = true
                             scope.launch {
-                                try { client.suggest(title, details); title = ""; details = ""; message = L10n.t("Thanks! Your wish is in.") to false; load() }
+                                try { client.suggest(title, details, email); title = ""; details = ""; email = ""; message = L10n.t("Thanks! Your wish is in.") to false; load() }
                                 catch (e: WishesClient.Error) { message = text(e.failure) to true }
                                 sending = false
                             }
@@ -150,6 +157,9 @@ fun WishesScreen(prefs: SharedPreferences, onBack: () -> Unit) {
                     }
                 }
                 Text(L10n.t("Check the list first: if your idea is there, vote for it instead."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
+                Text(L10n.t("Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
+                TextButton({ runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://publit.eu/privacy/#wishes-email")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
+                    Modifier.padding(start = 4.dp)) { Text(L10n.t("Privacy policy"), color = ink.ink) }
             }
             item {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {

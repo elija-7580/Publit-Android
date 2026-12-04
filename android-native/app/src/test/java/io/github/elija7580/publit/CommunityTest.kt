@@ -4,6 +4,7 @@ import io.github.elija7580.publit.data.Support
 import io.github.elija7580.publit.data.Wish
 import io.github.elija7580.publit.data.WishesClient
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,6 +29,9 @@ class CommunityTest {
         assertTrue(list[0].mine)
         assertEquals(WishesClient.Failure.EXISTS, WishesClient.failure(409, ""))
         assertEquals(WishesClient.Failure.LINKS, WishesClient.failure(422, """{"error":"links"}"""))
+        assertEquals(WishesClient.Failure.EMAIL, WishesClient.failure(422, """{"error":"email"}"""))
+        assertTrue(WishesClient.isValidEmail("") && WishesClient.isValidEmail(" fahrgast@example.org ") && WishesClient.isValidEmail("x.y+z@sub.example.de"))
+        listOf("a@b", "a b@c.de", "<a@b.de>", "a@-b.de", "@b.de", "a@@b.de", "a@b..de").forEach { assertFalse(it, WishesClient.isValidEmail(it)) }
         assertTrue(WishesClient.isValidVoter(WishesClient.newVoter()))
     }
 }
