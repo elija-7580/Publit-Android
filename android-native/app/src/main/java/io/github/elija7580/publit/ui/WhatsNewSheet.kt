@@ -53,6 +53,7 @@ import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Tram
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.SwapVert
@@ -134,6 +135,7 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "heart" to { Icons.Filled.Favorite },
     "sparkles" to { Icons.Filled.AutoAwesome },
     "lock" to { Icons.Filled.Lock },
+    "forward" to { Icons.Filled.SkipNext },
 )
 
 /** True when [symbol] (or a shorter form of it) has its own icon; otherwise [releaseNoteIcon] shows a light bulb. */
