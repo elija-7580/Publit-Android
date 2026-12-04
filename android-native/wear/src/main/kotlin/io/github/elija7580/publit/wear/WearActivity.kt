@@ -209,7 +209,10 @@ class WearActivity : ComponentActivity() {
     @Suppress("MissingPermission")
     private suspend fun own(): Location? = withTimeoutOrNull(15_000) {
         val manager = getSystemService(LocationManager::class.java)
-        val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).filter { manager.isProviderEnabled(it) }
+        // With "approximate" only, GPS is off limits (SecurityException); the network provider still answers.
+        val precise = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            .filter { (precise || it != LocationManager.GPS_PROVIDER) && runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
         val cached = providers.mapNotNull { manager.getLastKnownLocation(it) }.maxByOrNull { it.elapsedRealtimeNanos }
         if (cached != null && (android.os.SystemClock.elapsedRealtimeNanos() - cached.elapsedRealtimeNanos) < 300_000_000_000L) return@withTimeoutOrNull cached
         if (providers.isEmpty()) return@withTimeoutOrNull null
