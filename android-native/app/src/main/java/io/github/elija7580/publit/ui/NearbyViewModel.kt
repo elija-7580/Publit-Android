@@ -132,6 +132,35 @@ class NearbyViewModel(
 
     fun refresh() { viewModelScope.launch { load(force = true) } }
 
+    // Departures of any stop, searched right on Nearby (wish #52, Publit#337, iOS NearbyStopSearch).
+    private val _stopHits = MutableStateFlow<List<io.github.elija7580.publit.data.GeocodeMatch>>(emptyList())
+    val stopHits: StateFlow<List<io.github.elija7580.publit.data.GeocodeMatch>> = _stopHits.asStateFlow()
+    private var stopSearch: Job? = null
+
+    /** Search as you type, 300 ms after the last key; stops first, a few rows. */
+    fun searchStops(text: String) {
+        stopSearch?.cancel()
+        if (text.trim().length < 2) { _stopHits.value = emptyList(); return }
+        stopSearch = viewModelScope.launch {
+            delay(300)
+            try {
+                val language = io.github.elija7580.publit.core.L10n.locale.language.ifEmpty { "en" }
+                _stopHits.value = io.github.elija7580.publit.data.StopSearchHits.shown(client.geocode(text.trim(), _state.value.fix?.coordinate, language))
+            } catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("stop search error ${e.javaClass.simpleName}") }
+        }
+    }
+
+    /** The stop to open for a hit: a stop as it is, any other place its nearest stop within 1.2 km; null when there is none. */
+    suspend fun stopFor(m: io.github.elija7580.publit.data.GeocodeMatch): StopGroup? {
+        val p = LatLon(m.lat, m.lon)
+        if (m.isStop && m.id.isNotBlank()) return StopGroup(m.id, m.name, p, listOf(m.id), emptyList(), null)
+        val near = try {
+            val d = 0.012
+            io.github.elija7580.publit.data.PlanVia.nearest(client.mapStops(LatLon(p.lat - d, p.lon - d), LatLon(p.lat + d, p.lon + d), 16), p)
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("stop search stops error ${e.javaClass.simpleName}"); null }
+        return near?.let { StopGroup(it.stationId, it.name, it.coordinate, listOf(it.stationId), emptyList(), null) }
+    }
+
     /** Wish #38: the stop leaves Nearby for good; Settings → Nearby brings it back. */
     fun hide(group: StopGroup) {
         val P = io.github.elija7580.publit.data.NearbyPrefs
