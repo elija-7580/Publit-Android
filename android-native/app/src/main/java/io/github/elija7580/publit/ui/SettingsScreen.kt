@@ -228,7 +228,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         io.github.elija7580.publit.notify.GetOffService.sync(context)
                     }
                     Box(Modifier.padding(horizontal = 12.dp)) {
-                        OptionGroup(L10n.t("Started trips"), L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone.").replace("iPhone", "Android") + "\n\n" +
+                        OptionGroup(L10n.t("Started trips"), L10n.t("Get-off alert: a notification with sound before your stop, so you know when to get off.") + "\n\n" + L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone.").replace("iPhone", "Android") + "\n\n" +
                             L10n.t("From the same location, Publit warns when you seem to be on another vehicle, going the wrong way or riding past your stop, and offers other routes. It stays quiet when the location is unreliable.")) {
                             Text(L10n.t("Get-off alert"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp))
                             io.github.elija7580.publit.data.GetOffAlert.entries.forEach { a ->

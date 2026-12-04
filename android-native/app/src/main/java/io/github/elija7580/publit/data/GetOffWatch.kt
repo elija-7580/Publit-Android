@@ -32,6 +32,9 @@ enum class GetOffAlert(val raw: String, val title: String, val stopsBefore: Int)
  * passing close to your stop earlier (a loop, a parallel street) does not set it off.
  */
 object GetOffWatch {
+    /** The title of the alert: what to do and where first, so TalkBack reads that before anything else (Publit#300). */
+    fun title(exit: String): String = io.github.elija7580.publit.core.L10n.f("Get off at %@", exit)
+
     /** "Approaching": this close to the stop. */
     const val APPROACH_METERS = 400.0
 

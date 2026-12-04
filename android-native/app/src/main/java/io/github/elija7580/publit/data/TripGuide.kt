@@ -11,7 +11,7 @@ data class GuideStep(val kind: Kind, val legIndex: Int) {
 }
 
 /** Something worth saying (and a short vibration) during a started trip; each key comes once. */
-data class GuideCue(val kind: Kind, val key: String, val text: String) { enum class Kind { STAGE, GET_OFF, PLATFORM } }
+data class GuideCue(val kind: Kind, val key: String, val text: String) { enum class Kind { STAGE, GET_OFF, PLATFORM, DELAY } }
 
 /**
  * Who says a new cue of the live trip (iOS `GuideCueSpeaker`, Publit#300). With TalkBack on it is TalkBack,
@@ -132,6 +132,9 @@ object TripGuide {
         return Math.sqrt(x * x + y * y)
     }
 
+    /** A ride ahead this late (minutes) is said with the stage (Publit#300); every new minute count again. */
+    const val DELAY_WORTH_SAYING = 2
+
     /** The most important thing to say now: a platform change first, then "get off at the next stop", then the stage. */
     fun cue(step: GuideStep, it: Itinerary, now: Instant, progress: TripProgress?): GuideCue? {
         val leg = it.legs.getOrNull(step.legIndex) ?: return null
@@ -143,19 +146,28 @@ object TripGuide {
             if (l.startTime > now && nowT != null && planned != null && TransitLabels.identity(nowT) != TransitLabels.identity(planned))
                 return GuideCue(GuideCue.Kind.PLATFORM, "pl|$i|$nowT", L10n.f("Platform change: %@ now leaves from platform %@.", l.lineName, nowT))
         }
+        // "U6 is 5 min late." in front of the stage's words, for the ride waited or walked to (Publit#300).
+        fun withDelay(cue: GuideCue): GuideCue {
+            val l = platformLeg?.let { i -> it.legs[i] } ?: return cue
+            val late = l.delayMinutes
+            if (!l.isTransit || l.startTime <= now || l.cancelled == true || late < DELAY_WORTH_SAYING) return cue
+            return GuideCue(GuideCue.Kind.DELAY, cue.key + "|late" + late, L10n.f("%@ is %lld min late.", l.lineName, late) + " " + cue.text)
+        }
         return when (step.kind) {
-            GuideStep.Kind.WALK -> GuideCue(GuideCue.Kind.STAGE, "stage|${step.id}",
-                L10n.f("Walk to %@", it.legs.drop(step.legIndex + 1).firstOrNull { l -> l.isTransit }?.from?.name ?: leg.to.name))
+            GuideStep.Kind.WALK -> withDelay(GuideCue(GuideCue.Kind.STAGE, "stage|${step.id}",
+                L10n.f("Walk to %@", it.legs.drop(step.legIndex + 1).firstOrNull { l -> l.isTransit }?.from?.name ?: leg.to.name)))
             GuideStep.Kind.WAIT -> {
                 val d = leg.shownDirection; val t = TransitLabels.clean(leg.from.track)
-                GuideCue(GuideCue.Kind.STAGE, "stage|${step.id}", when {
+                withDelay(GuideCue(GuideCue.Kind.STAGE, "stage|${step.id}", when {
                     d != null && t != null -> L10n.f("Take %@ towards %@ from platform %@", leg.lineName, d, t)
                     d != null -> L10n.f("Take %@ towards %@", leg.lineName, d)
                     else -> L10n.f("Take %@", leg.lineName)
-                })
+                }))
             }
             GuideStep.Kind.RIDE ->
                 if (progress != null && stopsLeft(progress, leg.allStops.size) == 1) GuideCue(GuideCue.Kind.GET_OFF, "getoff|${step.legIndex}", L10n.f("Next stop: %@. Get off there.", leg.to.name))
+                // At the stop to get off (Publit#300): "get off now", once.
+                else if (progress is TripProgress.AtStop && progress.index == leg.allStops.size - 1) GuideCue(GuideCue.Kind.GET_OFF, "getoffnow|${step.legIndex}", L10n.f("Get off here: %@", leg.to.name))
                 else GuideCue(GuideCue.Kind.STAGE, "stage|${step.id}", L10n.f("Get off at %@", leg.to.name))
             GuideStep.Kind.ARRIVE -> if (now >= it.endTime) GuideCue(GuideCue.Kind.STAGE, "stage|${step.id}", L10n.t("You have arrived")) else null
         }
