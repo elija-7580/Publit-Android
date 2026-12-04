@@ -28,6 +28,8 @@ object LiveTripText {
     const val CHANGE_CARD_DP = 88f
     /** Handle, gaps and the first row of the list under the cards. */
     const val SHEET_EXTRA_DP = 92f
+    /** The ride at a glance under the stage card (RideGlanceCard). */
+    const val GLANCE_CARD_DP = 92f
 
     /** Text size factor used for the cards: at least 1, at most 2 (Android's largest setting). */
     fun scale(fontScale: Float): Float = fontScale.coerceIn(1f, 2f)

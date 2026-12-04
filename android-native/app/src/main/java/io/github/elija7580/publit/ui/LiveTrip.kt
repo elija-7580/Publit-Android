@@ -182,11 +182,19 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     // How current the times are, always in view over the stage card (a tap loads them again; iOS Publit#258).
     val freshness = if (it.transitLegs.isEmpty()) null
         else LiveGlance.freshness(trip.refreshedAt, trip.savedAt, failedAt, LiveGlance.hasLiveTimes(it), now)
+    // The ride at a glance (iOS RideGlanceCard): on board the ride under way, while waiting the ride to come.
+    val glanceStep = if (overview) steps[live] else step
+    val glanceLeg = if (glanceStep.kind == GuideStep.Kind.RIDE || glanceStep.kind == GuideStep.Kind.WAIT) it.legs[glanceStep.legIndex] else null
+    val liveRide: TripProgress? = if (steps[live].kind != GuideStep.Kind.RIDE) null
+        else if (steps[live] == step) ride else RideLead.position(it.legs[steps[live].legIndex], now, here)?.progress
+    val glanceProgress: TripProgress = if (glanceStep.kind != GuideStep.Kind.RIDE) TripProgress.NotStarted
+        else (if (glanceStep == step) ride else RideLead.position(it.legs[glanceStep.legIndex], now, here)?.progress) ?: TripProgress.NotStarted
     val sheet = rememberBottomSheetScaffoldState()
     var menu by remember { mutableStateOf(false) }
     // The cards grow with the text size (200 %: twice as high), the sheet's resting height with them (Publit#245).
     val peek = io.github.elija7580.publit.data.LiveTripText.peekHeight(androidx.compose.ui.platform.LocalDensity.current.fontScale, nextChange != null).dp +
-        (if (freshness != null) 30.dp else 0.dp)
+        (if (freshness != null) 30.dp else 0.dp) +
+        (if (glanceLeg != null) (io.github.elija7580.publit.data.LiveTripText.GLANCE_CARD_DP * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 2f) + 8f).dp else 0.dp)
     BottomSheetScaffold(
         scaffoldState = sheet,
         sheetPeekHeight = peek,
@@ -196,6 +204,12 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
             Column(Modifier.fillMaxHeight(0.88f)) {
                 freshness?.let { f -> FreshnessLine(f, loading) { onRefresh?.invoke() }; Spacer(Modifier.height(8.dp)) }
                 StagePager(steps, it, trip.toName, live, now, shown) { i -> show(i) }
+                glanceLeg?.let { g ->
+                    Spacer(Modifier.height(8.dp))
+                    RideGlanceCard(g, glanceProgress) {
+                        steps.indexOfFirst { s -> s.kind == GuideStep.Kind.RIDE && s.legIndex == glanceStep.legIndex }.takeIf { i -> i >= 0 }?.let { i -> show(i) }
+                    }
+                }
                 nextChange?.let { c ->
                     Spacer(Modifier.height(8.dp))
                     NextChangeCard(c) {
@@ -231,14 +245,11 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                             stops.forEachIndexed { i, s -> GuideStopRow(s, stopState(i, p, stops.size), i == 0, i == stops.lastIndex, lineStroke(leg, ink.dark)) }
                         }
                     }
-                    // The whole trip as a timeline: every stage, each change as its own row; a tap shows that stage.
+                    // The whole trip as one line like ÖBB Scotty (iOS TripLineDiagram, Dec 2026); a tap shows that stage.
                     item("timeline") {
                         Section(L10n.t("Trip overview")) {
-                            for (i in steps.indices) {
-                                val s = steps[i]
-                                if (s.kind == GuideStep.Kind.WAIT) key(changeExits) { LiveChange.of(it, s.legIndex)?.let { c -> LiveChangeRow(c, i < live) { show(i) } } }
-                                StageRow(s, it, trip.toName, i + 1, steps.size, i == live, i < live, !overview && i == index) { show(i) }
-                            }
+                            TripLineDiagram(it, steps, live, shown, trip.toName,
+                                liveRide, changeExits) { i -> show(i) }
                         }
                     }
                     if (onDetails != null) item("details") {
@@ -456,23 +467,6 @@ private fun StagePager(steps: List<GuideStep>, it: Itinerary, destination: Strin
                 }
             }
         }
-    }
-}
-
-/** One stage in the pulled-up list. */
-@Composable
-private fun StageRow(step: GuideStep, it: Itinerary, destination: String, number: Int, count: Int, live: Boolean, done: Boolean, selected: Boolean, onClick: () -> Unit) {
-    val ink = LocalInk.current
-    val leg = it.legs[step.legIndex]
-    Row(Modifier.fillMaxWidth().background(if (selected) ink.fill else Color.Transparent).clickable(onClick = onClick)
-        .padding(horizontal = 16.dp, vertical = 10.dp).then(if (done) Modifier.alpha(0.5f) else Modifier), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.widthIn(min = 32.dp)) { if (step.kind == GuideStep.Kind.RIDE) LineBadge(leg) else Icon(stageIcon(step), null) }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(stageLabel(step, it, destination), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2)
-            Text(span(step, leg) + if (step.kind != GuideStep.Kind.ARRIVE) " · " + Fmt.duration(leg.duration) else "", color = ink.muted, fontSize = 12.sp)
-        }
-        if (live) SignatureDot(9)
     }
 }
 
@@ -946,5 +940,205 @@ private fun RideCheckCard(client: TransitousClient, store: TripStore, trip: Save
                 Text(L10n.t("Dismiss"), color = ink.ink)
             }
         }
+    }
+}
+
+/**
+ * The ride at a glance under the stage card (iOS RideGlanceCard, Dec 2026): line and direction, stops left; the stop
+ * behind you, where you are or the next stop (yellow dot), the next ones, the rest counted "+n", the stop to get off
+ * ringed in ink with its time. Like the line display above the doors; a tap opens the ride with every stop.
+ */
+@Composable
+private fun RideGlanceCard(leg: Leg, progress: TripProgress, onTap: () -> Unit) {
+    val ink = LocalInk.current
+    val stops = leg.allStops
+    val nodes = RideGlance.nodes(stops.size, progress)
+    val left = TripGuide.stopsLeft(progress, stops.size)
+    val color = lineStroke(leg, ink.dark)
+    val focus = nodes.firstNotNullOfOrNull { n ->
+        (n as? RideGlance.Node.Stop)?.takeIf { it.mark == RideGlance.Mark.HERE || it.mark == RideGlance.Mark.NEXT }?.let { s ->
+            when {
+                s.index == stops.lastIndex -> null
+                s.mark == RideGlance.Mark.NEXT -> L10n.f("Next: %@", stops[s.index].name)
+                progress is TripProgress.NotStarted -> L10n.f("Board at %@", stops[s.index].name)
+                else -> L10n.f("Now at %@", stops[s.index].name)
+            }
+        }
+    }
+    Surface(onClick = onTap, shape = RoundedCornerShape(22.dp), color = ink.surface, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+        .semantics { contentDescription = listOfNotNull(focus, L10n.f("Get off at %@", leg.to.name), if (left > 0) L10n.f("%lld stops", left) else null).joinToString(". ") }) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LineBadge(leg)
+                leg.shownDirection?.let { d -> Text(d, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)) }
+                    ?: Spacer(Modifier.weight(1f))
+                Text(if (left == 0) L10n.t("Next stop") else L10n.f("%lld stops", left), color = ink.muted, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+            }
+            Row(Modifier.fillMaxWidth().height(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                nodes.forEachIndexed { n, node ->
+                    if (n > 0) {
+                        val travelled = node is RideGlance.Node.Stop && (node.mark == RideGlance.Mark.PAST ||
+                            (node.mark == RideGlance.Mark.HERE && progress !is TripProgress.NotStarted))
+                        Box(Modifier.weight(1f).height(4.dp).background(if (travelled) color.copy(alpha = 0.35f) else color, RoundedCornerShape(2.dp)))
+                    }
+                    when (node) {
+                        is RideGlance.Node.Gap -> Text("+${node.count}", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = ink.muted,
+                            modifier = Modifier.background(ink.fill, RoundedCornerShape(50)).padding(horizontal = 5.dp))
+                        is RideGlance.Node.Stop -> when (node.mark) {
+                            RideGlance.Mark.HERE, RideGlance.Mark.NEXT -> Box(Modifier.size(16.dp).background(Color(0xFFFFC531), CircleShape).border(3.dp, ink.surface, CircleShape))
+                            RideGlance.Mark.GET_OFF -> Box(Modifier.size(16.dp).background(ink.surface, CircleShape).border(4.dp, ink.ink, CircleShape))
+                            RideGlance.Mark.PAST -> Box(Modifier.size(10.dp).background(ink.surface, CircleShape).border(2.5.dp, color.copy(alpha = 0.35f), CircleShape))
+                            RideGlance.Mark.AHEAD -> Box(Modifier.size(10.dp).background(ink.surface, CircleShape).border(2.5.dp, color, CircleShape))
+                        }
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(focus ?: "", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(6.dp))
+                Text(leg.to.name, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.width(4.dp))
+                Text(Fmt.time(leg.endTime, leg.to.tz), color = ink.muted, fontSize = 13.sp)
+            }
+        }
+    }
+}
+
+private enum class Rail { NONE, DOTS, LINE, DONE }
+private enum class RailNode { NONE, STATION, STOP, YOU, FLAG }
+
+/** One row of the trip line: time column, the rail through the row without gaps, its node, the content. */
+@Composable
+private fun DiagramRow(time: String?, delay: Int = 0, top: Rail, bottom: Rail, node: RailNode, color: Color, done: Boolean,
+                       selected: Boolean = false, small: Boolean = false, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
+    val ink = LocalInk.current
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(if (selected) ink.fill else Color.Transparent)
+        .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(start = 12.dp, end = 16.dp)
+        .then(if (done) Modifier.alpha(0.55f) else Modifier), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.width(46.dp), horizontalAlignment = Alignment.End) {
+            time?.let { Text(it, fontSize = if (small) 13.sp else 14.sp, fontWeight = if (small) FontWeight.Normal else FontWeight.SemiBold, maxLines = 1) }
+            if (delay > 0) Text("+$delay", fontSize = 11.sp, color = ink.delay, fontWeight = FontWeight.SemiBold)
+        }
+        Spacer(Modifier.width(10.dp))
+        Box(Modifier.width(18.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+            Column(Modifier.fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                for (r in listOf(top, bottom)) Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                    when (r) {
+                        Rail.NONE -> {}
+                        Rail.LINE, Rail.DONE -> Box(Modifier.width(4.dp).fillMaxHeight().background(if (r == Rail.DONE) color.copy(alpha = 0.35f) else color))
+                        Rail.DOTS -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { repeat(3) { Box(Modifier.size(4.dp).background(ink.muted, CircleShape)) } }
+                    }
+                }
+            }
+            when (node) {
+                RailNode.NONE -> {}
+                RailNode.STATION -> Box(Modifier.size(14.dp).background(ink.surface, CircleShape).border(3.dp, ink.ink, CircleShape))
+                RailNode.STOP -> Box(Modifier.size(9.dp).background(ink.surface, CircleShape).border(2.5.dp, color, CircleShape))
+                RailNode.YOU -> Box(Modifier.size(16.dp).background(Color(0xFFFFC531), CircleShape).border(3.dp, ink.surface, CircleShape))
+                RailNode.FLAG -> Icon(Icons.Filled.Flag, null, Modifier.size(16.dp).background(ink.surface, CircleShape))
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Box(Modifier.weight(1f).padding(vertical = if (small) 6.dp else 10.dp)) { content() }
+    }
+}
+
+/**
+ * "Trip overview" as one continuous line, the way ÖBB Scotty shows a connection (iOS TripLineDiagram, Dec 2026):
+ * every station where you get on, change or get off with time and platform, rides in line colour with their stops
+ * folded (the ride under way unfolded with the yellow dot), walks as dots, changes with the time to spare, the
+ * exit under each ride, the flag at the destination. A tap shows that stage.
+ */
+@Composable
+private fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, shown: Int?, destination: String,
+                            rideProgress: TripProgress?, exitsLoaded: Boolean, onShow: (Int) -> Unit) {
+    val ink = LocalInk.current
+    var unfolded by remember { mutableStateOf(setOf<Int>()) }
+    var folded by remember { mutableStateOf(setOf<Int>()) }
+    val liveStep = steps.getOrNull(live)
+    fun stepOf(kind: GuideStep.Kind, leg: Int) = steps.indexOfFirst { s -> s.kind == kind && s.legIndex == leg }.takeIf { i -> i >= 0 }
+    fun delayOf(t: Instant, s: Instant?) = s?.let { ((t.epochSecond - it.epochSecond) / 60.0).roundToInt() } ?: 0
+    Column {
+        it.legs.forEachIndexed { i, leg ->
+            val color = if (leg.isTransit) lineStroke(leg, ink.dark) else ink.muted
+            if (leg.isTransit) {
+                val wait = stepOf(GuideStep.Kind.WAIT, i); val ride = stepOf(GuideStep.Kind.RIDE, i)
+                val waitingHere = liveStep?.kind == GuideStep.Kind.WAIT && liveStep.legIndex == i
+                val ridingThis = liveStep?.kind == GuideStep.Kind.RIDE && liveStep.legIndex == i
+                val doneBefore = (wait ?: 0) < live && !waitingHere
+                val doneAfter = (ride ?: 0) < live
+                val stops = leg.allStops
+                val open = if (ridingThis) i !in folded else i in unfolded
+                key(exitsLoaded) {
+                    LiveChange.of(it, i)?.let { c ->
+                        DiagramRow(null, top = Rail.DOTS, bottom = Rail.DOTS, node = RailNode.NONE, color = color, done = doneBefore, selected = wait == shown) {
+                            LiveChangeRow(c, false) { wait?.let(onShow) }
+                        }
+                    }
+                }
+                DiagramRow(Fmt.time(leg.startTime, leg.from.tz), delayOf(leg.startTime, leg.scheduledStartTime), if (i == 0) Rail.NONE else Rail.DOTS,
+                    if (doneAfter || ridingThis) Rail.DONE else Rail.LINE, if (waitingHere) RailNode.YOU else RailNode.STATION, color, doneBefore,
+                    selected = wait == shown, onClick = { wait?.let(onShow) }) { StationLine(leg.from.name, leg.from.track) }
+                DiagramRow(null, top = if (doneAfter || ridingThis) Rail.DONE else Rail.LINE, bottom = if (doneAfter) Rail.DONE else Rail.LINE,
+                    node = RailNode.NONE, color = color, done = doneAfter, selected = ride == shown,
+                    onClick = { if (ridingThis) folded = if (i in folded) folded - i else folded + i else unfolded = if (i in unfolded) unfolded - i else unfolded + i }) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LineBadge(leg)
+                        Column(Modifier.weight(1f)) {
+                            leg.shownDirection?.let { d -> Text(d, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            Text(listOfNotNull(if (stops.size > 2) L10n.f("%lld stops", stops.size - 1) else null, Fmt.duration(leg.duration)).joinToString(" · "),
+                                color = ink.muted, fontSize = 13.sp)
+                        }
+                        if (stops.size > 2) Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, L10n.t(if (open) "Hide stops" else "Show stops"), tint = ink.muted)
+                    }
+                }
+                if (open && stops.size > 2) for (s in 1 until stops.lastIndex) {
+                    val mark = if (ridingThis) stopState(s, rideProgress ?: TripProgress.NotStarted, stops.size) else if (doneAfter) StopMark.PAST else StopMark.AHEAD
+                    DiagramRow((stops[s].arrival ?: stops[s].departure)?.let { t -> Fmt.time(t, stops[s].tz) }, top = if (mark == StopMark.PAST || mark == StopMark.HERE) Rail.DONE else Rail.LINE,
+                        bottom = if (mark == StopMark.PAST) Rail.DONE else Rail.LINE, node = if (mark == StopMark.HERE || mark == StopMark.NEXT) RailNode.YOU else RailNode.STOP,
+                        color = color, done = mark == StopMark.PAST, small = true) {
+                        Text(stops[s].name, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            fontWeight = if (mark == StopMark.HERE || mark == StopMark.NEXT) FontWeight.Bold else FontWeight.Normal)
+                    }
+                }
+                DiagramRow(Fmt.time(leg.endTime, leg.to.tz), delayOf(leg.endTime, leg.scheduledEndTime), if (doneAfter) Rail.DONE else Rail.LINE,
+                    if (i == it.legs.lastIndex) Rail.NONE else Rail.DOTS, RailNode.STATION, color, doneAfter, selected = ride == shown, onClick = { ride?.let(onShow) }) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        StationLine(leg.to.name, leg.to.track)
+                        key(exitsLoaded) { ExitAdvice.forRide(i, it.legs)?.short?.let { t -> Text(t, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) } }
+                    }
+                }
+            } else {
+                val changeWalk = i > 0 && it.legs[i - 1].isTransit && it.legs.drop(i + 1).firstOrNull()?.isTransit == true && LiveChange.of(it, i + 1) != null
+                if (!changeWalk) {
+                    val step = stepOf(GuideStep.Kind.WALK, i)
+                    val here = liveStep?.kind == GuideStep.Kind.WALK && liveStep.legIndex == i
+                    val done = step?.let { s -> s < live } ?: ((liveStep?.legIndex ?: 0) > i)
+                    DiagramRow(if (i == 0) Fmt.time(leg.startTime, leg.from.tz) else null, top = if (i == 0) Rail.NONE else Rail.DOTS, bottom = Rail.DOTS,
+                        node = if (here) RailNode.YOU else if (i == 0) RailNode.STATION else RailNode.NONE, color = color, done = done,
+                        selected = step != null && step == shown, onClick = { step?.let(onShow) }) {
+                        Column {
+                            Text(L10n.f("Walk to %@", walkTarget(it, i, destination)), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2)
+                            Text(listOfNotNull(leg.distance?.let { d -> Fmt.distance(d) }, Fmt.duration(leg.duration)).joinToString(" · "), color = ink.muted, fontSize = 13.sp)
+                        }
+                    }
+                }
+            }
+        }
+        val arrived = liveStep?.kind == GuideStep.Kind.ARRIVE
+        DiagramRow(Fmt.time(it.legs.last().endTime, it.legs.last().to.tz), top = if (it.legs.last().isTransit) Rail.NONE else Rail.DOTS, bottom = Rail.NONE,
+            node = if (arrived) RailNode.YOU else RailNode.FLAG, color = ink.muted, done = false, selected = shown == steps.lastIndex,
+            onClick = { onShow(steps.lastIndex) }) {
+            Text(destination, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 2)
+        }
+    }
+}
+
+@Composable
+private fun StationLine(name: String, track: String?) {
+    val ink = LocalInk.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        TransitLabels.clean(track)?.let { t -> Spacer(Modifier.width(6.dp)); Text(L10n.f("Pl. %@", t), color = ink.muted, fontSize = 13.sp) }
     }
 }
