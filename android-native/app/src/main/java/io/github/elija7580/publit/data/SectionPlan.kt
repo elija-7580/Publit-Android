@@ -39,9 +39,28 @@ object SectionPlan {
             .sortedWith(compareBy<Itinerary>({ it.endTime }, { it.startTime }))
     }
 
-    /** When a section may start: `start` for the first, else the arrival in front plus the stay (minutes). */
-    fun earliest(index: Int, start: Instant, arrivalBefore: Instant?, stay: Int): Instant? =
-        if (index == 0) start else arrivalBefore?.plusSeconds(stay * 60L)
+    /** When a section may start: `start` for the first, else the arrival in front plus the stay (minutes); with a set
+     *  time to leave ([leaveAt], iOS Stop.leaveAt) that time instead, or the arrival when that is later. */
+    fun earliest(index: Int, start: Instant, arrivalBefore: Instant?, stay: Int, leaveAt: Instant? = null): Instant? {
+        if (index == 0) return start
+        val arrival = arrivalBefore ?: return null
+        if (leaveAt != null) return if (leaveAt.isAfter(arrival)) leaveAt else arrival
+        return arrival.plusSeconds(stay * 60L)
+    }
+
+    /** The whole journey at a glance (iOS SectionPlanModel.Summary): first departure, last arrival, the rides,
+     *  the changes between them (also where one section's ride meets the next one's) and the time at the stops. */
+    data class Summary(val start: Instant, val end: Instant, val rides: Int, val changes: Int, val stayedSeconds: Long) {
+        val durationSeconds: Long get() = end.epochSecond - start.epochSecond
+    }
+
+    fun summary(chosen: List<Itinerary>): Summary? {
+        val first = chosen.firstOrNull() ?: return null
+        val last = chosen.last()
+        val rides = chosen.sumOf { r -> r.legs.count { it.isTransit } }
+        val stayed = chosen.zipWithNext().sumOf { (a, b) -> maxOf(0L, b.startTime.epochSecond - a.endTime.epochSecond) }
+        return Summary(first.startTime, last.endTime, rides, maxOf(0, rides - 1), stayed)
+    }
 
     /** The sections one after the other as one route (RouteBuilder.chain on iOS); null when one does not fit. */
     fun chain(sections: List<Itinerary>): Itinerary? {

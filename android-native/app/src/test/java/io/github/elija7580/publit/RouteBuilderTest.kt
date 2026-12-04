@@ -6,6 +6,7 @@ import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
 import io.github.elija7580.publit.data.RouteBuilder
+import io.github.elija7580.publit.data.SkipRide
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -49,6 +50,21 @@ class RouteBuilderTest {
         val late = route("L", listOf(leg("WALK", 3, 4, 22, 26)))
         assertEquals(1, RouteBuilder.choices(planned, 1, way, listOf(late, late)).size)
         assertNull(RouteBuilder.wayToChange(planned, 1, null, listOf(route("T", listOf(leg("BUS", 1, 3, 2, 12))))))
+    }
+
+    /** Publit#324 (iOS `testSkippingARideTakesTheNextOneFromItsStop`): skip the bus, take the next one. */
+    @Test fun skippingARideTakesTheNextOneFromItsStop() {
+        val cut = SkipRide.restart(planned, 1)!!
+        assertEquals("S1", cut.from.name)
+        assertEquals("S4", cut.to.name)
+        assertEquals(time(7), cut.earliest)
+        assertNull(SkipRide.restart(planned, 0))
+        val sameBus = route("B0", listOf(leg("BUS", 1, 4, 6, 30, "BUS-1-6")))
+        val nextBus = route("B1", listOf(leg("BUS", 1, 2, 16, 26), leg("TRAM", 2, 3, 30, 40), leg("WALK", 3, 4, 40, 44)))
+        val subway = route("B2", listOf(leg("SUBWAY", 1, 4, 20, 38)))
+        val next = SkipRide.next(planned, 1, listOf(sameBus, nextBus, subway))!!
+        assertEquals(listOf("WALK", "SUBWAY"), next.legs.map { it.mode })
+        assertNull(SkipRide.next(planned, 1, listOf(sameBus)))
     }
 
     @Test fun theStopsToGetOffAreThoseAfterBoarding() {

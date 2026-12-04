@@ -60,15 +60,24 @@ class PolylineRuler(points: List<LatLon>) {
     }
 }
 
-/** A vehicle drawn on the map at its estimated position. */
+/**
+ * A vehicle drawn on the map at its estimated position. [compact]: close in, drawn as a small dot without its name
+ * because its badge would touch another one (LiveMap.declutter, as on iOS).
+ */
 data class LiveVehicle(val id: String, val name: String, val mode: String, val colorHex: String, val coordinate: LatLon,
-                       val heading: Double?, val nextStop: String, val delayMinutes: Int, val realTime: Boolean)
+                       val heading: Double?, val nextStop: String, val delayMinutes: Int, val realTime: Boolean,
+                       val compact: Boolean = false)
 
 /** Part of a line's route, drawn once however many vehicles use it. */
 data class LineShape(val id: String, val mode: String, val colorHex: String, val points: List<LatLon>)
 
-/** A train or metro station on the zoomed-out city map: a dot on its lines, the biggest named (MapHub on iOS). */
-data class MapHub(val id: String, val name: String, val coordinate: LatLon, val importance: Double, val labeled: Boolean)
+/**
+ * A train or metro station on the zoomed-out city map: a dot on its lines, the biggest named (MapHub on iOS).
+ * [rail]: trains stop there (a blue dot, metro only: light). [primary]: the most important named station in view,
+ * its name a size bigger ("Wien Hbf" over "Wien Meidling").
+ */
+data class MapHub(val id: String, val name: String, val coordinate: LatLon, val importance: Double, val labeled: Boolean,
+                  val rail: Boolean = false, val primary: Boolean = false)
 
 /** The way one vehicle takes through the visible area, stop to stop. */
 class VehicleTrack(val id: String, val name: String, val mode: String, val colorHex: String, val realTime: Boolean, val pieces: List<Piece>) {
@@ -135,41 +144,148 @@ object LiveMap {
     /** Vehicles a tier moves: in the city view only trains and metros. */
     fun moves(mode: String, tier: Tier) = tier == Tier.DETAIL || isRail(mode) || (tier == Tier.CITY && ModeGroup.of(mode) == ModeGroup.SUBWAY)
 
-    /** Zoomed out: trains and metros thicker, trams and buses a fine web under them. */
-    fun thinWidth(mode: String) = when (ModeGroup.of(mode)) { ModeGroup.TRAIN, ModeGroup.SUBURBAN, ModeGroup.SUBWAY -> 2f; else -> 1f }
+    /** Zoomed out: trains and metros thicker, trams and buses a fine web under them (see [lineWidth]). */
+    fun thinWidth(mode: String) = lineWidth(mode, Tier.CITY)
+
+    // Look like Apple Maps' transit view (Dec 2026, iOS LiveMap: same rules and numbers).
+
+    /** Railway blue on dark maps: a touch lighter, as Apple draws it at night. */
+    const val RAIL_BLUE_DARK_HEX = "4C8DF6"
+    /** The grey web of trams and buses on dark maps: quieter than the light map's grey. */
+    const val CITY_GREY_DARK_HEX = "6F7782"
+
+    /** Colour a line is drawn in: the zoomed-out blue and grey get their night shades, the rest LineColors.strokeHex. */
+    fun strokeHex(hex: String, dark: Boolean): String {
+        if (!dark) return LineColors.strokeHex(hex, false)
+        return when (LineColors.normalized(hex)) {
+            RAIL_BLUE_HEX -> RAIL_BLUE_DARK_HEX
+            CITY_GREY_HEX -> CITY_GREY_DARK_HEX
+            else -> LineColors.strokeHex(hex, true)
+        }
+    }
+
+    /**
+     * Line width (dp). Close in 4 for trains and metros, 3 for trams, 2.5 for buses. Zoomed out, as on Apple's transit
+     * map: trains and metros 2.25, trams and ferries 1.25, buses 1.
+     */
+    fun lineWidth(mode: String, tier: Tier): Float {
+        val group = ModeGroup.of(mode)
+        val rail = group == ModeGroup.TRAIN || group == ModeGroup.SUBURBAN || group == ModeGroup.SUBWAY
+        return if (tier == Tier.DETAIL) when { rail -> 4f; group == ModeGroup.TRAM -> 3f; else -> 2.5f }
+        else when { rail -> 2.25f; group == ModeGroup.TRAM || group == ModeGroup.FERRY -> 1.25f; else -> 1f }
+    }
+
+    /** Opacity of a line: the grey web zoomed out stays behind the coloured lines. */
+    fun lineAlpha(hex: String, tier: Tier) = if (tier != Tier.DETAIL && LineColors.normalized(hex) == CITY_GREY_HEX) 0.8f else 1f
+
+    /** Diameter of a vehicle drawn as a dot: 8 over a city (and close in when crowded), 6 over a region (was 8–13). */
+    fun dotSize(tier: Tier) = if (tier == Tier.OVERVIEW) 6f else 8f
+
+    /** A station symbol's fill: the mode's colour, on a dark map lifted towards white until it stands off the map (Publit#335). */
+    const val MINIMUM_SYMBOL_CONTRAST = 2.4
+    fun symbolHex(mode: String, dark: Boolean): String {
+        val hex = ModeStyle.defaultHex(mode)
+        val c = LineColors.RGB.parse(hex)
+        if (!dark || c == null || LineColors.contrast(c, LineColors.darkSurface) >= MINIMUM_SYMBOL_CONTRAST) return hex
+        for (step in 1..20) {
+            val f = step / 20.0
+            val m = LineColors.RGB(c.r + (1 - c.r) * f, c.g + (1 - c.g) * f, c.b + (1 - c.b) * f)
+            if (LineColors.contrast(m, LineColors.darkSurface) >= MINIMUM_SYMBOL_CONTRAST) return m.hex
+        }
+        return "FFFFFF"
+    }
+
+    /**
+     * Seconds of trips asked for ahead of now (LiveMap.window on iOS). Close in 5 min. Zoomed out the lines are the
+     * point and a few minutes leave gaps wherever no train happens to run: city view 15 min, region 30, countries 20.
+     * Measured 4.12.2026, Vienna (gzip): city 0.81 MB for 8 min, 0.96 MB for 18; region 0.72 → 0.88 MB for 33 min
+     * (rail hops x2.3); Central Europe at zoom 6 1.83 → 1.98 MB for 23 min. Android asks anew every time (the lines
+     * are not kept between answers), so there is no shorter refresh window.
+     */
+    fun windowSeconds(tier: Tier, wide: Boolean): Long = when (tier) {
+        Tier.DETAIL -> 300L
+        Tier.CITY -> 900L
+        Tier.OVERVIEW -> if (wide) 1200L else 1800L
+    }
+
+    /** Close in, a line name needs this much room (dp): one that would touch a name already placed becomes a dot. */
+    const val BADGE_GAP_POINTS = 40.0
+
+    /** Names that stay: trains first, then metro, tram, bus; within a mode by id, so they do not jump between frames. */
+    fun declutter(vehicles: List<LiveVehicle>, metersPerPoint: Double): List<LiveVehicle> {
+        if (!metersPerPoint.isFinite() || metersPerPoint <= 0 || vehicles.size < 2) return vehicles
+        val gap = BADGE_GAP_POINTS * metersPerPoint
+        val order = vehicles.indices.sortedWith(compareByDescending<Int> { rank(vehicles[it].mode) }.thenBy { vehicles[it].id })
+        val placed = ArrayList<LatLon>()
+        val out = vehicles.toMutableList()
+        for (i in order) {
+            val v = vehicles[i]
+            if (v.compact) continue
+            if (placed.any { kotlin.math.abs(it.lat - v.coordinate.lat) * 111_000 < gap && it.distanceTo(v.coordinate) < gap }) out[i] = v.copy(compact = true)
+            else placed += v.coordinate
+        }
+        return out
+    }
+
+    /** At most [MAX_SHAPES] lines in drawing order; over the cap the lowest ranks go first (the trains used to). */
+    fun capped(shapes: List<LineShape>): List<LineShape> {
+        val kept = if (shapes.size <= MAX_SHAPES) shapes
+            else shapes.sortedWith(compareByDescending<LineShape> { rank(it.mode) }.thenBy { it.id }).take(MAX_SHAPES)
+        return kept.sortedWith(compareBy({ rank(it.mode) }, { it.id }))
+    }
 
     const val HUB_MERGE_METERS = 350.0
     const val MAX_HUBS = 250
-    const val MAX_HUB_LABELS = 14
+    /** Names on the city view: about as many as Apple Maps shows over a city. */
+    const val MAX_HUB_LABELS = 12
+    /** Over a region only the biggest few stations, each a dot with its name. */
+    const val MAX_OVERVIEW_HUBS = 8
 
     /**
-     * Train and metro stations of the city view, biggest first (LiveMap.hubs on iOS): each a dot, the biggest named
-     * when no bigger name is closer than a ninth of the map. The same station under two names within 350 m is one,
-     * with the shorter name ("Wien Hbf" rather than "Wien Hauptbahnhof").
+     * Train and metro stations of the zoomed-out map, biggest first (LiveMap.hubs on iOS): in the city view each a dot,
+     * the biggest named when no bigger name is closer than an eighth of the map; over a region only the few biggest,
+     * named, a sixth of the map apart. The same station under two names within 350 m is one, with the shorter name
+     * ("Wien Hbf" rather than "Wien Hauptbahnhof").
      */
-    fun hubs(segments: List<TripSegment>, filter: ModeFilter, spanMeters: Double): List<MapHub> {
+    fun hubs(segments: List<TripSegment>, filter: ModeFilter, spanMeters: Double, tier: Tier = Tier.CITY): List<MapHub> {
         val best = LinkedHashMap<String, SegmentStop>()
+        val railStops = HashSet<String>()
         for (s in segments) {
             if (s.mode in excluded || !filter.allows(s.mode) || !(isRail(s.mode) || ModeGroup.of(s.mode) == ModeGroup.SUBWAY)) continue
-            for (p in listOf(s.from, s.to)) if (p.lat in -90.0..90.0 && p.lon in -180.0..180.0) best.putIfAbsent(p.stopId ?: "${p.name}@${p.lat},${p.lon}", p)
+            for (p in listOf(s.from, s.to)) if (p.lat in -90.0..90.0 && p.lon in -180.0..180.0) {
+                val key = p.stopId ?: "${p.name}@${p.lat},${p.lon}"
+                best.putIfAbsent(key, p)
+                if (isRail(s.mode)) railStops += key
+            }
         }
-        val sorted = best.values.sortedWith(compareByDescending<SegmentStop> { it.importance ?: 0.0 }.thenBy { it.name })
-        val kept = ArrayList<Pair<SegmentStop, String>>()
-        for (p in sorted) {
+        val sorted = best.entries.sortedWith(compareByDescending<Map.Entry<String, SegmentStop>> { it.value.importance ?: 0.0 }.thenBy { it.value.name })
+        class Kept(val stop: SegmentStop, var name: String, var rail: Boolean)
+        val kept = ArrayList<Kept>()
+        for ((key, p) in sorted) {
             val at = LatLon(p.lat, p.lon)
-            val i = kept.indexOfFirst { LatLon(it.first.lat, it.first.lon).distanceTo(at) < HUB_MERGE_METERS }
-            if (i >= 0) { if (p.name.length < kept[i].second.length && p.name.length >= 3) kept[i] = kept[i].first to p.name; continue }
-            kept += p to p.name
+            val k = kept.firstOrNull { LatLon(it.stop.lat, it.stop.lon).distanceTo(at) < HUB_MERGE_METERS }
+            if (k != null) {
+                if (p.name.length < k.name.length && p.name.length >= 3) k.name = p.name
+                if (key in railStops) k.rail = true
+                continue
+            }
+            kept += Kept(p, p.name, key in railStops)
             if (kept.size >= MAX_HUBS) break
         }
-        val gap = maxOf(400.0, spanMeters / 9)
+        val overview = tier == Tier.OVERVIEW
+        val gap = maxOf(400.0, spanMeters / (if (overview) 6 else 8))
+        val maxLabels = if (overview) MAX_OVERVIEW_HUBS else MAX_HUB_LABELS
         val named = ArrayList<LatLon>()
-        return kept.map { (stop, name) ->
-            val at = LatLon(stop.lat, stop.lon)
-            val free = named.size < MAX_HUB_LABELS && (stop.importance ?: 0.0) > 0 && named.none { it.distanceTo(at) < gap }
+        val list = ArrayList<MapHub>()
+        for (k in kept) {
+            val at = LatLon(k.stop.lat, k.stop.lon)
+            val free = named.size < maxLabels && (k.stop.importance ?: 0.0) > 0 && named.none { it.distanceTo(at) < gap }
             if (free) named += at
-            MapHub(stop.stopId ?: name, name, at, stop.importance ?: 0.0, free)
+            // Over a region an unnamed station is no dot of its own: hundreds of them would be noise.
+            if (overview && !free) continue
+            list += MapHub(k.stop.stopId ?: k.name, k.name, at, k.stop.importance ?: 0.0, free, k.rail, free && named.size == 1)
         }
+        return list
     }
 
     fun colorHex(routeColor: String?, mode: String): String {
@@ -215,7 +331,7 @@ object LiveMap {
             }
         }
         val tracks = pieces.mapNotNull { (id, list) -> info[id]?.let { VehicleTrack(id, it.name, it.mode, it.colorHex, it.realTime, list.sortedBy { p -> p.departure }) } }
-        return Snapshot(shapes.values.sortedWith(compareBy({ rank(it.mode) }, { it.id })).take(MAX_SHAPES), tracks)
+        return Snapshot(capped(shapes.values.toList()), tracks)
     }
 
     /**

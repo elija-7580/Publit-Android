@@ -103,3 +103,27 @@ object RouteBuilder {
     fun choices(route: Itinerary, index: Int, way: Itinerary, found: List<Itinerary>): List<Itinerary> =
         sorted(found.mapNotNull { changeAt(route, index, way, it) })
 }
+
+/**
+ * Skip a ride, take the next one (wish #47, Publit#324, iOS `SkipRide`): the legs before the ride stay as they are,
+ * and the rest is planned again from the ride's stop, leaving after the ride you skip. Of the ways found, the one
+ * that arrives first (then the one that leaves first); never the skipped vehicle itself.
+ */
+object SkipRide {
+    /** Where the search for the rest starts: the ride's stop, one minute after the ride leaves. */
+    fun restart(route: Itinerary, index: Int): RouteBuilder.Restart? {
+        val ride = route.legs.getOrNull(index)?.takeIf { it.isTransit } ?: return null
+        return RouteBuilder.Restart(ride.from, route.legs.last().to, ride.startTime.plusSeconds(60))
+    }
+
+    /** The route with the ride at `index` skipped, from the routes `found` from its stop; null when none fits. */
+    fun next(route: Itinerary, index: Int, found: List<Itinerary>): Itinerary? {
+        val skipped = route.legs.getOrNull(index)?.takeIf { it.isTransit } ?: return null
+        return RouteBuilder.choices(route, index, found).mapNotNull { c ->
+            val ride = c.legs.drop(index).firstOrNull { it.isTransit } ?: return@mapNotNull null
+            if (!ride.startTime.isAfter(skipped.startTime)) return@mapNotNull null
+            if (ride.tripId != null && ride.tripId == skipped.tripId) return@mapNotNull null
+            c to ride
+        }.minWithOrNull(compareBy<Pair<Itinerary, Leg>>({ it.first.endTime }, { it.second.startTime }))?.first
+    }
+}

@@ -183,6 +183,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     val freshness = if (it.transitLegs.isEmpty()) null
         else LiveGlance.freshness(trip.refreshedAt, trip.savedAt, failedAt, LiveGlance.hasLiveTimes(it), now)
     val sheet = rememberBottomSheetScaffoldState()
+    val sheetScope = androidx.compose.runtime.rememberCoroutineScope()
     var menu by remember { mutableStateOf(false) }
     // The cards grow with the text size (200 %: twice as high), the sheet's resting height with them (Publit#245).
     val peek = io.github.elija7580.publit.data.LiveTripText.peekHeight(androidx.compose.ui.platform.LocalDensity.current.fontScale, nextChange != null).dp +
@@ -216,7 +217,13 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                     if (!overview) item("stage") {
                         Section(null) {
                             when (step.kind) {
-                                GuideStep.Kind.WALK -> WalkStage(it, step.legIndex, trip.toName, now, here, index == live)
+                                GuideStep.Kind.WALK -> WalkStage(it, step.legIndex, trip.toName, now, here, index == live) {
+                                    // Wish #49 (Publit#322): the way on the map. On the walk you are on the map follows
+                                    // you and turns with you (the menu's "Turn the map with you"); the sheet goes down.
+                                    overview = false
+                                    if (index == live) { turnMap = true; prefs.edit().putBoolean("guideTurnMap", true).apply(); movedByHand = false; recenter++ }
+                                    sheetScope.launch { sheet.bottomSheetState.partialExpand() }
+                                }
                                 GuideStep.Kind.WAIT -> WaitStage(it, step.legIndex, now)
                                 GuideStep.Kind.RIDE -> RideStage(it, step.legIndex, now, ride ?: TripProgress.NotStarted, rideFix?.fromLastFix == true)
                                 GuideStep.Kind.ARRIVE -> ArriveStage(it, trip.toName, now, here) { TripSession.stop(ctx, store, trip) }
@@ -517,7 +524,7 @@ private fun HeadingRow(bearing: Double, title: String) {
 }
 
 @Composable
-private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: Instant, here: LatLon?, isLive: Boolean) {
+private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: Instant, here: LatLon?, isLive: Boolean, onShowOnMap: () -> Unit = {}) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
     val leg = it.legs[legIndex]
@@ -537,7 +544,13 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
             Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, Modifier.size(28.dp)); Spacer(Modifier.width(10.dp))
             Text(L10n.f("Walk to %@", target), fontWeight = FontWeight.Bold, fontSize = 20.sp)
         }
-        Text(Fmt.distance(remaining) + " · " + Fmt.duration(max(60, walkSeconds)), color = ink.muted, fontWeight = FontWeight.SemiBold)
+        // A tap shows the way on the map (Publit#322, iOS `liveWalkOnMap`).
+        Row(Modifier.clickable(onClickLabel = L10n.t("Show on map"), onClick = onShowOnMap).heightIn(min = 44.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(Fmt.distance(remaining) + " · " + Fmt.duration(max(60, walkSeconds)), color = ink.muted, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.width(6.dp))
+            Icon(Icons.Filled.Map, null, Modifier.size(16.dp), tint = ink.ink)
+        }
         if (now < leg.startTime) Text(TripStatus.at(now, it).headline, color = ink.live, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
         next?.let { n ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

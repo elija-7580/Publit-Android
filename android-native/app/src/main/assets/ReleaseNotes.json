@@ -1,8 +1,160 @@
 {
  "entries": [
   {
+   "build": 140,
+   "version": "1.3",
+   "date": "2026-12-04",
+   "items": [
+    {
+     "symbol": "map.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "A calmer map",
+      "de": "Eine ruhigere Karte",
+      "fr": "Une carte plus calme",
+      "it": "Una mappa più calma",
+      "es": "Un mapa más tranquilo",
+      "pt-PT": "Um mapa mais calmo",
+      "nl": "Een rustigere kaart",
+      "pl": "Spokojniejsza mapa",
+      "uk": "Спокійніша мапа",
+      "ro": "O hartă mai liniștită",
+      "cs": "Klidnější mapa",
+      "sv": "En lugnare karta",
+      "el": "Πιο καθαρός χάρτης",
+      "hu": "Nyugodtabb térkép",
+      "tr": "Daha sade bir harita"
+     },
+     "text": {
+      "en": "Zoomed out, the map now shows the whole network in thin lines with only the big stations named, and the compass is always within reach.",
+      "de": "Herausgezoomt zeigt die Karte jetzt das ganze Netz in feinen Linien, nur die großen Stationen sind beschriftet, und der Kompass ist immer erreichbar.",
+      "fr": "En vue éloignée, la carte montre tout le réseau en traits fins avec seulement les grandes gares nommées, et la boussole reste à portée de main.",
+      "it": "Da lontano la mappa mostra ora tutta la rete con linee sottili e solo le grandi stazioni con il nome, e la bussola è sempre a portata di mano.",
+      "es": "Al alejar el mapa, ahora se ve toda la red con líneas finas y solo las grandes estaciones con nombre, y la brújula siempre queda a mano.",
+      "pt-PT": "Ao afastar, o mapa mostra agora toda a rede em linhas finas com só as grandes estações identificadas, e a bússola fica sempre ao alcance.",
+      "nl": "Uitgezoomd toont de kaart nu het hele net in dunne lijnen met alleen de grote stations bij naam, en het kompas is altijd binnen bereik.",
+      "pl": "Po oddaleniu mapa pokazuje teraz całą sieć cienkimi liniami, nazwane są tylko duże stacje, a kompas jest zawsze pod ręką.",
+      "uk": "Віддалена мапа тепер показує всю мережу тонкими лініями, підписані лише великі станції, а компас завжди під рукою.",
+      "ro": "La zoom depărtat, harta arată acum toată rețeaua în linii fine, doar marile stații au nume, iar busola e mereu la îndemână.",
+      "cs": "Při oddálení teď mapa ukazuje celou síť tenkými čarami, pojmenované jsou jen velké stanice a kompas je vždy po ruce.",
+      "sv": "Utzoomad visar kartan nu hela nätet med tunna linjer där bara de stora stationerna har namn, och kompassen är alltid nära till hands.",
+      "el": "Σε μακρινή προβολή ο χάρτης δείχνει πλέον όλο το δίκτυο με λεπτές γραμμές, μόνο οι μεγάλοι σταθμοί έχουν όνομα και η πυξίδα είναι πάντα προσβάσιμη.",
+      "hu": "Kicsinyítve a térkép most vékony vonalakkal mutatja az egész hálózatot, csak a nagy állomások neve látszik, és az iránytű mindig kéznél van.",
+      "tr": "Uzaklaştırınca harita artık tüm ağı ince çizgilerle gösteriyor, yalnızca büyük istasyonların adı yazıyor ve pusula hep elinin altında."
+     }
+    },
+    {
+     "symbol": "point.topleft.down.to.point.bottomright.curvepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Stops along the way",
+      "de": "Zwischenhalte",
+      "fr": "Arrêts en chemin",
+      "it": "Fermate intermedie",
+      "es": "Paradas intermedias",
+      "pt-PT": "Paragens intermédias",
+      "nl": "Tussenstops",
+      "pl": "Przystanki pośrednie",
+      "uk": "Проміжні зупинки",
+      "ro": "Opriri intermediare",
+      "cs": "Zastávky po cestě",
+      "sv": "Stopp på vägen",
+      "el": "Ενδιάμεσες στάσεις",
+      "hu": "Megállók útközben",
+      "tr": "Ara duraklar"
+     },
+     "text": {
+      "en": "Add up to two stops right in the From and To card, and plan each part of a trip separately with its own time and mode.",
+      "de": "Füge bis zu zwei Zwischenhalte direkt in der Von/Nach-Karte hinzu und plane jeden Teil einer Reise einzeln mit eigener Zeit und eigenem Verkehrsmittel.",
+      "fr": "Ajoute jusqu'à deux arrêts directement dans la carte Départ/Arrivée et planifie chaque partie d'un trajet séparément, avec son heure et son mode.",
+      "it": "Aggiungi fino a due fermate direttamente nella scheda Da/A e pianifica ogni parte del viaggio separatamente, con orario e mezzo propri.",
+      "es": "Añade hasta dos paradas directamente en la tarjeta Desde/Hasta y planifica cada parte del viaje por separado, con su hora y su medio.",
+      "pt-PT": "Adiciona até duas paragens diretamente no cartão De/Para e planeia cada parte da viagem em separado, com hora e meio próprios.",
+      "nl": "Voeg tot twee tussenstops toe in de Van/Naar-kaart en plan elk deel van een reis apart, met een eigen tijd en vervoermiddel.",
+      "pl": "Dodaj do dwóch przystanków bezpośrednio w karcie Skąd/Dokąd i planuj każdą część podróży osobno, z własną godziną i środkiem transportu.",
+      "uk": "Додай до двох зупинок прямо в картці Звідки/Куди і плануй кожну частину поїздки окремо з власним часом і видом транспорту.",
+      "ro": "Adaugă până la două opriri direct în cardul De la/Până la și planifică fiecare parte a călătoriei separat, cu ora și mijlocul ei.",
+      "cs": "Přidej až dvě zastávky přímo do karty Odkud/Kam a naplánuj každou část cesty zvlášť, s vlastním časem a dopravou.",
+      "sv": "Lägg till upp till två stopp direkt i Från/Till-kortet och planera varje del av resan för sig med egen tid och eget färdsätt.",
+      "el": "Πρόσθεσε έως δύο στάσεις απευθείας στην κάρτα Από/Προς και σχεδίασε κάθε τμήμα της διαδρομής χωριστά, με δική του ώρα και μέσο.",
+      "hu": "Adj hozzá legfeljebb két megállót közvetlenül a Honnan/Hová kártyán, és tervezd meg az út minden részét külön, saját idővel és közlekedési móddal.",
+      "tr": "Nereden/Nereye kartına doğrudan en fazla iki ara durak ekle ve yolculuğun her bölümünü kendi saati ve ulaşım türüyle ayrı planla."
+     }
+    },
+    {
+     "symbol": "forward.end.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Take the next one",
+      "de": "Den nächsten nehmen",
+      "fr": "Prendre le suivant",
+      "it": "Prendi il prossimo",
+      "es": "Tomar el siguiente",
+      "pt-PT": "Apanhar o seguinte",
+      "nl": "De volgende nemen",
+      "pl": "Weź następny",
+      "uk": "Наступний рейс",
+      "ro": "Ia-l pe următorul",
+      "cs": "Vzít další spoj",
+      "sv": "Ta nästa",
+      "el": "Πάρε το επόμενο",
+      "hu": "A következővel",
+      "tr": "Sonrakine bin"
+     },
+     "text": {
+      "en": "Won't make a bus or train in your route? Skip it and Publit plans on from that stop, and Nearby now has a stop search right on the screen.",
+      "de": "Erwischst du einen Bus oder Zug deiner Route nicht? Überspring ihn und Publit plant ab dieser Haltestelle weiter, und „In der Nähe“ hat jetzt direkt eine Stationssuche.",
+      "fr": "Tu ne pourras pas prendre un bus ou un train de ton trajet ? Passe-le et Publit replanifie depuis cet arrêt ; « À proximité » a aussi une recherche d'arrêt.",
+      "it": "Non farai in tempo a prendere un bus o un treno? Saltalo e Publit ripianifica da quella fermata; inoltre «Nelle vicinanze» ha ora una ricerca fermate.",
+      "es": "¿No llegarás a un bus o tren de tu ruta? Sáltalo y Publit replanifica desde esa parada; además, «Cerca» ya tiene búsqueda de paradas.",
+      "pt-PT": "Não vais apanhar um autocarro ou comboio da rota? Salta-o e o Publit volta a planear a partir dessa paragem; «Perto» tem agora pesquisa de paragens.",
+      "nl": "Haal je een bus of trein niet? Sla hem over en Publit plant verder vanaf die halte, en In de buurt heeft nu een haltezoekveld.",
+      "pl": "Nie zdążysz na autobus lub pociąg? Pomiń go, a Publit zaplanuje dalej od tego przystanku; „W pobliżu” ma teraz wyszukiwarkę przystanków.",
+      "uk": "Не встигаєш на автобус чи поїзд? Пропусти його, і Publit сплануює далі з цієї зупинки, а «Поруч» тепер має пошук зупинок.",
+      "ro": "Nu prinzi un autobuz sau tren? Sari peste el și Publit replanifică de la acea stație, iar „În apropiere” are acum căutare de stații.",
+      "cs": "Nestihneš autobus nebo vlak? Přeskoč ho a Publit naplánuje cestu dál z té zastávky; „Poblíž“ má teď i hledání zastávek.",
+      "sv": "Hinner du inte med en buss eller ett tåg? Hoppa över det så planerar Publit vidare från hållplatsen, och I närheten har nu hållplatssökning.",
+      "el": "Δεν προλαβαίνεις ένα λεωφορείο ή τρένο; Παράλειψέ το και το Publit σχεδιάζει ξανά από εκείνη τη στάση, ενώ το «Κοντά» έχει πλέον αναζήτηση στάσεων.",
+      "hu": "Nem éred el a buszt vagy vonatot? Hagyd ki, és a Publit attól a megállótól tervez tovább; a Közelben most megállókeresőt is kapott.",
+      "tr": "Rotandaki bir otobüse ya da trene yetişemeyecek misin? Atla, Publit o duraktan yeniden planlasın; Yakında ekranında artık durak araması da var."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Station map looks like a transit map: thin lines, the whole network zoomed out, only big stations named, readable symbols in dark mode, compass inside the controls (#335).",
+     "Up to two via stops with stay in the From/To card; routes show where they pass them.",
+     "Plan in sections rebuilt: journey summary, fixed departure per stop, mode per section.",
+     "Route options and quick filters in one compact row.",
+     "Route detail: take the next one instead of a ride you will miss (#324).",
+     "Nearby: search a stop right on the screen, also with location off (#337).",
+     "Live trip: tap the walk to see the way on the map (#322).",
+     "VoiceOver and TalkBack announce delays and when to get off (#300)."
+    ],
+    "de": [
+     "Stationskarte wie eine ÖV-Karte: feine Linien, herausgezoomt das ganze Netz, nur große Stationen beschriftet, gut lesbare Symbole im Dunkelmodus, Kompass bei den Knöpfen (#335).",
+     "Bis zu zwei Zwischenhalte mit Aufenthalt in der Von/Nach-Karte; Routen zeigen, wo sie vorbeikommen.",
+     "„In Abschnitten planen“ neu gebaut: Gesamtübersicht, feste Abfahrt pro Halt, Verkehrsmittel pro Abschnitt.",
+     "Routenoptionen und Schnellfilter in einer kompakten Zeile.",
+     "Routendetails: den nächsten nehmen statt einer Fahrt, die du verpasst (#324).",
+     "In der Nähe: Station direkt auf dem Bildschirm suchen, auch ohne Standort (#337).",
+     "Live-Fahrt: Fußweg antippen, um den Weg auf der Karte zu sehen (#322).",
+     "VoiceOver und TalkBack sagen Verspätungen und das Aussteigen an (#300)."
+    ]
+   }
+  },
+  {
    "build": 139,
-   "version": "1.2",
+   "version": "1.3",
    "date": "2026-12-03",
    "items": [
     {
@@ -58,7 +210,7 @@
   },
   {
    "build": 138,
-   "version": "1.2",
+   "version": "1.3",
    "date": "2026-12-02",
    "items": [
     {
@@ -114,7 +266,7 @@
   },
   {
    "build": 137,
-   "version": "1.2",
+   "version": "1.3",
    "date": "2026-12-02",
    "items": [
     {
@@ -169,7 +321,7 @@
   },
   {
    "build": 136,
-   "version": "1.2",
+   "version": "1.3",
    "date": "2026-12-02",
    "items": [
     {
@@ -225,7 +377,7 @@
   },
   {
    "build": 135,
-   "version": "1.2",
+   "version": "1.3",
    "date": "2026-12-02",
    "items": [
     {
@@ -281,7 +433,7 @@
   },
   {
    "build": 134,
-   "version": "1.2",
+   "version": "1.3",
    "date": "2026-12-02",
    "items": [
     {
@@ -380,7 +532,7 @@
   },
   {
    "build": 132,
-   "version": "1.2",
+   "version": "1.3",
    "date": "2026-12-02",
    "items": [
     {
@@ -530,7 +682,7 @@
   },
   {
    "build": 131,
-   "version": "1.2",
+   "version": "1.3",
    "date": "2026-12-02",
    "items": [
     {
@@ -585,7 +737,7 @@
   },
   {
    "build": 130,
-   "version": "1.2",
+   "version": "1.3",
    "date": "2026-12-02",
    "items": [
     {
@@ -641,7 +793,7 @@
   },
   {
    "build": 129,
-   "version": "1.2",
+   "version": "1.3",
    "date": "2026-12-02",
    "items": [
     {
@@ -787,7 +939,7 @@
   },
   {
    "build": 128,
-   "version": "1.2",
+   "version": "1.3",
    "date": "2026-12-02",
    "items": [
     {
@@ -843,7 +995,7 @@
   },
   {
    "build": 127,
-   "version": "1.2",
+   "version": "1.3",
    "date": "2026-12-01",
    "items": [
     {
@@ -940,7 +1092,7 @@
   },
   {
    "build": 126,
-   "version": "1.2",
+   "version": "1.3",
    "date": "2026-12-01",
    "items": [
     {

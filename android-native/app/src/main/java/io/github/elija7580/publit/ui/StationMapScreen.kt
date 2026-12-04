@@ -55,7 +55,6 @@ import io.github.elija7580.publit.data.MapStation
 import io.github.elija7580.publit.data.MapStop
 import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.ModeGroup
-import io.github.elija7580.publit.data.ModeStyle
 import io.github.elija7580.publit.data.OnBoardPlan
 import io.github.elija7580.publit.data.TransitousClient
 import kotlinx.coroutines.CancellationException
@@ -87,6 +86,10 @@ private const val REGIONAL_SPAN = 3.0
  * (measured 29.11.2026): wider than this the rail network alone is shown.
  */
 private const val MAX_OVERVIEW_SPAN = 10.0
+/** Over a region the biggest stations stay named up to this span (about 110 km); wider, the base map's towns are enough. */
+private const val OVERVIEW_HUB_SPAN = 1.0
+/** Height of the map in dp for the spacing of vehicle names close in (LiveMap.declutter): about a phone's. */
+private const val ASSUMED_MAP_HEIGHT = 700.0
 
 /**
  * The station map (StationMapView on iOS): stations around you, mode filter, place search.
@@ -181,12 +184,12 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                     // The city view asks at zoom 10 or more: every mode, so trams and metros are drawn too.
                     val zoom = if (!overview) max(14, z) else if (city) max(10, z) else if (wide) min(6, z) else min(8, z)
                     val now = java.time.Instant.now()
-                    runCatching { client.mapTrips(LatLon(r.center.lat - dl, r.center.lon - dn), LatLon(r.center.lat + dl, r.center.lon + dn), zoom, now.minusSeconds(io.github.elija7580.publit.data.LiveMap.LOOK_BACK_SECONDS), now.plusSeconds(300)) }
+                    runCatching { client.mapTrips(LatLon(r.center.lat - dl, r.center.lon - dn), LatLon(r.center.lat + dl, r.center.lon + dn), zoom, now.minusSeconds(io.github.elija7580.publit.data.LiveMap.LOOK_BACK_SECONDS), now.plusSeconds(io.github.elija7580.publit.data.LiveMap.windowSeconds(tier, wide))) }
                         .onSuccess { segs ->
                             val (snap, found) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                                 io.github.elija7580.publit.data.LiveMap.build(segs, filter, if (zoom >= 14) 5 else 4,
                                     io.github.elija7580.publit.data.LiveMap.tolerance(r.latSpan * 111_000), tier = tier, buses = r.latSpan <= CITY_BUS_SPAN) to
-                                    (if (city) io.github.elija7580.publit.data.LiveMap.hubs(segs, filter, r.latSpan * 111_000) else emptyList())
+                                    (if (overview && r.latSpan <= OVERVIEW_HUB_SPAN) io.github.elija7580.publit.data.LiveMap.hubs(segs, filter, r.latSpan * 111_000, tier) else emptyList())
                             }
                             tracks = snap.tracks; shapes = snap.shapes; hubs = found
                             localLines = if (overview) 0 else io.github.elija7580.publit.data.CoverageGuide.localLines(segs)
@@ -248,28 +251,54 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
         val r = region
         if (!showVehicles || r == null || ((r.latSpan > MAX_LIVE_SPAN) && !overviewVehicles)) emptyList() else io.github.elija7580.publit.data.LiveMap.vehicles(tracks, tick,
             LatLon(r.center.lat - r.latSpan, r.center.lon - r.lonSpan), LatLon(r.center.lat + r.latSpan, r.center.lon + r.lonSpan), filter)
+            // Close in, a name that would touch another becomes a small dot (Apple Maps thins out its labels too).
+            .let { list -> if (r.latSpan > MAX_LIVE_SPAN) list else io.github.elija7580.publit.data.LiveMap.declutter(list, r.latSpan * 111_000 / ASSUMED_MAP_HEIGHT) }
     }
     val overview = (region?.latSpan ?: 0.0) > MAX_LIVE_SPAN
-    val vehicleDots = remember(vehicles, overview) {
-        vehicles.map { v -> if (overview) MapContent.Dot(v.coordinate, hexColor(v.colorHex), Color.White, 8f, 1.5f, id = "v|" + v.id)
-            else MapContent.Dot(v.coordinate, hexColor(v.colorHex), Color.White, 13f, 2f, id = "v|" + v.id, label = v.name) }
+    val mapTier = when {
+        !overview -> io.github.elija7580.publit.data.LiveMap.Tier.DETAIL
+        (region?.latSpan ?: 0.0) <= CITY_SPAN -> io.github.elija7580.publit.data.LiveMap.Tier.CITY
+        else -> io.github.elija7580.publit.data.LiveMap.Tier.OVERVIEW
+    }
+    // Zoomed out (or crowded close in) a small dot in the line's colour on a thin rim in the map's colour: 8 dp over a
+    // city, 6 over a region (before 8–13 dp on a white ring, which crowded the lines).
+    val vehicleDots = remember(vehicles, mapTier, ink.dark) {
+        val rim = if (ink.dark) Color(0xFF141414) else Color.White
+        vehicles.map { v ->
+            val fill = hexColor(io.github.elija7580.publit.data.LiveMap.strokeHex(v.colorHex, ink.dark))
+            if (mapTier != io.github.elija7580.publit.data.LiveMap.Tier.DETAIL || v.compact)
+                MapContent.Dot(v.coordinate, fill, rim, io.github.elija7580.publit.data.LiveMap.dotSize(mapTier), 1f, id = "v|" + v.id)
+            else MapContent.Dot(v.coordinate, hexColor(v.colorHex), Color.White, 13f, 2f, id = "v|" + v.id, label = v.name)
+        }
     }
     val railNetworkShown = showRailNetwork && RailTiles.shows(region?.latSpan ?: 0.0)
     // Data gaps only up to a country's size: further out they drown out the rail network and the trains.
     val gapsShown = showGaps && (region?.latSpan ?: 0.0) <= REGIONAL_SPAN
     // The city view's stations (MapHub): above the stations' own pins only, closer in those show the stations.
-    val hubsShown = showStations && showLines && overviewLines && (region?.latSpan ?: 0.0) in MAX_STATION_SPAN..CITY_SPAN
-    val content = remember(stations, focus, ink.dark, shapes, showLines, rentals, showStations, categoryHits, region?.center, gapsShown, filter, overview, overviewLines, hubs, hubsShown) {
+    val hubsShown = showStations && showLines && overviewLines && (region?.latSpan ?: 0.0) in MAX_STATION_SPAN..OVERVIEW_HUB_SPAN
+    val content = remember(stations, focus, ink.dark, shapes, showLines, rentals, showStations, categoryHits, region?.center, gapsShown, filter, mapTier, overviewLines, hubs, hubsShown) {
         val categoryDots = categoryHits.mapIndexed { i, c -> MapContent.Dot(c.at, hexColor(c.category.colorHex), Color.White, 14f, 2f, id = "c|$i", label = c.name) }
-        val lines = if (showLines && (!overview || overviewLines)) io.github.elija7580.publit.data.LiveMap.shapes(shapes, filter).map { MapContent.Line(it.points, hexColor(io.github.elija7580.publit.data.LineColors.strokeHex(it.colorHex, ink.dark)), if (overview) io.github.elija7580.publit.data.LiveMap.thinWidth(it.mode) else 3f) } else emptyList()
-        // Like Apple Maps' transit view: a small ring on the line, the big stations named.
+        // Like Apple Maps' transit view (LiveMap.lineWidth): thin lines zoomed out, the grey web a little transparent,
+        // rail blue and grey in their night shades on a dark map.
+        val lines = if (showLines && (!overview || overviewLines)) io.github.elija7580.publit.data.LiveMap.shapes(shapes, filter).map {
+            MapContent.Line(it.points, hexColor(io.github.elija7580.publit.data.LiveMap.strokeHex(it.colorHex, ink.dark))
+                .copy(alpha = io.github.elija7580.publit.data.LiveMap.lineAlpha(it.colorHex, mapTier)),
+                io.github.elija7580.publit.data.LiveMap.lineWidth(it.mode, mapTier))
+        } else emptyList()
+        // Small equal dots on the lines, blue where trains stop, light where only the metro does; the big stations named
+        // in bold beside the dot, the main one bigger.
+        val rim = if (ink.dark) Color(0xFF1A1A1A) else Color.White
         val hubDots = if (hubsShown) hubs.map { h ->
-            MapContent.Dot(h.coordinate, Color.White, Color(0xFF5A5A5A), if (h.labeled) 8f else 6f, 1.5f, id = "h|" + h.id, label = if (h.labeled) h.name else null)
+            val fill = if (h.rail) hexColor(io.github.elija7580.publit.data.LiveMap.strokeHex(io.github.elija7580.publit.data.LiveMap.RAIL_BLUE_HEX, ink.dark))
+                else if (ink.dark) Color(0xFFE0E0E0) else Color.White
+            MapContent.Dot(h.coordinate, fill, if (h.rail || ink.dark) rim else Color(0xFF737373), if (h.labeled) 7f else 6f, 1f, id = "h|" + h.id,
+                label = if (h.labeled) h.name else null, labelSize = if (h.primary) 16f else 13f, labelBold = h.labeled)
         } else emptyList()
         val rentalDots = rentals.stations.map { MapContent.Dot(LatLon(it.lat, it.lon), Color(0xFF1B7A33), Color.White, 9f, 1.5f, id = "rs|" + it.id) } +
             rentals.vehicles.filter { it.isAvailable }.map { MapContent.Dot(LatLon(it.lat, it.lon), Color(0xFF00727A), Color.White, 7f, 1f, id = "rv|" + it.id) }
         val dots = (if (showStations) stations else emptyList()).map { s ->
-            val c = hexColor(ModeStyle.defaultHex(s.mainMode))
+            // On a dark map the dark mode colours are lifted until they stand off the map (Publit#335).
+            val c = hexColor(io.github.elija7580.publit.data.LiveMap.symbolHex(s.mainMode, ink.dark))
             MapContent.Dot(s.coordinate, if (s.isMajor) c else Color.White, if (s.isMajor) Color.White else c,
                 if (s.isMajor) 14f else 10f, 2f, id = "s|" + s.id, label = if (s.isMajor || separate) MapStation.shortName(s.name) else null)
         } + hubDots + rentalDots + categoryDots + listOfNotNull(focus?.let { MapContent.Dot(LatLon(it.lat, it.lon), ink.ink, Color.White, 18f, 3f, label = it.name) })
@@ -279,7 +308,8 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     }
 
     Box(Modifier.fillMaxSize()) {
-        PublitMap(content, camera, Modifier.fillMaxSize(), moving = vehicleDots, railNetwork = railNetworkShown, onRegion = { region = it }, base = base, onLongPress = { p -> focus = GeocodeMatch(name = L10n.t("Dropped pin"), lat = p.lat, lon = p.lon) }, onTap = { id ->
+        // The compass above the layers and location buttons, never under the search bar or a rounded corner (Publit#335).
+        PublitMap(content, camera, Modifier.fillMaxSize(), moving = vehicleDots, railNetwork = railNetworkShown, compassBottom = 148.dp, onRegion = { region = it }, base = base, onLongPress = { p -> focus = GeocodeMatch(name = L10n.t("Dropped pin"), lat = p.lat, lon = p.lon) }, onTap = { id ->
             when {
                 id == null -> selected = null
                 id.startsWith("s|") -> stations.firstOrNull { it.id == id.removePrefix("s|") }?.let { s -> onOpenStation(s.id, s.name, s.isPole) }

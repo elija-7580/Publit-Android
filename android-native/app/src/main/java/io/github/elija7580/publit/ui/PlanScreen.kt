@@ -44,6 +44,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -126,6 +127,8 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
     var dayView by remember { mutableStateOf(false) }
     // Plan in sections (iOS SectionPlanView): places in order, a way to travel and a stay for each.
     var sections by remember { mutableStateOf(false) }
+    // The stop in between being chosen: its position, or null for a new one ("Add stop").
+    var viaIndex by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(state.routes.isEmpty()) { if (state.routes.isEmpty()) { comparing = false; dayView = false } }
     val searchRequest by vm.searchRequest.collectAsStateWithLifecycle()
     var handled by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(searchRequest) }
@@ -142,7 +145,7 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
         options -> { BackHandler { options = false }; RouteOptionsScreen(state.options, onDone = { vm.setOptions(it); options = false }) }
         // "Via": search results only; a stop is used as it is, any other place via the nearest stop (wish #35).
         searching == Field.VIA -> PlaceSearch(vm, allowHere = false, onBack = { searching = null },
-            onMatch = { m -> searching = null; vm.setVia(m) }) { }
+            onMatch = { m -> searching = null; vm.setVia(m, viaIndex) }) { }
         searching != null -> PlaceSearch(vm, allowHere = searching == Field.FROM, onBack = { searching = null }, saved = saved, onSetRole = onSetRole, chooseOnMap = true,
             // Upcoming calendar events as destinations (PlaceSearchView on iOS): only where a destination is picked.
             onAppointment = if (searching == Field.TO) ::routeToAppointment else null) { e ->
@@ -158,15 +161,15 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
         comparing && state.routes.isNotEmpty() -> RoutesMapScreen(state.sorted,
             recommended = state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key,
             title = state.to?.title ?: L10n.t("Routes"), onBack = { comparing = false }) { r -> comparing = false; vm.open(r) }
-        sections -> SectionPlanScreen(vm, state.from, state.to, saved, onBack = { sections = false }) { r -> sections = false; vm.open(r) }
-        else -> PlanForm(state, vm, onPick = { searching = it }, onOptions = { options = true }, onSettings = onSettings, pinned = pinned, favorites = favorites, saved = saved,
+        sections -> SectionPlanScreen(vm, state.from, state.to, saved, vias = state.vias, onBack = { sections = false }) { r -> sections = false; vm.open(r) }
+        else -> PlanForm(state, vm, onPick = { searching = it }, onPickVia = { i -> viaIndex = i; searching = Field.VIA }, onOptions = { options = true }, onSettings = onSettings, pinned = pinned, favorites = favorites, saved = saved,
             onMap = { comparing = true }, onDay = { dayView = true }, onSections = { sections = true })
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Unit, onOptions: () -> Unit, onSettings: () -> Unit, pinned: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(),
+private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Unit, onPickVia: (Int?) -> Unit = {}, onOptions: () -> Unit, onSettings: () -> Unit, pinned: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(),
                      favorites: io.github.elija7580.publit.data.FavoritesStore? = null, saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(),
                      onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null, onSections: () -> Unit = {}) {
     val ink = LocalInk.current
@@ -190,23 +193,30 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
             }
         }
         item {
+            // From, the stops in between and To in one card on one stroke (iOS JourneyRail: ring, small rings, dot),
+            // like "Add stop" in Apple Maps or Citymapper; under the places "Add stop" and "Plan in sections".
             Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).tourTarget(TourTarget.PLAN_ENDPOINTS), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        EndpointRow(L10n.t("From"), state.from.title) { onPick(Field.FROM) }
-                        HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(start = 16.dp))
-                        EndpointRow(L10n.t("To"), state.to?.title ?: L10n.t("Where to?"), placeholder = state.to == null) { onPick(Field.TO) }
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            JourneyRailRow(RailMark.START) { EndpointRow(L10n.t("From"), state.from.title) { onPick(Field.FROM) } }
+                            JourneyRailRow(RailMark.LINE) { HorizontalDivider(color = ink.hairline) }
+                            state.vias.forEachIndexed { i, via ->
+                                JourneyRailRow(RailMark.VIA) { ViaStopRow(state, vm, i, via) { onPickVia(i) } }
+                                JourneyRailRow(RailMark.LINE) { HorizontalDivider(color = ink.hairline) }
+                            }
+                            JourneyRailRow(RailMark.END) { EndpointRow(L10n.t("To"), state.to?.title ?: L10n.t("Where to?"), placeholder = state.to == null) { onPick(Field.TO) } }
+                        }
+                        IconButton(onClick = vm::swap) { Icon(Icons.Filled.SwapVert, contentDescription = L10n.t("Swap")) }
                     }
-                    IconButton(onClick = vm::swap) { Icon(Icons.Filled.SwapVert, contentDescription = null) }
+                    AddStopRow(state, vm, onAdd = { onPickVia(null) }, onSections = onSections)
                 }
             }
         }
-        // A station in between, with the time to stay there (wish #35, iOS PlanView.viaRow).
-        item("via") { ViaRow(state, vm) { onPick(Field.VIA) } }
-        // "Anywhere nearby" and "Plan in sections" (iOS PlanOptionsTiles, Publit#223 / #144).
-        // Before a search (or while an area is set): after one, the routes come first on screen.
-        if (state.routes.isEmpty() || state.isAreaSearch) item("planTiles") { PlanExtraTiles(state, vm, onSections) }
         item("when") { PlanWhen(state, vm) }
+        // "Anywhere nearby" and the one-tap filters in one row of chips (iOS PlanOptionsRow, Dec 2026: the tiles and
+        // the filter row above the routes were too much). Route options stay in the row above the routes.
+        item("planOptions") { PlanOptionsRow(state, vm) }
         // One clear search key under From, To and the time, full width, as in the ÖBB app (UX feedback 2026-11-03).
         // Picking a place still searches right away; the key searches again with the current settings.
         if (state.to != null) item("search") {
@@ -260,47 +270,103 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
             CoverageBanner(notices)
         }
         routeResults(state, vm, ink, timelines, onOptions, onMap, onDay = onDay, modeTiles = true)
-        // After a search the two tiles move under the routes, still one tap away.
-        if (state.routes.isNotEmpty() && !state.isAreaSearch) item("planTilesBelow") { PlanExtraTiles(state, vm, onSections) }
     }
 }
 
-/** "Via": the added station, its stay, and the key to remove it; otherwise one quiet "Add via station" key. */
+/** The marks on the Plan card's stroke (iOS JourneyRail.Mark). */
+internal enum class RailMark { START, VIA, END, LINE }
+
+/**
+ * One row of the Plan card with its piece of the stroke on the left (iOS JourneyRail): the start's open ring, a small
+ * ring for a stop in between, the destination's dot, or just the line (under a hairline). Drawn behind the row, so the
+ * stroke is exactly as tall as the row and runs on from one place to the next.
+ */
 @Composable
-private fun ViaRow(state: PlanState, vm: PlanViewModel, onPick: () -> Unit) {
+internal fun JourneyRailRow(mark: RailMark, content: @Composable () -> Unit) {
     val ink = LocalInk.current
-    val via = state.via
+    Box(Modifier.fillMaxWidth().drawBehind {
+        val x = 22.dp.toPx()
+        val stroke = 2.5.dp.toPx()
+        val gap = if (mark == RailMark.LINE) 0f else 9.dp.toPx()
+        val mid = size.height / 2
+        val line = ink.ink.copy(alpha = 0.25f)
+        if (mark != RailMark.START) drawLine(line, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x, mid - gap), stroke)
+        if (mark != RailMark.END) drawLine(line, androidx.compose.ui.geometry.Offset(x, mid + gap), androidx.compose.ui.geometry.Offset(x, size.height), stroke)
+        when (mark) {
+            RailMark.START -> drawCircle(ink.ink, 4.25.dp.toPx(), androidx.compose.ui.geometry.Offset(x, mid),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(2.5.dp.toPx()))
+            RailMark.VIA -> drawCircle(ink.ink, 3.5.dp.toPx(), androidx.compose.ui.geometry.Offset(x, mid),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+            RailMark.END -> drawCircle(ink.ink, 5.5.dp.toPx(), androidx.compose.ui.geometry.Offset(x, mid))
+            RailMark.LINE -> {}
+        }
+    }.padding(start = 30.dp)) { content() }
+}
+
+/** A stop in between as a row on the stroke (iOS PlanView.viaStopRow): "Via", the station (tap: another one), a
+ *  compact stay chip with a menu (also to move it up or down) and the key to remove it. */
+@Composable
+private fun ViaStopRow(state: PlanState, vm: PlanViewModel, index: Int, via: io.github.elija7580.publit.data.PlanVia, onPick: () -> Unit) {
+    val ink = LocalInk.current
+    var stayMenu by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).clickable(onClick = onPick).padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(L10n.t("Via"), color = ink.muted, fontSize = 14.sp, modifier = Modifier.width(42.dp))
+            Text(via.name, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Box {
+            Surface(onClick = { stayMenu = true }, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
+                modifier = Modifier.semantics { contentDescription = io.github.elija7580.publit.data.PlanVia.stayTitle(via.stayMinutes) }) {
+                Row(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.HourglassEmpty, null, Modifier.size(13.dp))
+                    Text(" " + if (via.stayMinutes == 0) L10n.t("Ride through") else Fmt.duration(via.stayMinutes * 60),
+                        fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
+            }
+            androidx.compose.material3.DropdownMenu(expanded = stayMenu, onDismissRequest = { stayMenu = false }) {
+                io.github.elija7580.publit.data.PlanVia.stayChoices.forEach { m ->
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(io.github.elija7580.publit.data.PlanVia.stayTitle(m)) },
+                        onClick = { stayMenu = false; vm.setViaStay(index, m) })
+                }
+                if (state.vias.size > 1) {
+                    HorizontalDivider(color = ink.hairline)
+                    if (index > 0) androidx.compose.material3.DropdownMenuItem(text = { Text(L10n.t("Move up")) },
+                        onClick = { stayMenu = false; vm.moveVia(index, -1) })
+                    if (index < state.vias.size - 1) androidx.compose.material3.DropdownMenuItem(text = { Text(L10n.t("Move down")) },
+                        onClick = { stayMenu = false; vm.moveVia(index, 1) })
+                }
+            }
+        }
+        IconButton(onClick = { vm.removeVia(index) }) { Icon(Icons.Filled.Close, L10n.t("Remove via"), tint = ink.muted, modifier = Modifier.size(18.dp)) }
+    }
+}
+
+/** Under the card's places (iOS PlanView.addStopRow): "Add stop" while the server takes more, and "Plan in sections"
+ *  ("Plan each part separately" once there are stops), which takes the places as they are. */
+@Composable
+private fun AddStopRow(state: PlanState, vm: PlanViewModel, onAdd: () -> Unit, onSections: () -> Unit) {
+    val ink = LocalInk.current
     val resolving by vm.resolvingVia.collectAsStateWithLifecycle()
     val missing by vm.viaMissing.collectAsStateWithLifecycle()
-    if (via != null) {
-        var stayMenu by remember { mutableStateOf(false) }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(L10n.f("Via %@", via.name), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.clickable(onClick = onPick))
-                Box {
-                    Text(io.github.elija7580.publit.data.PlanVia.stayTitle(via.stayMinutes) + " ▾", color = ink.ink, fontSize = 13.sp,
-                        modifier = Modifier.clickable { stayMenu = true }.padding(vertical = 4.dp))
-                    androidx.compose.material3.DropdownMenu(expanded = stayMenu, onDismissRequest = { stayMenu = false }) {
-                        io.github.elija7580.publit.data.PlanVia.stayChoices.forEach { m ->
-                            androidx.compose.material3.DropdownMenuItem(text = { Text(io.github.elija7580.publit.data.PlanVia.stayTitle(m)) },
-                                onClick = { stayMenu = false; vm.setViaStay(m) })
-                        }
+    Column(Modifier.fillMaxWidth().padding(start = 30.dp, end = 12.dp, bottom = 10.dp, top = 2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (state.vias.size < io.github.elija7580.publit.data.PlanVia.MAX) {
+                Surface(onClick = onAdd, enabled = !resolving, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
+                    modifier = Modifier.heightIn(min = 34.dp)) {
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (resolving) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                        else Icon(Icons.Filled.Add, null, Modifier.size(16.dp))
+                        Text(" " + L10n.t("Add stop"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
-            IconButton(onClick = vm::clearVia) { Icon(Icons.Filled.Close, L10n.t("Remove via")) }
-        }
-    } else {
-        Column(Modifier.padding(horizontal = 16.dp)) {
-            Row(Modifier.clickable(enabled = !resolving, onClick = onPick).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (resolving) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                else Icon(Icons.Filled.Add, null, Modifier.size(18.dp), tint = ink.ink)
-                Spacer(Modifier.width(6.dp))
-                Text(L10n.t("Add via station"), color = ink.ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            Spacer(Modifier.weight(1f))
+            TextButton(onClick = onSections) {
+                Text(if (state.vias.isEmpty()) L10n.t("Plan in sections") else L10n.t("Plan each part separately"),
+                    color = ink.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
-            missing?.let { Text(it, color = ink.muted, fontSize = 13.sp) }
         }
+        missing?.let { Text(it, color = ink.muted, fontSize = 13.sp) }
     }
 }
 
@@ -317,7 +383,7 @@ private fun EndpointRow(label: String, value: String, placeholder: Boolean = fal
 @Composable
 internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.data.SmartRouting.Badge>, reason: String?, timeStrip: Boolean = true, leave: Boolean = false, day: String? = null,
                        dayTint: androidx.compose.ui.graphics.Color? = null,
-                       wait: io.github.elija7580.publit.data.LongerWait.Mark? = null, onClick: () -> Unit) {
+                       wait: io.github.elija7580.publit.data.LongerWait.Mark? = null, via: String? = null, onClick: () -> Unit) {
     val ink = LocalInk.current
     val tz = it.legs.firstOrNull()?.from?.tz
     // Already gone (loaded with "Earlier connections"): said, and the card steps back (iOS, Publit#256).
@@ -400,6 +466,8 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
             }, color = factColor, fontSize = 13.sp, maxLines = 1, softWrap = false,
                 modifier = Modifier.semantics { departure?.let { d -> contentDescription = (listOf(d.spoken) + tail).joinToString(", ") } })
             }
+            // "Via Linz Hbf": the stops in between the route was asked to pass (iOS ItineraryRow.viaLine).
+            via?.let { v -> Text("◉ " + v, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             // "Longer wait: 17 min at Marienplatz" (iOS RouteNoteLine with an hourglass).
             if (wait != null && !it.isCancelled) Row(Modifier.fillMaxWidth().background(ink.muted.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
                 .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -480,7 +548,8 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
             val leg = it.legs[i]
             TransferCard(it, i)
             Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                if (leg.isTransit) TransitLeg(leg, onChange?.let { f -> { elsewhere: Boolean -> f(LegChange(i, elsewhere)) } }) else Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (leg.isTransit) TransitLeg(leg, onChange?.let { f -> { elsewhere: Boolean -> f(LegChange(i, elsewhere)) } },
+                    onSkip = onChange?.let { f -> { f(LegChange(i, false, skip = true)) } }) else Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, tint = ink.muted)
                     Spacer(Modifier.width(8.dp))
                     val dist = leg.distance?.let { d -> " · " + Fmt.distance(d) } ?: ""
@@ -941,7 +1010,7 @@ private fun TransferCard(it: Itinerary, index: Int) {
 }
 
 @Composable
-private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null) {
+private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: (() -> Unit)? = null) {
     val ink = LocalInk.current
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -962,6 +1031,8 @@ private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null) {
             TextButton({ onChange(false) }) { Text(L10n.t("Go on another way"), fontWeight = FontWeight.SemiBold, color = ink.ink, fontSize = 14.sp) }
             TextButton({ onChange(true) }) { Text(L10n.t("Change somewhere else"), fontWeight = FontWeight.SemiBold, color = ink.ink, fontSize = 14.sp) }
         }
+        // Wish #47 (Publit#324): a ride you won't catch; the legs before it stay, the next way from its stop opens.
+        if (onSkip != null) TextButton(onSkip) { Text(L10n.t("Take the next one"), fontWeight = FontWeight.SemiBold, color = ink.ink, fontSize = 14.sp) }
     }
 }
 
@@ -1229,8 +1300,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                 }
             }
         }
-        // One-tap filters right above the routes (iOS PlanQuickFilters).
-        if (state.searched) item("quickFilters") { QuickFilters(state.options) { vm.setOptions(it) } }
         when {
             state.loading -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) } }
             state.error != null -> item { Text(state.error, color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
@@ -1276,7 +1345,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                 RouteCard(r, state.badges[r.routeKey].orEmpty(),
                     if (r.routeKey == rec) io.github.elija7580.publit.data.SmartRouting.reason(r, state.routes) else null, timelines,
                     leave = state.from == Endpoint.Here && state.time == null && !state.lastConnection, day = if (inTimeOrder) null else label,
-                    dayTint = tint, wait = state.waits[r.routeKey]) { vm.open(r) }
+                    dayTint = tint, wait = state.waits[r.routeKey],
+                    via = if (state.vias.isEmpty()) null else io.github.elija7580.publit.data.PlanVia.line(state.vias, r)) { vm.open(r) }
             }
             // Area search (Publit#223): the stop to be picked up at, shared in one tap (iOS AreaMeetingRow).
             state.meeting(r)?.let { m -> item("meet-" + r.routeKey) {
@@ -1407,20 +1477,14 @@ internal fun dayTint(day: java.time.DayOfWeek): androidx.compose.ui.graphics.Col
     java.time.DayOfWeek.SUNDAY -> 0xFFFF453A
 })
 
-/** The row of one-tap filters above the routes (iOS PlanQuickFilters): fill capsules, a switched-on one in ink. */
+/** One chip of the Plan form's options row (iOS PlanOptionChip): a fill capsule, ink when set. */
 @Composable
-private fun QuickFilters(options: io.github.elija7580.publit.data.RouteOptions, onChange: (io.github.elija7580.publit.data.RouteOptions) -> Unit) {
+private fun OptionChip(title: String, active: Boolean, onClick: () -> Unit) {
     val ink = LocalInk.current
-    Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        io.github.elija7580.publit.data.PlanQuickFilter.ordered(options).forEach { f ->
-            val on = f.isOn(options)
-            Surface(onClick = { onChange(f.toggled(options)) }, shape = RoundedCornerShape(50), color = if (on) ink.ink else ink.fill,
-                contentColor = if (on) ink.onInk else ink.ink, modifier = Modifier.heightIn(min = 34.dp)) {
-                Text(f.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
-            }
-        }
+    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = if (active) ink.ink else ink.fill,
+        contentColor = if (active) ink.onInk else ink.ink, modifier = Modifier.heightIn(min = 36.dp)) {
+        Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
     }
 }
 
@@ -1441,11 +1505,12 @@ private fun ModeTile(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
 }
 
 /**
- * Two tiles under Via (iOS PlanOptionsTiles): "Anywhere nearby" (a radius for start and destination, Publit#223)
- * and "Plan in sections" (stops in between, each section its own way, Publit#144).
+ * The Plan form's options in one row of chips (iOS PlanOptionsRow, Dec 2026): "Anywhere nearby" (a radius for start
+ * and destination, Publit#223; set, it shows the radius in ink), then the one-tap filters (iOS PlanQuickFilters).
+ * Before, two tiles under Via and a second filter row above the routes. "Plan in sections" moved into the card.
  */
 @Composable
-private fun PlanExtraTiles(state: PlanState, vm: PlanViewModel, onSections: () -> Unit) {
+private fun PlanOptionsRow(state: PlanState, vm: PlanViewModel) {
     val ink = LocalInk.current
     var choosing by remember { mutableStateOf(false) }
     val summary = when {
@@ -1454,9 +1519,13 @@ private fun PlanExtraTiles(state: PlanState, vm: PlanViewModel, onSections: () -
         state.toRadiusKm == null -> L10n.f("Start: %lld km", state.fromRadiusKm!!)
         else -> L10n.f("Start: %lld km", state.fromRadiusKm!!) + " · " + L10n.f("Destination: %lld km", state.toRadiusKm!!)
     }
-    Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ExtraTile(L10n.t("Anywhere nearby"), summary, state.isAreaSearch, Modifier.weight(1f)) { choosing = true }
-        ExtraTile(L10n.t("Plan in sections"), L10n.t("Stop in between"), false, Modifier.weight(1f), onClick = onSections)
+    Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        OptionChip(if (state.isAreaSearch) summary else L10n.t("Anywhere nearby"), state.isAreaSearch) { choosing = true }
+        Box(Modifier.width(1.5.dp).height(20.dp).background(ink.fill))
+        io.github.elija7580.publit.data.PlanQuickFilter.ordered(state.options).forEach { f ->
+            OptionChip(f.title, f.isOn(state.options)) { vm.setOptions(f.toggled(state.options)) }
+        }
     }
     if (choosing) androidx.compose.material3.AlertDialog(onDismissRequest = { choosing = false },
         confirmButton = { androidx.compose.material3.TextButton(onClick = { choosing = false }) { Text(L10n.t("Done")) } },
@@ -1478,14 +1547,3 @@ private fun PlanExtraTiles(state: PlanState, vm: PlanViewModel, onSections: () -
         })
 }
 
-@Composable
-private fun ExtraTile(title: String, value: String, active: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val ink = LocalInk.current
-    Surface(onClick = onClick, shape = RoundedCornerShape(14.dp), color = ink.fill, modifier = modifier,
-        border = if (active) androidx.compose.foundation.BorderStroke(1.5.dp, ink.ink) else null) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-            Text(title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(value, color = if (active) ink.ink else ink.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
