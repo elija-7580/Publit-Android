@@ -25,7 +25,7 @@ data class Wish(val id: Int, val title: String, val body: String, val status: St
 /** The wish list on publit.eu: read, vote, suggest (WishesClient on iOS). No account: a random voter ID on this device. */
 class WishesClient(val voter: String, private val base: String = "https://publit.eu/api/wishes") {
     enum class Sort(val key: String) { TOP("top"), NEW("new") }
-    enum class Failure { TOO_SHORT, LINKS, EXISTS, SLOW_DOWN, UNAVAILABLE }
+    enum class Failure { TOO_SHORT, LINKS, EMAIL, EXISTS, SLOW_DOWN, UNAVAILABLE }
     class Error(val failure: Failure) : Exception(failure.name)
 
     companion object {
@@ -38,6 +38,22 @@ class WishesClient(val voter: String, private val base: String = "https://publit
         fun isValidVoter(v: String) = v.length in 16..64 && v.all { it.isLetterOrDigit() && it.code < 128 || it == '-' || it == '_' }
         fun storedVoter(p: android.content.SharedPreferences): String =
             p.getString(VOTER_KEY, null)?.takeIf(::isValidVoter) ?: newVoter().also { p.edit().putString(VOTER_KEY, it).apply() }
+        /**
+         * A rough check of the optional contact address (isValidEmail on iOS, EMAIL on the server):
+         * something@domain.tld, no spaces. Empty counts as valid (no address).
+         */
+        fun isValidEmail(email: String): Boolean {
+            val e = email.trim()
+            if (e.isEmpty()) return true
+            if (e.length > 254 || e.any { it.isWhitespace() || it in "<>\"',;" }) return false
+            val parts = e.split("@")
+            if (parts.size != 2 || parts[0].length !in 1..64) return false
+            val labels = parts[1].split(".")
+            return labels.size >= 2 && labels.all { l ->
+                l.isNotEmpty() && l.length <= 63 && !l.startsWith("-") && !l.endsWith("-") && l.all { it.code < 128 && (it.isLetterOrDigit() || it == '-') }
+            }
+        }
+
         fun language(locale: Locale = Locale.getDefault()) = if (locale.language == "de") "de" else "en"
 
         fun parse(json: String): List<Wish> = Json.parseToJsonElement(json).jsonObject["wishes"]!!.jsonArray.map { e ->
@@ -50,7 +66,7 @@ class WishesClient(val voter: String, private val base: String = "https://publit
 
         fun failure(status: Int, body: String): Failure {
             val error = runCatching { Json.parseToJsonElement(body).jsonObject["error"]?.jsonPrimitive?.contentOrNull }.getOrNull()
-            return when (status) { 409 -> Failure.EXISTS; 429 -> Failure.SLOW_DOWN; 422 -> if (error == "links") Failure.LINKS else Failure.TOO_SHORT; else -> Failure.UNAVAILABLE }
+            return when (status) { 409 -> Failure.EXISTS; 429 -> Failure.SLOW_DOWN; 422 -> when (error) { "links" -> Failure.LINKS; "email" -> Failure.EMAIL; else -> Failure.TOO_SHORT }; else -> Failure.UNAVAILABLE }
         }
     }
 
@@ -68,10 +84,13 @@ class WishesClient(val voter: String, private val base: String = "https://publit
         return (o["votes"]?.jsonPrimitive?.intOrNull ?: 0) to (o["mine"]?.jsonPrimitive?.booleanOrNull ?: false)
     }
 
-    suspend fun suggest(title: String, details: String) {
+    /** Suggests a wish. [email] is optional and stays private on the server (only Elija sees it, to ask what the wish means). */
+    suspend fun suggest(title: String, details: String, email: String = "") {
         val t = title.trim()
         if (t.length < MIN_TITLE) throw Error(Failure.TOO_SHORT)
-        val payload = JsonObject(mapOf("title" to json(t), "body" to json(details.trim()), "lang" to json(language()), "voter" to json(voter), "website" to json("")))
+        val mail = email.trim()
+        if (!isValidEmail(mail)) throw Error(Failure.EMAIL)
+        val payload = JsonObject(mapOf("title" to json(t), "body" to json(details.trim()), "email" to json(mail), "lang" to json(language()), "voter" to json(voter), "website" to json("")))
         val (status, body) = send("POST", base, payload.toString())
         if (status != 200 && status != 201) throw Error(failure(status, body))
     }

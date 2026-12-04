@@ -47,6 +47,11 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 - Nearby: runde Tram-Taste in `WhereToRow` neben der Such-Taste (`onAboard`), auch im Karten-Layout; eine Taste statt einer Zeile, damit die Abfahrten nicht nach unten rutschen (Screenshot-Szene „nearby“). Anlass: Beta-Tester fand „Vom Fahrzeug aus planen“ nicht.
 - Texte aus dem iOS-Katalog (`upstream/IOS_COMMIT` = Head von Publit#326). What's new: Build 138 in `assets/ReleaseNotes.json`. Test `AboardTest` (Fälle aus `AboardTests.swift`). `versionName` unverändert. Nicht am Gerät getestet.
 
+## Optionale E-Mail bei Wünschen (2026-12-04, iOS Publit#333, Server publit-site#103)
+- [x] `WishesScreen` (`ui/Community.kt`): Feld „Your e-mail (optional)“ (E-Mail-Tastatur, ohne Autokorrektur), Hinweis „Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest.“ und Link „Privacy policy“ (publit.eu/privacy/#wishes-email). `WishesClient.suggest(…, email)`, `isValidEmail` (gleiche Regeln wie iOS), Fehler `EMAIL` („This e-mail address does not look right …“, auch aus Server-Antwort 422 `email`).
+- Der Server speichert die Adresse getrennt, nie öffentlich, nie auf GitHub, Löschung nach 365 Tagen. Play-Datensicherheit: „E-Mail-Adresse“ (optional, App-Funktionalität) vor dem nächsten Play-Release ergänzen.
+- Texte aus dem iOS-Katalog (`upstream/IOS_COMMIT`). Test in `CommunityTest`. Nicht am Gerät getestet.
+
 ## Live-Fahrt mit TalkBack (2026-12-02, iOS `GuideCueSpeaker`, Publit#305, Teil von Publit#300)
 - [x] `GuideCueSpeaker` in `data/TripGuide.kt` (Port), angewendet in `ui/LiveTrip.kt`: Läuft TalkBack (`AccessibilityManager.isTouchExplorationEnabled`), liest es jeden neuen Hinweis der Live-Fahrt vor (`View.announceForAccessibility`): an der nächsten Haltestelle aussteigen, neue Etappe, anderes Gleis, auch wenn die Sprachansagen aus sind. Die eigene Stimme (`GuideVoice`) schweigt dann, damit nicht zwei Stimmen zugleich sprechen. Die Vibration bleibt.
 - Anders als iOS: Der Hinweis, der beim Öffnen schon auf dem Bildschirm steht, wird nicht angesagt (TalkBack liest den Bildschirm selbst); mit Sprachansagen ohne TalkBack bleibt es wie bisher (auch der erste wird gesprochen).
