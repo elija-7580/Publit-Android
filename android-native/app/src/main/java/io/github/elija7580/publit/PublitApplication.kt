@@ -36,6 +36,8 @@ class PublitApplication : Application() {
         io.github.elija7580.publit.data.DelayHistoryStore.init(this)
         io.github.elija7580.publit.data.NsCrowdingStore.init(this)
         io.github.elija7580.publit.data.TripLearning.file = java.io.File(filesDir, "trip-learning.json")
+        // Exit numbers found once stay on disk: there at once, underground without signal, with Overpass busy.
+        io.github.elija7580.publit.data.StationExits.cacheFile = java.io.File(cacheDir, "station-exits-v1.json")
         runCatching { io.github.elija7580.publit.notify.TripNotifications.channels(this) }
         Fmt.timePattern = if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a"
         client = if (BuildConfig.DEMO_API.isNotEmpty()) TransitousClient(base = BuildConfig.DEMO_API, cacheDir = null)
