@@ -548,7 +548,8 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
             val leg = it.legs[i]
             TransferCard(it, i)
             Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                if (leg.isTransit) TransitLeg(leg, onChange?.let { f -> { elsewhere: Boolean -> f(LegChange(i, elsewhere)) } }) else Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (leg.isTransit) TransitLeg(leg, onChange?.let { f -> { elsewhere: Boolean -> f(LegChange(i, elsewhere)) } },
+                    onSkip = onChange?.let { f -> { f(LegChange(i, false, skip = true)) } }) else Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, tint = ink.muted)
                     Spacer(Modifier.width(8.dp))
                     val dist = leg.distance?.let { d -> " · " + Fmt.distance(d) } ?: ""
@@ -1009,7 +1010,7 @@ private fun TransferCard(it: Itinerary, index: Int) {
 }
 
 @Composable
-private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null) {
+private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: (() -> Unit)? = null) {
     val ink = LocalInk.current
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1030,6 +1031,8 @@ private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null) {
             TextButton({ onChange(false) }) { Text(L10n.t("Go on another way"), fontWeight = FontWeight.SemiBold, color = ink.ink, fontSize = 14.sp) }
             TextButton({ onChange(true) }) { Text(L10n.t("Change somewhere else"), fontWeight = FontWeight.SemiBold, color = ink.ink, fontSize = 14.sp) }
         }
+        // Wish #47 (Publit#324): a ride you won't catch; the legs before it stay, the next way from its stop opens.
+        if (onSkip != null) TextButton(onSkip) { Text(L10n.t("Take the next one"), fontWeight = FontWeight.SemiBold, color = ink.ink, fontSize = 14.sp) }
     }
 }
 

@@ -82,7 +82,7 @@ object TripNotifications {
         for (leg in it.transitLegs) {
             val fire = maxOf(leg.endTime.minusSeconds(GET_OFF_LEAD), leg.startTime)
             if (fire <= Instant.now().plusSeconds(5)) continue
-            schedule(ctx, getOffKey(leg), fire, L10n.t("Get off soon"),
+            schedule(ctx, getOffKey(leg), fire, io.github.elija7580.publit.data.GetOffWatch.title(leg.to.name),
                 L10n.f("%@ reaches %@ at %@.", leg.lineName, leg.to.name, Fmt.time(leg.endTime, leg.to.tz)), tripId)
         }
     }
@@ -90,7 +90,7 @@ object TripNotifications {
     fun scheduleGetOff(ctx: Context, leg: Leg): Instant? {
         val fire = maxOf(leg.endTime.minusSeconds(GET_OFF_LEAD), leg.startTime)
         if (fire <= Instant.now().plusSeconds(5)) return null
-        schedule(ctx, getOffKey(leg), fire, L10n.t("Get off soon"),
+        schedule(ctx, getOffKey(leg), fire, io.github.elija7580.publit.data.GetOffWatch.title(leg.to.name),
             L10n.f("%@ reaches %@ at %@.", leg.lineName, leg.to.name, Fmt.time(leg.endTime, leg.to.tz)), null)
         return fire
     }
@@ -98,7 +98,7 @@ object TripNotifications {
     fun postGetOffNow(ctx: Context, leg: Leg, body: String, tripId: String?) {
         cancel(ctx, getOffKey(leg))
         if (!allowed(ctx)) return
-        val n = builder(ctx, REMINDERS, L10n.t("Get off soon"), body, tripId).build()
+        val n = builder(ctx, REMINDERS, io.github.elija7580.publit.data.GetOffWatch.title(leg.to.name), body, tripId).build()
         runCatching { ctx.getSystemService(NotificationManager::class.java).notify(getOffKey(leg).hashCode(), n) }
     }
     fun isGetOffSet(ctx: Context, leg: Leg) = pending(ctx).contains(getOffKey(leg))
@@ -113,7 +113,7 @@ object TripNotifications {
             if (b.isTransit && kotlin.math.abs(b.endTime.epochSecond - a.endTime.epochSecond) >= 60 &&
                 getOffKey(a) == getOffKey(b) && pending(ctx).contains(getOffKey(a))) {
                 val fire = maxOf(b.endTime.minusSeconds(GET_OFF_LEAD), b.startTime)
-                if (fire > Instant.now().plusSeconds(5)) schedule(ctx, getOffKey(b), fire, L10n.t("Get off soon"),
+                if (fire > Instant.now().plusSeconds(5)) schedule(ctx, getOffKey(b), fire, io.github.elija7580.publit.data.GetOffWatch.title(b.to.name),
                     L10n.f("%@ reaches %@ at %@.", b.lineName, b.to.name, Fmt.time(b.endTime, b.to.tz)), tripId)
             }
         }

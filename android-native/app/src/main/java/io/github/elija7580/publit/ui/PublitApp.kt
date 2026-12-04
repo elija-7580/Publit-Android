@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -490,12 +491,15 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
                 title = L10n.t("Allow location"),
                 text = L10n.t("Allow location access in Settings to see departures near you. Trip planning works without it."),
                 button = L10n.t("Allow location"),
+                // Wish #52 (Publit#337): or any stop's departures right here, without the detour via the map.
+                below = { NearbyStopSearch(vm, onOpenStop = onOpenStop) },
             ) { permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
 
             !state.servicesOn -> Message(
                 title = L10n.t("Location is off"),
                 text = "Schalte den Standort in den Schnelleinstellungen ein.",
                 button = L10n.t("Settings"),
+                below = { NearbyStopSearch(vm, onOpenStop = onOpenStop) },
             ) { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 
             else -> PullToRefreshBox(isRefreshing = false, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
@@ -640,6 +644,9 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
         }
         if (state.lessOpen) items(folded, key = { "less-" + it.id }) { group -> stopCard(group, false) }
     }
+    // Another stop's departures, without the detour via the station map (Publit#337). Under the board:
+    // "Where to now?" already heads it, and the stops around you come first. Also with location denied.
+    item("stopSearch") { NearbyStopSearch(vm, onOpenStop = onOpenStop) }
 }
 
 @Composable
@@ -675,14 +682,22 @@ private fun Status(state: NearbyState, onShowAll: () -> Unit, onSettings: () -> 
 }
 
 @Composable
-private fun Message(title: String, text: String, button: String, onClick: () -> Unit) {
+private fun Message(title: String, text: String, button: String, below: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     val ink = LocalInk.current
-    Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(title, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-        Spacer(Modifier.height(8.dp))
-        Text(text, color = ink.muted, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(20.dp))
-        Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) { Text(button) }
+    // Scrolls with the stop search under it (its hits and the keyboard need the room).
+    Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Column(Modifier.padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(title, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+            Spacer(Modifier.height(8.dp))
+            Text(text, color = ink.muted, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(20.dp))
+            Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) { Text(button) }
+        }
+        if (below != null) {
+            Spacer(Modifier.height(28.dp))
+            below()
+        }
     }
 }
 
