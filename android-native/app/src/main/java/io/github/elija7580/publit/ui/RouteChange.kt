@@ -49,7 +49,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** What a ride's "Go on another way" (#142) or "Change somewhere else" (#143) opened. */
-data class LegChange(val index: Int, val elsewhere: Boolean)
+data class LegChange(val index: Int, val elsewhere: Boolean, val skip: Boolean = false)
 
 /** The new change point: a stop of the ride (with its vehicle) or any place. */
 private data class ChangeTarget(val name: String, val point: LatLon, val tripId: String?, val tz: String?)
@@ -68,6 +68,10 @@ fun RouteChangeScreen(vm: PlanViewModel, route: Itinerary, change: LegChange, on
         searching -> PlaceSearch(vm, allowHere = false, onBack = { searching = false }, chooseOnMap = true) { e ->
             if (e is Endpoint.At) target = ChangeTarget(e.name, e.point, null, null)
             searching = false
+        }
+        change.skip -> {
+            BackHandler(onBack = onBack)
+            SkipNext(vm, route, change.index, onBack, onChoose)
         }
         !change.elsewhere -> {
             BackHandler(onBack = onBack)
@@ -231,5 +235,33 @@ private fun ChoiceRow(choice: Itinerary, from: Int, current: Boolean, modifier: 
             rides.take(5).forEach { LineBadge(it) }
         }
         rides.firstOrNull()?.shownDirection?.let { Text("→ $it", color = ink.muted, fontSize = 13.sp, maxLines = 1) }
+    }
+}
+
+/** "Take the next one" (Publit#324, iOS `skipRide`): looks up the next way from the ride's stop and opens it at once. */
+@Composable
+private fun SkipNext(vm: PlanViewModel, route: Itinerary, index: Int, onBack: () -> Unit, onChoose: (Itinerary) -> Unit) {
+    val ink = LocalInk.current
+    val restart = io.github.elija7580.publit.data.SkipRide.restart(route, index) ?: run { onBack(); return }
+    var failure by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(route.routeKey, index) {
+        try {
+            var cursor: String? = null
+            repeat(2) {
+                val res = vm.planOnward(restart.from.coordinate, restart.to.coordinate, restart.earliest, cursor)
+                io.github.elija7580.publit.data.SkipRide.next(route, index, res.itineraries)?.let { onChoose(it); return@LaunchedEffect }
+                cursor = res.nextPageCursor ?: run { failure = L10n.t("No later departure found."); return@LaunchedEffect }
+            }
+            failure = L10n.t("No later departure found.")
+        } catch (e: CancellationException) { throw e } catch (_: Exception) {
+            failure = L10n.t("The connection could not be loaded. Check your connection and try again.")
+        }
+    }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Header(L10n.t("Take the next one"), onBack)
+        Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+            val f = failure
+            if (f == null) CircularProgressIndicator() else Text(f, color = ink.muted, fontSize = 15.sp)
+        }
     }
 }
