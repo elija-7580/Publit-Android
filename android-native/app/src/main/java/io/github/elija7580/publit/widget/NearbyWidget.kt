@@ -123,7 +123,12 @@ class NearbyWidget : GlanceAppWidget() {
 
         private suspend fun load(context: Context): JSONObject = try {
             val position = here(context)
-            if (position !is WidgetPosition.Choice.Use) {
+            val app0 = context.applicationContext as io.github.elija7580.publit.PublitApplication
+            val savedStops = app0.favorites.state.value.items.filter { it.isStop }
+            if (position !is WidgetPosition.Choice.Use && savedStops.isNotEmpty()) {
+                // No position (no access, or none in the background): the saved stops need none (Publit-Android#102).
+                savedStopsBoard(app0, savedStops.take(3))
+            } else if (position !is WidgetPosition.Choice.Use) {
                 JSONObject().put("state", if (position is WidgetPosition.Choice.NoAccess) "noLocation" else "waiting")
             } else {
                 val here = position.coordinate
@@ -142,22 +147,40 @@ class NearbyWidget : GlanceAppWidget() {
                     StopGrouping.group(StopTime.upcoming(res.stopTimes, now), here, separatePoles = !byStation), hidden)
                 val list = JSONArray()
                 for ((g, fav) in ordered(groups, app.favorites.state.value.items).take(3)) {
-                    val rows = JSONArray()
-                    for (st in g.departures.take(4)) {
-                        // The clock time, not "in 4 min": a widget is drawn again only every half hour or so, and a countdown
-                        // written at load time was wrong a minute later.
-                        val text = Fmt.time(st.departureTime, st.place.tz)
-                        val c = st.lineColors
-                        rows.put(JSONObject().put("line", st.lineName).put("background", c.background).put("foreground", c.text)
-                            .put("headsign", (if (st.isCircular) "↻ " else "") + (st.shownDirection ?: "")).put("cancelled", st.isCancelled)
-                            .put("time", st.departureTime.toEpochMilli()).put("timeText", text))
-                    }
+                    val rows = departureRows(g.departures.take(4))
                     list.put(JSONObject().put("name", g.name).put("stopId", g.id).put("favorite", fav)
                         .put("distance", g.distance?.takeIf { position.fresh }?.let { Fmt.distance(it) } ?: "").put("rows", rows))
                 }
                 JSONObject().put("state", "ok").put("stops", list)
             }
         } catch (e: Throwable) { android.util.Log.e("Publit", "nearby widget failed", e); JSONObject().put("state", "failed") }
+
+        /** The clock time, not "in 4 min": a widget is drawn again only every half hour or so, and a countdown
+         *  written at load time was wrong a minute later. */
+        private fun departureRows(departures: List<StopTime>): JSONArray {
+            val rows = JSONArray()
+            for (st in departures) {
+                val c = st.lineColors
+                rows.put(JSONObject().put("line", st.lineName).put("background", c.background).put("foreground", c.text)
+                    .put("headsign", (if (st.isCircular) "↻ " else "") + (st.shownDirection ?: "")).put("cancelled", st.isCancelled)
+                    .put("time", st.departureTime.toEpochMilli()).put("timeText", Fmt.time(st.departureTime, st.place.tz)))
+            }
+            return rows
+        }
+
+        /** The next departures at the saved stops, in the order chosen in the app. */
+        private suspend fun savedStopsBoard(app: io.github.elija7580.publit.PublitApplication,
+                                            stops: List<io.github.elija7580.publit.data.SavedPlace>): JSONObject {
+            val now = Instant.now()
+            val list = JSONArray()
+            for (s in stops) {
+                val id = s.stopId ?: continue
+                val res = runCatching { app.client.departures(id, 20, if (s.exact == true) null else 150) }.getOrNull() ?: continue
+                list.put(JSONObject().put("name", s.name).put("stopId", id).put("favorite", true).put("distance", "")
+                    .put("rows", departureRows(StopTime.upcoming(res.stopTimes, now).take(4))))
+            }
+            return if (list.length() == 0) JSONObject().put("state", "failed") else JSONObject().put("state", "ok").put("stops", list)
+        }
 
         fun open(context: Context, stop: JSONObject?): Intent =
             if (stop == null) Intent(context, io.github.elija7580.publit.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
