@@ -42,9 +42,12 @@ data class MapContent(val lines: List<Line> = emptyList(), val dots: List<Dot> =
     /** A filled outline (rings by the even-odd rule): areas with missing timetable data. */
     data class Area(val rings: List<List<LatLon>>, val strong: Boolean)
     data class Line(val points: List<LatLon>, val color: Color, val width: Float)
-    /** A round dot: stop, vehicle, start, destination. */
+    /**
+     * A round dot: stop, vehicle, start, destination. [labelSize]/[labelBold]: a station of the zoomed-out map, its name
+     * bold beside the dot, as on Apple Maps' transit view (the main station bigger).
+     */
     data class Dot(val at: LatLon, val fill: Color, val border: Color, val size: Float, val borderWidth: Float,
-                   val id: String? = null, val label: String? = null)
+                   val id: String? = null, val label: String? = null, val labelSize: Float = 11f, val labelBold: Boolean = false)
 }
 
 /** The visible area: centre, size in degrees latitude/longitude. */
@@ -67,7 +70,8 @@ fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modif
               onTap: ((String?) -> Unit)? = null, onRegion: ((MapRegion) -> Unit)? = null, base: String = "muted", onLongPress: ((LatLon) -> Unit)? = null,
               onTapAt: ((LatLon) -> Unit)? = null, onUserMove: (() -> Unit)? = null,
               moving: List<MapContent.Dot> = emptyList(), railNetwork: Boolean = false,
-              bottomInset: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp(0f)) {
+              bottomInset: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp(0f),
+              compassBottom: androidx.compose.ui.unit.Dp? = null) {
     val context = LocalContext.current
     val dark = LocalInk.current.dark
     val holder = remember { MapHolder(context) }
@@ -79,6 +83,7 @@ fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modif
     }
     AndroidView({ holder.view }, modifier.then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
         holder.inset((bottomInset.value * holder.density).toInt())
+        holder.compass(compassBottom?.let { (it.value * holder.density).toInt() })
         holder.onTap = onTap; holder.onTapAt = onTapAt; holder.onUserMove = onUserMove; holder.onLongPress = onLongPress; holder.onRegion = onRegion; holder.base = base
         holder.update(content, camera, dark, moving)
         holder.showRailNetwork(railNetwork)
@@ -140,6 +145,47 @@ private class MapHolder(ctx: Context) {
         val edge = (8 * density).toInt()
         m.uiSettings.setAttributionMargins(edge, 0, 0, edge + bottomInset)
     }
+    /**
+     * The compass (Publit#335: it sat in the top corner, under the search bar and the status bar, cut off by rounded
+     * screen corners). With [compassBottom] (px) it sits at the bottom end above the map's own buttons; without, in the
+     * top end corner but inside the status bar and display cutout, with a margin.
+     */
+    private var compassBottom: Int? = null
+    private var compassSet = false
+    /** Gravity and margins last set: a layout pass that changes nothing does not touch the compass again. */
+    private var compassPlacement: List<Int>? = null
+
+    fun compass(bottomPx: Int?) {
+        if (compassSet && bottomPx == compassBottom) return
+        compassBottom = bottomPx
+        map?.let { m -> runCatching { placeCompass(m) } }
+    }
+
+    private fun placeCompass(m: MapLibreMap) {
+        compassSet = true
+        val edge = (12 * density).toInt()
+        val bottom = compassBottom
+        if (bottom != null) {
+            setCompass(m, android.view.Gravity.BOTTOM or android.view.Gravity.END, 0, edge + (6 * density).toInt(), bottom)
+            return
+        }
+        val insets = androidx.core.view.ViewCompat.getRootWindowInsets(view)?.getInsets(
+            androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout())
+        val at = IntArray(2).also { view.getLocationInWindow(it) }
+        val rootWidth = view.rootView?.width ?: 0
+        val top = max(0, (insets?.top ?: 0) - at[1])
+        val right = if (rootWidth > 0) max(0, (insets?.right ?: 0) - (rootWidth - at[0] - view.width)) else 0
+        setCompass(m, android.view.Gravity.TOP or android.view.Gravity.END, top + edge, right + edge, 0)
+    }
+
+    private fun setCompass(m: MapLibreMap, gravity: Int, top: Int, right: Int, bottom: Int) {
+        val placement = listOf(gravity, top, right, bottom)
+        if (placement == compassPlacement) return
+        compassPlacement = placement
+        m.uiSettings.setCompassGravity(gravity)
+        m.uiSettings.setCompassMargins(0, top, right, bottom)
+    }
+
     var onTap: ((String?) -> Unit)? = null
     var onLongPress: ((LatLon) -> Unit)? = null
     /** A tap anywhere, as a point (the pin of "Choose on map"); wins over onTap. */
@@ -179,6 +225,9 @@ private class MapHolder(ctx: Context) {
                 if (bottomInset > 0) attribution(m)
                 m.uiSettings.isTiltGesturesEnabled = false
                 m.uiSettings.isCompassEnabled = true
+                placeCompass(m)
+                // Insets are known only once the map is laid out in its window.
+                view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> if (!destroyed && compassBottom == null) runCatching { placeCompass(m) } }
                 m.addOnCameraMoveStartedListener { reason ->
                     if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) { gesture = true; onUserMove?.invoke() }
                 }
@@ -296,7 +345,17 @@ private class MapHolder(ctx: Context) {
         s.addLayer(org.maplibre.android.style.layers.SymbolLayer("pub-labels", "pub-dots").withProperties(
             P.textField(get("label")), P.textSize(11f), P.textFont(arrayOf("Noto Sans Regular")),
             P.textAnchor(Property.TEXT_ANCHOR_TOP), P.textOffset(arrayOf(0f, 0.9f)), P.textOptional(true),
-            P.textColor(toColor(get("textColor"))), P.textHaloColor(toColor(get("halo"))), P.textHaloWidth(1.5f)))
+            P.textColor(toColor(get("textColor"))), P.textHaloColor(toColor(get("halo"))), P.textHaloWidth(1.5f)).apply {
+                setFilter(org.maplibre.android.style.expressions.Expression.eq(get("bold"), false))
+            })
+        // Station names of the zoomed-out map: bold beside the dot, the main station bigger (Apple Maps' transit view).
+        // MapLibre leaves out names that would overlap; the list comes biggest station first.
+        s.addLayer(org.maplibre.android.style.layers.SymbolLayer("pub-hub-labels", "pub-dots").withProperties(
+            P.textField(get("label")), P.textSize(get("labelSize")), P.textFont(arrayOf("Noto Sans Bold")),
+            P.textAnchor(Property.TEXT_ANCHOR_LEFT), P.textOffset(arrayOf(0.6f, 0f)), P.textOptional(true),
+            P.textColor(toColor(get("textColor"))), P.textHaloColor(toColor(get("halo"))), P.textHaloWidth(1.5f)).apply {
+                setFilter(org.maplibre.android.style.expressions.Expression.eq(get("bold"), true))
+            })
         s.addSource(GeoJsonSource("pub-moving"))
         s.addLayer(CircleLayer("pub-moving", "pub-moving").withProperties(
             P.circleColor(toColor(get("fill"))), P.circleRadius(get("radius")),
@@ -341,6 +400,8 @@ private class MapHolder(ctx: Context) {
             addNumberProperty("radius", d.size / 2); addNumberProperty("stroke", d.borderWidth)
             d.id?.let { addStringProperty("id", it) }
             addStringProperty("label", d.label ?: "")
+            addNumberProperty("labelSize", d.labelSize)
+            addBooleanProperty("bold", d.labelBold)
             addStringProperty("textColor", if (dark) "rgba(244,244,242,1)" else "rgba(17,17,17,1)")
             addStringProperty("halo", if (dark) "rgba(11,11,12,0.9)" else "rgba(255,255,255,0.9)")
         }

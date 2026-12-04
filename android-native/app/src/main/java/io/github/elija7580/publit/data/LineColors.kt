@@ -55,7 +55,7 @@ object LineColors {
         return Pair(bgHex, if (contrast(white, bg) >= contrast(black, bg)) "FFFFFF" else "000000")
     }
 
-    private val darkSurface = RGB.parse("1C1C1E")!!
+    val darkSurface = RGB.parse("1C1C1E")!!
     private val lightSurface = RGB.parse("FFFFFF")!!
     const val MINIMUM_SURFACE_CONTRAST = 1.8
 
