@@ -1545,6 +1545,7 @@ private fun ModeTile(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
 private fun PlanOptionsRow(state: PlanState, vm: PlanViewModel) {
     val ink = LocalInk.current
     var choosing by remember { mutableStateOf(false) }
+    var filterMenu by remember { mutableStateOf(false) }
     val summary = when {
         state.fromRadiusKm == null && state.toRadiusKm == null -> L10n.t("Exact place")
         state.fromRadiusKm == null -> L10n.f("Destination: %lld km", state.toRadiusKm!!)
@@ -1555,9 +1556,22 @@ private fun PlanOptionsRow(state: PlanState, vm: PlanViewModel) {
     androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OptionChip(if (state.isAreaSearch) summary else L10n.t("Anywhere nearby"), state.isAreaSearch) { choosing = true }
-        io.github.elija7580.publit.data.PlanQuickFilter.ordered(state.options).forEach { f ->
-            OptionChip(f.title, f.isOn(state.options)) { vm.setOptions(f.toggled(state.options)) }
+        // Dec 2026 (as iOS): one "Filters" menu with a tick per filter, the ones that are on as ink chips with an x.
+        // All six as chips either ran off a scrolling row or, wrapped, pushed the routes below the fold.
+        val all = io.github.elija7580.publit.data.PlanQuickFilter.entries
+        val on = all.filter { it.isOn(state.options) }
+        Box {
+            OptionChip(if (on.isEmpty()) L10n.t("Filters") else L10n.t("Filters") + " · " + on.size, false) { filterMenu = true }
+            androidx.compose.material3.DropdownMenu(expanded = filterMenu, onDismissRequest = { filterMenu = false }) {
+                all.forEach { f ->
+                    val checked = f.isOn(state.options)
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(f.title) },
+                        trailingIcon = { if (checked) Icon(Icons.Filled.Check, null, tint = ink.ink, modifier = Modifier.size(18.dp)) },
+                        onClick = { vm.setOptions(f.toggled(state.options)) })
+                }
+            }
         }
+        on.forEach { f -> OptionChip(f.title + "  ✕", true) { vm.setOptions(f.toggled(state.options)) } }
     }
     if (choosing) androidx.compose.material3.AlertDialog(onDismissRequest = { choosing = false },
         confirmButton = { androidx.compose.material3.TextButton(onClick = { choosing = false }) { Text(L10n.t("Done")) } },
