@@ -75,7 +75,9 @@ private const val MAX_LIVE_SPAN = 0.06
  * iOS TransitMapModel.citySpan): every line thin, metros in colour, trams grey, the big stations named. From server zoom 10
  * on map/trips sends every mode; all of Vienna is about 600 KB a request.
  */
-private const val CITY_SPAN = 0.35
+// Dec 2026: 0.6 (was 0.35): on a phone the span is the tall side, so the metros vanished at the zoom Apple Maps
+// still shows a whole city's network (iOS TransitMapModel.citySpan).
+private const val CITY_SPAN = 0.6
 /** Buses join the city view's grey lines only this far in: across a whole city they are a tangle. */
 private const val CITY_BUS_SPAN = 0.15
 /** Up to this span (a region, about 300 km) regional trains too: the server is asked at zoom 8. */
@@ -121,7 +123,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     var showVehicles by remember { mutableStateOf(prefs.getBoolean("mapVehicles", true)) }
     /** Lines and vehicles also when zoomed out past the detail view (Settings → Map on iOS). */
     var overviewLines by remember { mutableStateOf(prefs.getBoolean("mapOverviewLines", true)) }
-    var overviewVehicles by remember { mutableStateOf(prefs.getBoolean("mapOverviewVehicles", true)) }
+    var overviewVehicles by remember { mutableStateOf(prefs.getBoolean("mapOverviewVehiclesOn", false)) }
     var showGaps by remember { mutableStateOf(prefs.getBoolean("mapGaps", true)) }
     /** On by default: zoomed out to a country or Europe, every railway line (OpenRailwayMap). */
     var showRailNetwork by remember { mutableStateOf(prefs.getBoolean("mapRailNetwork", true)) }
@@ -472,7 +474,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                 SwitchRow(L10n.t("Lines"), showLines) { showLines = it; set("mapLines", it) }
                 SwitchRow(L10n.t("Vehicles"), showVehicles) { showVehicles = it; set("mapVehicles", it) }
                 SwitchRow(L10n.t("Lines when zoomed out"), overviewLines) { overviewLines = it; set("mapOverviewLines", it) }
-                SwitchRow(L10n.t("Vehicles when zoomed out"), overviewVehicles) { overviewVehicles = it; set("mapOverviewVehicles", it) }
+                SwitchRow(L10n.t("Vehicles when zoomed out"), overviewVehicles) { overviewVehicles = it; set("mapOverviewVehiclesOn", it) }
                 SwitchRow(L10n.t("Bikes and scooters"), showSharing) { showSharing = it; set("mapSharing", it) }
                 SwitchRow(L10n.t("Data gaps"), showGaps) { showGaps = it; set("mapGaps", it) }
                 SwitchRow(L10n.t("Rail network"), showRailNetwork) { showRailNetwork = it; set("mapRailNetwork", it) }

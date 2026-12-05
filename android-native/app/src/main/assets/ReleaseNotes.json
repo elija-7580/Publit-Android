@@ -1,6 +1,148 @@
 {
  "entries": [
   {
+   "build": 145,
+   "version": "1.3",
+   "date": "2026-12-05",
+   "items": [
+    {
+     "symbol": "map",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "The map like Apple Maps",
+      "de": "Die Karte wie Apple Karten",
+      "fr": "La carte comme Plans",
+      "it": "La mappa come Mappe di Apple",
+      "es": "El mapa como Mapas de Apple",
+      "pt-PT": "O mapa como o Mapas da Apple",
+      "nl": "De kaart zoals Apple Kaarten",
+      "pl": "Mapa jak Mapy Apple",
+      "uk": "Мапа як в Apple Картах",
+      "ro": "Harta ca în Hărți Apple",
+      "cs": "Mapa jako Mapy Apple",
+      "sv": "Kartan som Apple Kartor",
+      "el": "Ο χάρτης όπως οι Χάρτες της Apple",
+      "hu": "A térkép, mint az Apple Térképek",
+      "tr": "Apple Haritalar gibi harita"
+     },
+     "text": {
+      "en": "Zoomed out over a city, metro and tram lines now stay on the map, calm and without vehicle dots.",
+      "de": "Rausgezoomt über einer Stadt bleiben U-Bahn- und Straßenbahnlinien jetzt auf der Karte, ruhig und ohne Fahrzeugpunkte.",
+      "fr": "En vue dézoomée sur une ville, les lignes de métro et de tram restent sur la carte, calmes et sans points de véhicules.",
+      "it": "Con lo zoom indietro su una città, le linee di metro e tram restano sulla mappa, pulite e senza punti dei veicoli.",
+      "es": "Al alejar el zoom sobre una ciudad, las líneas de metro y tranvía se quedan en el mapa, limpias y sin puntos de vehículos.",
+      "pt-PT": "Ao afastar o zoom sobre uma cidade, as linhas de metro e elétrico ficam no mapa, limpas e sem pontos de veículos.",
+      "nl": "Uitgezoomd boven een stad blijven metro- en tramlijnen nu op de kaart, rustig en zonder voertuigpunten.",
+      "pl": "Po oddaleniu nad miastem linie metra i tramwaju zostają teraz na mapie, spokojne i bez kropek pojazdów.",
+      "uk": "Якщо віддалити мапу над містом, лінії метро й трамвая тепер лишаються, спокійно й без точок транспорту.",
+      "ro": "Cu harta micșorată peste un oraș, liniile de metrou și tramvai rămân acum pe hartă, clare și fără puncte de vehicule.",
+      "cs": "Po oddálení nad městem teď linky metra a tramvají zůstávají na mapě, klidně a bez teček vozidel.",
+      "sv": "Utzoomat över en stad ligger tunnelbane- och spårvagnslinjer nu kvar på kartan, lugnt och utan fordonsprickar.",
+      "el": "Με σμίκρυνση πάνω από μια πόλη, οι γραμμές μετρό και τραμ μένουν πλέον στον χάρτη, καθαρά και χωρίς κουκκίδες οχημάτων.",
+      "hu": "Egy város fölött kicsinyítve a metró- és villamosvonalak most a térképen maradnak, nyugodtan, járműpöttyök nélkül.",
+      "tr": "Bir şehrin üzerinde uzaklaştırınca metro ve tramvay hatları artık haritada kalıyor; sade ve araç noktası olmadan."
+     }
+    },
+    {
+     "symbol": "point.topleft.down.to.point.bottomright.curvepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Stops on the way in full",
+      "de": "Zwischenhalte vollständig",
+      "fr": "Arrêts intermédiaires en entier",
+      "it": "Fermate intermedie per intero",
+      "es": "Paradas intermedias completas",
+      "pt-PT": "Paragens intermédias por inteiro",
+      "nl": "Tussenstops volledig",
+      "pl": "Przystanki pośrednie w całości",
+      "uk": "Проміжні зупинки повністю",
+      "ro": "Opriri intermediare complete",
+      "cs": "Mezizastávky celé",
+      "sv": "Delstopp i sin helhet",
+      "el": "Ενδιάμεσες στάσεις ολόκληρες",
+      "hu": "Köztes megállók teljes egészében",
+      "tr": "Ara duraklar eksiksiz"
+     },
+     "text": {
+      "en": "In Plan each stop on the way shows its full name, and every route shows when you are there.",
+      "de": "Beim Planen steht jeder Zwischenhalt mit vollem Namen da, und jede Route zeigt, wann du dort bist.",
+      "fr": "Dans Planifier, chaque arrêt intermédiaire affiche son nom complet et chaque itinéraire l’heure de passage.",
+      "it": "In Pianifica ogni fermata intermedia mostra il nome completo e ogni percorso quando ci sei.",
+      "es": "En Planificar cada parada intermedia muestra su nombre completo y cada ruta cuándo estarás allí.",
+      "pt-PT": "Em Planear cada paragem intermédia mostra o nome completo e cada rota quando lá estás.",
+      "nl": "Bij Plannen staat elke tussenstop met volledige naam en toont elke route wanneer je er bent.",
+      "pl": "W Planowaniu każdy przystanek pośredni ma pełną nazwę, a każda trasa pokazuje, kiedy tam będziesz.",
+      "uk": "У Плануванні кожна проміжна зупинка має повну назву, а кожен маршрут показує, коли ти там будеш.",
+      "ro": "La Planificare fiecare oprire intermediară apare cu numele complet, iar fiecare rută arată când ajungi acolo.",
+      "cs": "V Plánování má každá mezizastávka celý název a každá trasa ukazuje, kdy tam budeš.",
+      "sv": "I Planera visas varje delstopp med fullt namn och varje rutt visar när du är där.",
+      "el": "Στον Σχεδιασμό κάθε ενδιάμεση στάση δείχνει ολόκληρο το όνομά της και κάθε διαδρομή πότε θα είσαι εκεί.",
+      "hu": "A Tervezésben minden köztes megálló teljes névvel látszik, és minden útvonal mutatja, mikor érsz oda.",
+      "tr": "Planla’da her ara durak tam adıyla görünüyor, her rota orada ne zaman olacağını gösteriyor."
+     }
+    },
+    {
+     "symbol": "person.crop.circle",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Publit account in beta",
+      "de": "Publit-Konto in der Beta",
+      "fr": "Compte Publit en bêta",
+      "it": "Account Publit in beta",
+      "es": "Cuenta Publit en beta",
+      "pt-PT": "Conta Publit em beta",
+      "nl": "Publit-account in bèta",
+      "pl": "Konto Publit w becie",
+      "uk": "Обліковий запис Publit у беті",
+      "ro": "Contul Publit în beta",
+      "cs": "Účet Publit v betě",
+      "sv": "Publit-konto i beta",
+      "el": "Λογαριασμός Publit σε beta",
+      "hu": "Publit-fiók bétában",
+      "tr": "Publit hesabı beta aşamasında"
+     },
+     "text": {
+      "en": "Signing in may not work for everyone yet; everything else in Publit works without an account.",
+      "de": "Die Anmeldung klappt noch nicht bei allen; alles andere in Publit geht auch ohne Konto.",
+      "fr": "La connexion peut ne pas encore fonctionner pour tout le monde ; tout le reste de Publit fonctionne sans compte.",
+      "it": "L’accesso potrebbe non funzionare ancora per tutti; tutto il resto di Publit funziona senza account.",
+      "es": "Puede que el inicio de sesión aún no funcione para todos; todo lo demás en Publit funciona sin cuenta.",
+      "pt-PT": "O início de sessão pode ainda não funcionar para todos; tudo o resto no Publit funciona sem conta.",
+      "nl": "Inloggen werkt misschien nog niet voor iedereen; al het andere in Publit werkt zonder account.",
+      "pl": "Logowanie może jeszcze nie działać u wszystkich; wszystko inne w Publit działa bez konta.",
+      "uk": "Вхід може ще працювати не в усіх; усе інше в Publit працює без облікового запису.",
+      "ro": "Conectarea s-ar putea să nu meargă încă pentru toți; tot restul din Publit funcționează fără cont.",
+      "cs": "Přihlášení zatím nemusí fungovat všem; vše ostatní v Publitu funguje bez účtu.",
+      "sv": "Inloggningen fungerar kanske inte för alla än; allt annat i Publit fungerar utan konto.",
+      "el": "Η σύνδεση ίσως δεν λειτουργεί ακόμη για όλους· όλα τα άλλα στο Publit λειτουργούν χωρίς λογαριασμό.",
+      "hu": "A bejelentkezés még nem mindenkinél működik; a Publit minden más része fiók nélkül is megy.",
+      "tr": "Giriş henüz herkes için çalışmayabilir; Publit’teki diğer her şey hesapsız çalışır."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Station map: zoomed out over a city, metro and tram lines stay on the map up to about 65 km (before about 40 km), like Apple Maps' transit view; vehicle dots only zoomed in (can be switched on in the map layers).",
+     "Plan: stops on the way show their full name with the stay below it, every route lists each stop on the way with its time, and the quick filters are picked from one \"Filters\" menu, the active ones shown as chips with an x.",
+     "Publit account marked as beta: signing in may not work for everyone yet."
+    ],
+    "de": [
+     "Haltestellenkarte: Rausgezoomt über einer Stadt bleiben U-Bahn- und Straßenbahnlinien bis etwa 65 km auf der Karte (vorher etwa 40 km), wie in der ÖV-Ansicht von Apple Karten; Fahrzeugpunkte nur hineingezoomt (in den Kartenebenen einschaltbar).",
+     "Planen: Zwischenhalte zeigen den vollen Namen mit dem Aufenthalt darunter, jede Route nennt jeden Zwischenhalt mit Uhrzeit, und die Schnellfilter wählt man in einem Menü „Filter“, die aktiven stehen als Kapseln mit x da.",
+     "Publit-Konto als Beta gekennzeichnet: Die Anmeldung klappt noch nicht bei allen."
+    ]
+   }
+  },
+  {
    "build": 144,
    "version": "1.3",
    "date": "2026-12-05",

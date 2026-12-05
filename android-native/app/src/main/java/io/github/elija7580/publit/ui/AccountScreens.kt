@@ -111,6 +111,27 @@ private fun androidx.compose.foundation.lazy.LazyListScope.block(content: @Compo
 @Composable
 private fun Hairline() = HorizontalDivider(color = LocalInk.current.hairline, modifier = Modifier.padding(horizontal = 16.dp))
 
+/** The account is still being finished (Dec 2026: signing in does not work for everyone yet), so it says so. */
+@Composable
+fun BetaBadge() {
+    val ink = LocalInk.current
+    Text(L10n.t("Beta"), color = ink.onInk, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(ink.ink).padding(horizontal = 6.dp, vertical = 1.dp))
+}
+
+/** First entry of the account screen: what "beta" means here, and that Publit works without it. */
+@Composable
+fun AccountBetaNotice() {
+    Card {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.Top) {
+            BetaBadge()
+            Spacer(Modifier.width(10.dp))
+            Text(L10n.t("The Publit account is still in beta: signing in may not work yet. Everything else in Publit works without an account."),
+                color = LocalInk.current.muted, fontSize = 13.sp)
+        }
+    }
+}
+
 /** The first entry on the Settings start page. */
 @Composable
 fun AccountSettingsRow(onClick: () -> Unit) {
@@ -121,7 +142,11 @@ fun AccountSettingsRow(onClick: () -> Unit) {
             Icon(Icons.Filled.AccountCircle, null, Modifier.size(34.dp), tint = if (s.signedIn) Signature else ink.muted)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(s.user?.shownName?.ifEmpty { null } ?: L10n.t("Publit account"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(s.user?.shownName?.ifEmpty { null } ?: L10n.t("Publit account"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.width(6.dp))
+                    BetaBadge()
+                }
                 Text(if (s.signedIn) L10n.t("Signed in · tickets, saved routes") else L10n.t("Sign in (optional)"), color = ink.muted, fontSize = 13.sp)
             }
             Icon(Icons.Filled.ChevronRight, null, tint = ink.muted)
@@ -147,6 +172,7 @@ fun AccountScreen(onBack: () -> Unit) {
             Text(L10n.t("Publit account"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         }
         LazyColumn(Modifier.imePadding(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+            item { AccountBetaNotice() }
             if (!s.signedIn) {
                 item { Card { SignInForm(Modifier.padding(16.dp)) } }
                 item { Caption(L10n.t("With a Publit account your tickets are kept safe and also show on publit.eu and on another phone. If you like, your saved places and routes too. Publit works the same without an account.")) }
@@ -539,6 +565,7 @@ fun BuyTicketSheet(offers: List<TicketOffer>, itinerary: Itinerary, onOpenTicket
             }
             if (!s.signedIn) {
                 item { Caption(L10n.t("Tickets you buy are kept in your Publit account, so they are safe and also on publit.eu.")) }
+                item { AccountBetaNotice() }
                 item { Card { SignInForm(Modifier.padding(16.dp)) } }
                 return@LazyColumn
             }
