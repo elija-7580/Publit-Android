@@ -1540,7 +1540,7 @@ private fun ModeTile(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
  * and destination, Publit#223; set, it shows the radius in ink), then the one-tap filters (iOS PlanQuickFilters).
  * Before, two tiles under Via and a second filter row above the routes. "Plan in sections" moved into the card.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun PlanOptionsRow(state: PlanState, vm: PlanViewModel) {
     val ink = LocalInk.current
