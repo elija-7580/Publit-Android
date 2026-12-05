@@ -10,6 +10,7 @@ import io.github.elija7580.publit.data.SectionPlan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 
@@ -53,6 +54,13 @@ class PlanViaSectionsTest {
         assertEquals("S2", PlanVia("S2", "s2").passage(r)?.name)
         assertEquals("S4", PlanVia("S4", "other:4").passage(r)?.name)
         assertNull(PlanVia("S9", "s9").passage(r))
+        // Arriving at S2 with the first ride and leaving with the second: both times for the row.
+        val w = PlanVia("S2", "s2").window(r)!!
+        assertEquals(r.legs[0].endTime, w.arrival)
+        assertEquals(r.legs[1].startTime, w.departure)
+        assertNull(PlanVia("S9", "s9").window(r))
+        val line = PlanVia.timedLine(listOf(PlanVia("S2", "s2"), PlanVia("S9", "s9")), r)!!
+        assertTrue(line, line.startsWith("S2 ") && line.contains(" – "))
     }
 
     @Test fun aPlaceInBetweenCanBeLeftAtASetTime() {

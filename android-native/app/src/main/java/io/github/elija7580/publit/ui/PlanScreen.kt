@@ -282,18 +282,11 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
 @Composable
 private fun ViaPassageRows(vias: List<io.github.elija7580.publit.data.PlanVia>, route: Itinerary) {
     val ink = LocalInk.current
-    val passed = vias.mapNotNull { v -> v.passage(route)?.let { v to it } }
+    val passed = vias.mapNotNull { v -> v.window(route)?.let { v to it } }
     if (passed.isEmpty()) return
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        passed.forEach { (via, place) ->
-            val a = place.arrival
-            val d = place.departure
-            val times = when {
-                a != null && d != null && kotlin.math.abs(d.epochSecond - a.epochSecond) >= 60 -> Fmt.time(a, place.tz) + " – " + Fmt.time(d, place.tz)
-                a != null -> Fmt.time(a, place.tz)
-                d != null -> Fmt.time(d, place.tz)
-                else -> null
-            }
+        passed.forEach { (via, window) ->
+            val times = io.github.elija7580.publit.data.PlanVia.times(window)
             Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(9.dp).border(2.dp, ink.ink, androidx.compose.foundation.shape.CircleShape))
                 Column(Modifier.padding(start = 10.dp)) {
@@ -500,7 +493,8 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
                 modifier = Modifier.semantics { departure?.let { d -> contentDescription = (listOf(d.spoken) + tail).joinToString(", ") } })
             }
             // "Via Linz Hbf": the stops in between the route was asked to pass (iOS ItineraryRow.viaLine).
-            via?.let { v -> Text("◉ " + v, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            // Each stop on the way with its time (Dec 2026: "Via Linz" alone did not show the stops).
+            via?.let { v -> Text("◉ " + v, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             // "Longer wait: 17 min at Marienplatz" (iOS RouteNoteLine with an hourglass).
             if (wait != null && !it.isCancelled) Row(Modifier.fillMaxWidth().background(ink.muted.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
                 .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1379,7 +1373,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                     if (r.routeKey == rec) io.github.elija7580.publit.data.SmartRouting.reason(r, state.routes) else null, timelines,
                     leave = state.from == Endpoint.Here && state.time == null && !state.lastConnection, day = if (inTimeOrder) null else label,
                     dayTint = tint, wait = state.waits[r.routeKey],
-                    via = if (state.vias.isEmpty()) null else io.github.elija7580.publit.data.PlanVia.line(state.vias, r)) { vm.open(r) }
+                    via = if (state.vias.isEmpty()) null else io.github.elija7580.publit.data.PlanVia.timedLine(state.vias, r)) { vm.open(r) }
             }
             // Area search (Publit#223): the stop to be picked up at, shared in one tap (iOS AreaMeetingRow).
             state.meeting(r)?.let { m -> item("meet-" + r.routeKey) {

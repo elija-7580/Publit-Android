@@ -28,7 +28,55 @@ data class PlanVia(val name: String, val stopId: String, val stayMinutes: Int = 
         return null
     }
 
+    /** When a route is here (iOS PlanVia.window): arriving the first time and leaving with the last ride from it,
+     *  so a stay shows as "11:15 – 11:47"; null when the route does not pass it. */
+    data class Window(val place: Place, val arrival: java.time.Instant?, val departure: java.time.Instant?)
+
+    fun window(it: Itinerary): Window? {
+        val wanted = StopGrouping.normalizedName(name)
+        fun matches(p: Place): Boolean =
+            p.stopId == stopId || p.parentId == stopId || (wanted.isNotEmpty() && StopGrouping.normalizedName(p.name) == wanted)
+        var first: Place? = null
+        var arrival: java.time.Instant? = null
+        var departure: java.time.Instant? = null
+        for (leg in it.legs) {
+            if (matches(leg.from)) {
+                if (first == null) first = leg.from
+                departure = leg.from.departure ?: leg.startTime
+            }
+            leg.intermediateStops.orEmpty().firstOrNull { p -> matches(p) }?.let { hit ->
+                if (first == null) first = hit
+                if (arrival == null) arrival = hit.arrival
+                departure = hit.departure ?: hit.arrival
+            }
+            if (matches(leg.to)) {
+                if (first == null) first = leg.to
+                if (arrival == null) arrival = leg.to.arrival ?: leg.endTime
+            }
+        }
+        return first?.let { Window(it, arrival, departure) }
+    }
+
     companion object {
+        /** "11:15", or "11:15 – 11:47" with a stay of a minute or more (iOS PlanVia.times). */
+        fun times(w: Window): String? {
+            val a = w.arrival
+            val d = w.departure
+            return when {
+                a != null && d != null && d.epochSecond - a.epochSecond >= 60 -> Fmt.time(a, w.place.tz) + " – " + Fmt.time(d, w.place.tz)
+                a != null -> Fmt.time(a, w.place.tz)
+                d != null -> Fmt.time(d, w.place.tz)
+                else -> null
+            }
+        }
+
+        /** Each stop in between a route passes with its time, for the route row (iOS PlanVia.timedLine):
+         *  "St. Pölten Hbf 10:02 · Linz Hbf 11:15 – 11:47"; null when it passes none. */
+        fun timedLine(vias: List<PlanVia>, it: Itinerary): String? {
+            val parts = vias.mapNotNull { v -> v.window(it)?.let { w -> listOfNotNull(v.name, times(w)).joinToString(" ") } }
+            return if (parts.isEmpty()) null else parts.joinToString(" · ")
+        }
+
         /** MOTIS `/plan` takes at most two via stops (iOS PlanStops.maxVias). */
         const val MAX = 2
 
