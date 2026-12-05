@@ -3,6 +3,7 @@
   {
    "build": 144,
    "version": "1.3",
+   "date": "2026-12-05",
    "items": [
     {
      "symbol": "paintpalette",
@@ -45,7 +46,15 @@
       "tr": "Viyana S-Bahn artık mavi, S45 yeşil ve Railjet ÖBB kırmızısı; listelerde ve haritada."
      }
     }
-   ]
+   ],
+   "notes": {
+    "en": [
+     "Trains without colours in their data now show their operator's own: S-Bahn Vienna blue, S45 green, Railjet ÖBB red, Nightjet navy, German S-Bahn green; in lists and on the map."
+    ],
+    "de": [
+     "Züge ohne eigene Farbe in den Daten zeigen jetzt die ihres Betreibers: S-Bahn Wien blau, S45 grün, Railjet ÖBB-rot, Nightjet dunkelblau, deutsche S-Bahn grün; in Listen und auf der Karte."
+    ]
+   }
   },
   {
    "build": 143,
