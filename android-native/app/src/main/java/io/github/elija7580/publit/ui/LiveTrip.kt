@@ -205,13 +205,15 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
             Column(Modifier.fillMaxHeight(0.88f)) {
                 freshness?.let { f -> FreshnessLine(f, loading) { onRefresh?.invoke() }; Spacer(Modifier.height(8.dp)) }
                 StagePager(steps, it, trip.toName, live, now, shown) { i -> show(i) }
-                glanceLeg?.let { g ->
+                // Pulled up: the ride and change cards leave the top; the change shows among the stops (Publit#340).
+                val sheetUp = sheet.bottomSheetState.targetValue == SheetValue.Expanded
+                glanceLeg?.takeIf { !sheetUp }?.let { g ->
                     Spacer(Modifier.height(8.dp))
                     RideGlanceCard(g, glanceProgress) {
                         steps.indexOfFirst { s -> s.kind == GuideStep.Kind.RIDE && s.legIndex == glanceStep.legIndex }.takeIf { i -> i >= 0 }?.let { i -> show(i) }
                     }
                 }
-                nextChange?.let { c ->
+                nextChange?.takeIf { !sheetUp }?.let { c ->
                     Spacer(Modifier.height(8.dp))
                     NextChangeCard(c) {
                         // Open the change itself: the wait for the next vehicle, with its platform.
@@ -246,10 +248,29 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                         }
                     }
                     if (!overview && step.kind == GuideStep.Kind.RIDE) item("stops") {
-                        Section(L10n.t("Stops")) {
+                        // The change after this ride where it happens: under the stop you get off at, then the next
+                        // line and its stops (iOS "Stops and change", Publit#340).
+                        val nextRide = (step.legIndex + 1 until it.legs.size).firstOrNull { j -> it.legs[j].isTransit }
+                        val change = key(changeExits) { nextRide?.let { j -> LiveChange.of(it, j) } }
+                        Section(L10n.t(if (change != null) "Stops and change" else "Stops")) {
                             val stops = leg.allStops
                             val p = ride ?: TripProgress.NotStarted
                             stops.forEachIndexed { i, s -> GuideStopRow(s, stopState(i, p, stops.size), i == 0, i == stops.lastIndex, lineStroke(leg, ink.dark)) }
+                            if (nextRide != null && change != null) {
+                                val next = it.legs[nextRide]
+                                val color = lineStroke(next, ink.dark)
+                                DiagramRow(null, top = Rail.DOTS, bottom = Rail.DOTS, node = RailNode.NONE, color = color, done = false) {
+                                    LiveChangeRow(change, false) {
+                                        steps.indexOfFirst { s -> s.kind == GuideStep.Kind.WAIT && s.legIndex == nextRide }.takeIf { i -> i >= 0 }?.let { i -> show(i) }
+                                    }
+                                }
+                                Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    LineBadge(next)
+                                    next.shownDirection?.let { d -> Text(L10n.f("Towards %@", d), fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                                }
+                                val nextStops = next.allStops
+                                nextStops.forEachIndexed { i, s -> GuideStopRow(s, StopMark.AHEAD, i == 0, i == nextStops.lastIndex, color) }
+                            }
                         }
                     }
                     // The whole trip as one line like ÖBB Scotty (iOS TripLineDiagram, Dec 2026); a tap shows that stage.
