@@ -169,14 +169,14 @@ class PlanViewModel(
     }
     fun open(it: Itinerary?) { _state.update { s -> s.copy(opened = it) } }
     /** Every connection of the searched day (iOS PlanModel.dayRoutes), with the same options and via station. */
-    /** One section of "Plan in sections": the ways from `from` to `to` leaving at `time` or later. */
-    suspend fun sectionRoutes(from: Endpoint, to: Endpoint, time: Instant, mode: io.github.elija7580.publit.data.SectionMode): List<Itinerary> {
-        val a = point(from) ?: return emptyList()
-        val b = point(to) ?: return emptyList()
-        val found = mode.streetMode?.let { client.streetRoutes(a, b, time, false, it) }
-            ?: client.plan(a, b, time, false, options = _state.value.options).itineraries
-        return io.github.elija7580.publit.data.SectionPlan.usable(found, time, mode)
-    }
+    /** One search of "Plan in sections" (iOS SectionPlanModel.liveSearch): on the street for walk, bike and car, else
+     *  public transport with the section's own options on top of the route options. Unfiltered (the model picks). */
+    suspend fun sectionSearch(q: SectionPlanModel.Query): List<Itinerary> =
+        q.mode.streetMode?.let { client.streetRoutes(q.from, q.to, q.time, q.arriveBy, it) }
+            ?: client.plan(q.from, q.to, q.time, q.arriveBy, options = q.options.applied(_state.value.options)).itineraries
+
+    /** Where the phone is, for "Current location" in "Plan in sections"; null without a fix. */
+    suspend fun currentPoint(): LatLon? = here()
 
     suspend fun dayRoutes(): List<Itinerary> {
         val s = _state.value

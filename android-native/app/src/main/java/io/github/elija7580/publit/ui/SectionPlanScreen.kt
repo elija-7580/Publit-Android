@@ -3,329 +3,769 @@
 package io.github.elija7580.publit.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.HourglassEmpty
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Update
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.core.LatLon
+import io.github.elija7580.publit.data.Fares
 import io.github.elija7580.publit.data.Itinerary
+import io.github.elija7580.publit.data.PlanVia
+import io.github.elija7580.publit.data.RouteOptions
 import io.github.elija7580.publit.data.SavedPlace
 import io.github.elija7580.publit.data.SectionMode
+import io.github.elija7580.publit.data.SectionOptions
 import io.github.elija7580.publit.data.SectionPlan
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.filled.HourglassEmpty
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import io.github.elija7580.publit.data.PlanVia
+import io.github.elija7580.publit.data.SectionPlanDraft
+import io.github.elija7580.publit.data.SectionPlanDrafts
+import io.github.elija7580.publit.ui.SectionPlanModel.Direction
+import io.github.elija7580.publit.ui.SectionPlanModel.SectionState
+import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZoneId
-
-private enum class SectionState { IDLE, LOADING, FAILED, EMPTY, FOUND }
-
-/** A place of the journey: its stay, or a set time to leave it instead (iOS SectionPlanModel.Stop.leaveAt). */
-private data class PlanStop(val place: Endpoint?, val stay: Int = SectionPlan.DEFAULT_STAY, val leaveAt: Instant? = null)
-
-private data class PlanSection(val mode: SectionMode = SectionMode.TRANSIT, val state: SectionState = SectionState.IDLE,
-                               val options: List<Itinerary> = emptyList(), val chosen: Int = 0) {
-    val route: Itinerary? get() = options.getOrNull(chosen)
-}
+import java.time.ZoneOffset
 
 /** The street mode's symbol for a way to travel ("TRAM" for public transport). */
 private fun SectionMode.icon() = modeIcon(streetMode ?: "TRAM")
 
+/** A time being picked: the start, the time to leave a place, or "Be there by" at a place. */
+private sealed interface TimeTarget {
+    data object Depart : TimeTarget
+    data class LeaveAt(val index: Int) : TimeTarget
+    data class ArriveBy(val index: Int) : TimeTarget
+}
+
+/** Not on the same calendar day (iOS Fmt.dayOffset != 0). */
+private fun otherDay(a: Instant, b: Instant) = Fmt.localDay(a) != Fmt.localDay(b)
+
 /**
  * Plan → "Plan in sections" (SectionPlanView on iOS, #144): places in order, a way to travel between each two
- * and a stay at the places in between (or a set time to leave them). Sections are searched one after the other,
- * each from when the one in front arrives plus the stay; "Show route" opens them together as one route.
- * Dec 2026 (iOS polish): the journey at a glance on top, the itinerary on one stroke with the times at each place,
- * the way to travel as ink chips, and each section says what it waits for. [vias]: the Plan form's stops in between,
- * which become places with their stays ("Plan each part separately").
+ * and a stay at the places in between (or a set time to leave them, or a night there). Sections are searched one after
+ * the other ([SectionPlanModel]); "Show route" opens them together as one route.
+ *
+ * Dec 2026, a full section planner (iOS SectionPlanView, SectionPlanStopViews, SectionPlanSectionViews): the journey at a
+ * glance on top with days, the fare and what does not work; "Depart" with the day and time; "Be there by" at any place
+ * with the conflict and its fix; nights on the way with day headers; options per section; "Keep this connection";
+ * the time to change at each place; earlier and later departures; a place inserted between any two; "Change at…";
+ * the way back; and the last plans kept as drafts ("Your section plans" while nothing is laid out yet).
+ * [vias]: the Plan form's stops in between, which become places with their stays; an "Arrive by" search ([arriveBy])
+ * becomes "Be there by" at the destination.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: List<SavedPlace>, vias: List<PlanVia> = emptyList(),
-                      onBack: () -> Unit, onOpen: (Itinerary) -> Unit) {
+                      time: Instant? = null, arriveBy: Boolean = false, onBack: () -> Unit, onOpen: (Itinerary) -> Unit) {
     val ink = LocalInk.current
-    val stops = remember {
-        mutableStateListOf<PlanStop>().apply {
-            add(PlanStop(from))
-            vias.forEach { v -> add(PlanStop(Endpoint.At(v.name, v.point ?: return@forEach), stay = v.stayMinutes)) }
-            add(PlanStop(to))
-        }
+    val context = LocalContext.current
+    val drafts = remember { SectionPlanDrafts(context.filesDir) }
+    val draftList by drafts.drafts.collectAsState()
+    val search: SectionSearch = remember(vm) { val s: SectionSearch = { q -> vm.sectionSearch(q) }; s }
+    var model by remember {
+        val now = Instant.now()
+        mutableStateOf(SectionPlanModel.fromPlan(from, vias, to, date = if (arriveBy) now else time ?: now,
+            arriveBy = if (arriveBy) time else null, now = now, search = search))
     }
-    val sections = remember { mutableStateListOf<PlanSection>().apply { repeat(stops.size - 1) { add(PlanSection()) } } }
-    var revision by remember { mutableIntStateOf(0) }
     var picking by remember { mutableStateOf<Int?>(null) }
-    var leaveFor by remember { mutableStateOf<Int?>(null) }
-    val start = remember { vm.state.value.time ?: Instant.now() }
+    var choosing by remember { mutableStateOf<Int?>(null) }
+    var pickingTime by remember { mutableStateOf<TimeTarget?>(null) }
+    var retry by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
 
-    /** Every section from `index` on is searched again. */
-    fun invalidate(index: Int) {
-        for (i in sections.indices) if (i >= index) sections[i] = sections[i].copy(state = SectionState.IDLE, options = emptyList(), chosen = 0)
-        revision++
-    }
-    fun earliest(i: Int): Instant? = SectionPlan.earliest(i, start, sections.getOrNull(i - 1)?.route?.endTime, stops[i].stay, stops[i].leaveAt)
+    /** "Current location" only when a place is it (asking for a fix can take a while). */
+    suspend fun current(): LatLon? = if (model.stops.any { it.place == Endpoint.Here }) vm.currentPoint() else null
 
-    LaunchedEffect(revision) {
-        for (i in sections.indices) {
-            if (sections[i].state == SectionState.FOUND) continue
-            val a = stops[i].place ?: return@LaunchedEffect
-            val b = stops[i + 1].place ?: return@LaunchedEffect
-            val time = earliest(i) ?: return@LaunchedEffect
-            sections[i] = sections[i].copy(state = SectionState.LOADING)
-            val found = try { vm.sectionRoutes(a, b, time, sections[i].mode) }
-                catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
-            if (found == null) { sections[i] = sections[i].copy(state = SectionState.FAILED); return@LaunchedEffect }
-            sections[i] = sections[i].copy(options = found, chosen = 0, state = if (found.isEmpty()) SectionState.EMPTY else SectionState.FOUND)
-            if (found.isEmpty()) return@LaunchedEffect
-        }
+    LaunchedEffect(model, model.revision, model.isComplete, retry) {
+        if (model.isComplete) model.plan(current())
     }
+    // Kept as a draft while it is more than Plan itself does (SectionPlanModel.isWorthKeeping).
+    LaunchedEffect(model, model.revision) { if (model.isWorthKeeping) drafts.save(model.draft()) }
+    val latest by rememberUpdatedState(model)
+    DisposableEffect(Unit) { onDispose { if (latest.isWorthKeeping) drafts.save(latest.draft()) } }
 
     picking?.let { index ->
-        PlaceSearch(vm, allowHere = index == 0, onBack = { picking = null }, saved = saved) { e ->
-            stops[index] = stops[index].copy(place = e)
+        PlaceSearch(vm, allowHere = true, onBack = { picking = null }, saved = saved, chooseOnMap = true) { e ->
+            model.setPlace(e, index)
             picking = null
-            invalidate(maxOf(0, index - 1))
+        }
+        return
+    }
+    choosing?.let { index ->
+        SectionChoiceScreen(model, index, onBack = { choosing = null }) { dir ->
+            scope.launch { model.loadMore(dir, index, current()) }
         }
         return
     }
     BackHandler(onBack = onBack)
-    val chosen = sections.mapNotNull { it.route }
-    val whole = if (chosen.size == sections.size) SectionPlan.chain(chosen) else null
-    val summary = if (whole != null) SectionPlan.summary(chosen) else null
+    val route = model.route
 
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
-                Text(L10n.t("Plan in sections"), fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
-            }
-        }
-        // The whole journey first: what the sections add up to, or what is still missing.
-        item("journey") {
-            Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    when {
-                        whole != null && summary != null -> {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(Fmt.time(summary.start, whole.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(summary.end, whole.legs.lastOrNull()?.to?.tz),
-                                    fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f))
-                                Text(Fmt.duration(summary.durationSeconds.toInt()), fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                            }
-                            RouteStrip(whole, showsTime = true)
-                            Text(listOfNotNull(
-                                if (summary.changes == 0) L10n.t("Direct") else if (summary.changes == 1) L10n.t("1 change") else L10n.f("%lld changes", summary.changes),
-                                if (summary.stayedSeconds >= 60) L10n.f("%@ at stops", Fmt.duration(summary.stayedSeconds.toInt())) else null,
-                            ).joinToString("  ·  "), color = ink.muted, fontSize = 13.sp)
-                            Button(onClick = { onOpen(whole) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(14.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-                                Text(L10n.t("Show route"), fontWeight = FontWeight.SemiBold)
-                            }
-                        }
-                        stops.any { it.place == null } -> Text(L10n.t("Choose a place for each stop."), color = ink.muted, fontSize = 14.sp)
-                        sections.any { it.state == SectionState.LOADING } -> CircularProgressIndicator(color = ink.ink, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-                        else -> sections.indexOfFirst { it.state == SectionState.FAILED || it.state == SectionState.EMPTY }.takeIf { it >= 0 }?.let { i ->
-                            Text(L10n.f("Section %lld has no way yet.", i + 1), color = ink.delay, fontSize = 14.sp)
-                        } ?: CircularProgressIndicator(color = ink.ink, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
+                    Text(L10n.t("Plan in sections"), fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
+                    IconButton(onClick = { model.reverse() }, enabled = model.stops.any { it.place != null }) {
+                        Icon(Icons.Filled.SwapVert, L10n.t("Reverse journey"))
                     }
                 }
             }
-        }
-        // The itinerary on one stroke (iOS JourneyRail): each place with its times there, each section with its way.
-        item("itinerary") {
-            Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                Column(Modifier.padding(vertical = 6.dp)) {
-                    stops.indices.forEach { i ->
-                        val mark = when (i) { 0 -> RailMark.START; stops.size - 1 -> RailMark.END; else -> RailMark.VIA }
-                        JourneyRailRow(mark) {
-                            StopRow(i, stops.size, stops[i],
-                                arrival = sections.getOrNull(i - 1)?.route?.endTime, departure = sections.getOrNull(i)?.route?.startTime,
-                                onPick = { picking = i },
-                                onRemove = { stops.removeAt(i); sections.removeAt(i); invalidate(maxOf(0, i - 1)) },
-                                onStay = { m -> stops[i] = stops[i].copy(stay = m, leaveAt = null); invalidate(i) },
-                                onLeaveAt = { leaveFor = i },
-                                onClearLeaveAt = { stops[i] = stops[i].copy(leaveAt = null); invalidate(i) })
-                        }
-                        if (i < sections.size) JourneyRailRow(RailMark.LINE) {
-                            val waiting = when {
-                                sections[i].state != SectionState.IDLE -> null
-                                stops[i].place == null || stops[i + 1].place == null -> L10n.t("Choose a place for each stop.")
-                                i > 0 && sections[i - 1].state != SectionState.FOUND -> L10n.t("Waiting for the section before.")
-                                else -> null
-                            }
-                            SectionCard(sections[i], waiting, onMode = { m -> if (sections[i].mode != m) { sections[i] = sections[i].copy(mode = m); invalidate(i) } },
-                                onChoose = { o -> sections[i] = sections[i].copy(chosen = o); invalidate(i + 1) },
-                                onRetry = { invalidate(i) })
-                        }
-                    }
-                    if (stops.size < SectionPlan.MAX_STOPS) {
-                        Surface(onClick = {
-                            stops.add(stops.size - 1, PlanStop(null))
-                            sections.add(sections.size - 1, PlanSection(mode = sections.last().mode))
-                            invalidate(maxOf(0, sections.size - 2))
-                        }, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
-                            modifier = Modifier.padding(start = 30.dp, top = 6.dp, bottom = 8.dp).heightIn(min = 34.dp)) {
-                            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Filled.Add, null, Modifier.size(16.dp))
-                                Text(" " + L10n.t("Add a stop in between"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                            }
+            // Nothing laid out yet: the plans from before, to open again.
+            if (model.isBlank && draftList.isNotEmpty()) item("drafts") {
+                DraftsCard(draftList, onOpen = { d -> model = SectionPlanModel.restore(d, search = search) }, onDelete = { d -> drafts.remove(d.id) })
+            }
+            // The whole journey first: what the sections add up to, or what is still missing.
+            item("journey") { SectionBox { JourneyCard(model) } }
+            item("depart") {
+                SectionBox {
+                    Text(L10n.t("Depart"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        SectionChip(Icons.Filled.Schedule, Fmt.dayLabel(model.date) + ", " + Fmt.time(model.date), L10n.t("Depart at")) { pickingTime = TimeTarget.Depart }
+                        Spacer(Modifier.weight(1f))
+                        TextButton(onClick = { model.leavesNow = true; model.setDate(Instant.now()) }, enabled = !model.leavesNow) {
+                            Icon(Icons.Filled.Update, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp))
+                            Text(L10n.t("Now"), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
                 }
             }
-            Text(L10n.t("Each section starts when the one before has arrived, plus the time you stay."), color = ink.muted, fontSize = 13.sp,
-                modifier = Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
+            // The itinerary on one stroke (iOS JourneyRail): each place with its times and what belongs to it, each
+            // section with its way.
+            item("itinerary") {
+                Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+                    Column(Modifier.padding(vertical = 6.dp)) {
+                        val stops = model.stops
+                        stops.indices.forEach { i ->
+                            val last = i == stops.size - 1
+                            if (i == 0) model.newDay(0)?.let { day -> Box(Modifier.padding(start = 30.dp)) { SectionDayHeader(day) } }
+                            JourneyRailRow(if (i == 0) RailMark.START else if (last) RailMark.END else RailMark.VIA) {
+                                StopRow(model, i, onPick = { picking = i }, onLeaveAt = { pickingTime = TimeTarget.LeaveAt(i) })
+                            }
+                            if (last) Box(Modifier.padding(start = 30.dp)) { StopDetails(model, i, onTime = { pickingTime = it }) }
+                            else JourneyRailRow(RailMark.LINE) { StopDetails(model, i, onTime = { pickingTime = it }) }
+                            if (i < model.sections.size) {
+                                if (i > 0) model.newDay(i)?.let { day -> JourneyRailRow(RailMark.LINE) { SectionDayHeader(day) } }
+                                JourneyRailRow(RailMark.LINE) {
+                                    SectionCard(model, i, onChoose = { choosing = i }, onRetry = { retry++ },
+                                        onInsert = { model.insertStop(i + 1); picking = i + 1 })
+                                }
+                            }
+                        }
+                        if (model.canAddStop) {
+                            Surface(onClick = { model.addStop(); picking = model.stops.size - 2 }, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
+                                modifier = Modifier.padding(start = 30.dp, top = 6.dp, bottom = 8.dp).heightIn(min = 34.dp)) {
+                                Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Filled.Add, null, Modifier.size(16.dp))
+                                    Text(" " + L10n.t("Add a stop in between"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                        }
+                    }
+                }
+                Text(L10n.t("Each section starts when the one before has arrived, plus the time you stay."), color = ink.muted, fontSize = 13.sp,
+                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
+            }
+        }
+        // "Show route" with the times, at the bottom while the journey is complete.
+        if (route != null) {
+            Button(onClick = { onOpen(route) }, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 52.dp),
+                shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
+                Text(Fmt.time(route.startTime, route.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(route.endTime, route.legs.lastOrNull()?.to?.tz),
+                    fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                Text(L10n.t("Show route"), fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.width(6.dp))
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(18.dp))
+            }
         }
     }
 
-    leaveFor?.let { i ->
-        val zone = ZoneId.systemDefault()
-        val shown = (stops.getOrNull(i)?.leaveAt ?: earliest(i) ?: start).atZone(zone)
-        val tp = rememberTimePickerState(shown.hour, shown.minute, is24Hour = Fmt.timePattern.startsWith("H"))
-        AlertDialog(onDismissRequest = { leaveFor = null },
+    pickingTime?.let { target ->
+        val shown: Instant = when (target) {
+            TimeTarget.Depart -> model.date
+            is TimeTarget.LeaveAt -> model.stops.getOrNull(target.index)?.let { s -> s.leaveAt ?: model.earliest(target.index) } ?: model.date
+            is TimeTarget.ArriveBy -> model.stops.getOrNull(target.index)?.arriveBy ?: model.suggestedArriveBy(target.index)
+        }
+        val overnight = target is TimeTarget.LeaveAt && model.stops.getOrNull(target.index)?.overnight == true
+        val withDay = when (target) {
+            TimeTarget.Depart -> true
+            is TimeTarget.LeaveAt -> overnight
+            is TimeTarget.ArriveBy -> otherDay(model.date, shown) || (model.summary?.days ?: 1) > 1
+        }
+        SectionDateTimeDialog(shown, withDay, onDismiss = { pickingTime = null }) { picked ->
+            pickingTime = null
+            when (target) {
+                TimeTarget.Depart -> model.setDate(picked)
+                is TimeTarget.LeaveAt -> {
+                    // A time alone before the journey starts is meant for the next day.
+                    val t = if (!withDay && picked.isBefore(model.date)) picked.plusSeconds(86_400) else picked
+                    model.setLeaveAt(t, target.index)
+                }
+                is TimeTarget.ArriveBy -> model.setArriveBy(if (!withDay && picked.isBefore(model.date)) picked.plusSeconds(86_400) else picked, target.index)
+            }
+        }
+    }
+}
+
+/** A card of the screen: white matte on the ground, 16 dp inside. */
+@Composable
+private fun SectionBox(content: @Composable () -> Unit) {
+    val ink = LocalInk.current
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
+    }
+}
+
+/** Picks a time ([withDay]: the day first, then the time) starting from [initial]; the date stays when only the time is picked. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SectionDateTimeDialog(initial: Instant, withDay: Boolean, onDismiss: () -> Unit, onPick: (Instant) -> Unit) {
+    val zone = ZoneId.systemDefault()
+    val start = initial.atZone(zone)
+    var day by remember { mutableStateOf(if (withDay) null else start.toLocalDate()) }
+    val chosenDay = day
+    if (chosenDay == null) {
+        // The Material date picker counts days as UTC midnight.
+        val ds = rememberDatePickerState(initialSelectedDateMillis = start.toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+        DatePickerDialog(onDismissRequest = onDismiss,
             confirmButton = { TextButton(onClick = {
-                var t = shown.withHour(tp.hour).withMinute(tp.minute).withSecond(0).withNano(0).toInstant()
-                // A time before the day's start is meant for the next day (an overnight journey).
-                if (t.isBefore(start)) t = t.plusSeconds(86_400)
-                if (i in stops.indices) { stops[i] = stops[i].copy(leaveAt = t); invalidate(i) }
-                leaveFor = null
+                day = ds.selectedDateMillis?.let { ms -> Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate() } ?: start.toLocalDate()
             }) { Text(L10n.t("OK")) } },
-            dismissButton = { TextButton(onClick = { leaveFor = null }) { Text(L10n.t("Cancel")) } },
-            title = { Text(L10n.t("Set a departure time")) },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(L10n.t("Cancel")) } }) {
+            DatePicker(ds)
+        }
+    } else {
+        val tp = rememberTimePickerState(start.hour, start.minute, is24Hour = Fmt.timePattern.startsWith("H"))
+        AlertDialog(onDismissRequest = onDismiss,
+            confirmButton = { TextButton(onClick = { onPick(chosenDay.atTime(LocalTime.of(tp.hour, tp.minute)).atZone(zone).toInstant()) }) { Text(L10n.t("OK")) } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(L10n.t("Cancel")) } },
             text = { TimePicker(tp) })
     }
 }
 
-/** A place: its name (tap: another one) and the times there; places in between also their stay or set departure. */
+/** "Your section plans": the last few, newest first; a tap opens one, holding it offers to delete it. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun StopRow(index: Int, count: Int, stop: PlanStop, arrival: Instant?, departure: Instant?, onPick: () -> Unit, onRemove: () -> Unit,
-                    onStay: (Int) -> Unit, onLeaveAt: () -> Unit, onClearLeaveAt: () -> Unit) {
+private fun DraftsCard(list: List<SectionPlanDraft>, onOpen: (SectionPlanDraft) -> Unit, onDelete: (SectionPlanDraft) -> Unit) {
     val ink = LocalInk.current
-    val between = index in 1 until count - 1
-    val times = when {
-        arrival != null && departure != null -> Fmt.time(arrival) + " → " + Fmt.time(departure)
-        arrival != null -> L10n.f("Arrive %@", Fmt.time(arrival))
-        departure != null -> L10n.f("Leave at %@", Fmt.time(departure))
-        else -> null
-    }
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).clickable(onClick = onPick).padding(vertical = 10.dp)) {
-            Text(stop.place?.title ?: L10n.t(if (between) "Where do you stop?" else "Where to?"), fontWeight = FontWeight.SemiBold,
-                color = if (stop.place == null) ink.muted else ink.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            times?.let { Text(it, color = ink.muted, fontSize = 13.sp, maxLines = 1) }
-        }
-        if (between) {
-            var open by remember { mutableStateOf(false) }
+    SectionBox {
+        Text(L10n.t("Your section plans"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+        list.forEach { d ->
+            var menu by remember(d.id) { mutableStateOf(false) }
             Box {
-                val leave = stop.leaveAt
-                Surface(onClick = { open = true }, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
-                    modifier = Modifier.semantics { contentDescription = if (leave != null) L10n.f("Leave at %@", Fmt.time(leave)) else L10n.f("Stay: %@", Fmt.duration(stop.stay * 60)) }) {
-                    Row(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(if (leave != null) Icons.Filled.Schedule else Icons.Filled.HourglassEmpty, null, Modifier.size(13.dp))
-                        Text(" " + when {
-                            leave != null -> Fmt.time(leave)
-                            stop.stay == 0 -> L10n.t("No stay")
-                            else -> Fmt.duration(stop.stay * 60)
-                        }, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    }
+                Column(Modifier.fillMaxWidth().heightIn(min = 44.dp).combinedClickable(onClick = { onOpen(d) }, onLongClick = { menu = true }).padding(vertical = 4.dp)) {
+                    Text(d.title, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(Fmt.dayLabel(d.savedAt) + ", " + Fmt.time(d.savedAt), color = ink.muted, fontSize = 13.sp, maxLines = 1)
                 }
-                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                    SectionPlan.STAYS.forEach { m ->
-                        DropdownMenuItem(text = { Text(if (m == 0) L10n.t("No stay") else Fmt.duration(m * 60)) }, onClick = { open = false; onStay(m) })
-                    }
-                    HorizontalDivider(color = ink.hairline)
-                    DropdownMenuItem(text = { Text(L10n.t("Set a departure time")) }, onClick = { open = false; onLeaveAt() })
-                    if (leave != null) DropdownMenuItem(text = { Text(L10n.t("Stay after arriving")) }, onClick = { open = false; onClearLeaveAt() })
-                    DropdownMenuItem(text = { Text(L10n.t("Remove stop"), color = ink.danger) }, onClick = { open = false; onRemove() })
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text(L10n.t("Delete"), color = ink.danger) }, onClick = { menu = false; onDelete(d) })
                 }
             }
         }
     }
 }
 
-/** The way between two places: how to travel as four ink chips, then the ways found (tap: take another), or what
- *  the section waits for. */
+/** Times and duration, every line on one strip, the changes, the time at the stops, the days and the fare; what does
+ *  not work (too late somewhere, a kept connection missed); while the sections are still being found, what is missing
+ *  or that it is planning. */
 @Composable
-private fun SectionCard(section: PlanSection, waiting: String?, onMode: (SectionMode) -> Unit, onChoose: (Int) -> Unit, onRetry: () -> Unit) {
+private fun JourneyCard(model: SectionPlanModel) {
     val ink = LocalInk.current
-    Column(Modifier.fillMaxWidth().padding(end = 12.dp, top = 4.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SectionMode.entries.forEach { m ->
-                val on = section.mode == m
-                Surface(onClick = { onMode(m) }, shape = RoundedCornerShape(50), color = if (on) ink.ink else ink.fill,
-                    contentColor = if (on) ink.onInk else ink.ink, modifier = Modifier.semantics { contentDescription = m.title }) {
-                    Icon(m.icon(), null, Modifier.padding(horizontal = 14.dp, vertical = 8.dp).size(18.dp))
+    val route = model.route
+    val summary = model.summary
+    when {
+        route != null && summary != null -> {
+            if (summary.days > 1) Text(Fmt.dayLabel(summary.start, route.legs.firstOrNull()?.from?.tz) + " – " + Fmt.dayLabel(summary.end, route.legs.lastOrNull()?.to?.tz) +
+                " · " + L10n.f("%lld days", summary.days), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(Fmt.time(summary.start, route.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(summary.end, route.legs.lastOrNull()?.to?.tz),
+                    fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                summary.price?.let { p ->
+                    Text("≈ " + p.formattedAmount, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                        modifier = Modifier.padding(end = 8.dp).semantics { contentDescription = L10n.f("Fare estimate: %@", p.formattedAmount) })
+                }
+                Text(Fmt.duration(summary.durationSeconds.toInt()), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            }
+            RouteStrip(route, showsTime = true)
+            Text(listOfNotNull(
+                if (summary.changes == 0) L10n.t("Direct") else if (summary.changes == 1) L10n.t("1 change") else L10n.f("%lld changes", summary.changes),
+                if (summary.stayedSeconds >= 60) L10n.f("%@ at stops", Fmt.duration(summary.stayedSeconds.toInt())) else null,
+            ).joinToString("  ·  "), color = ink.muted, fontSize = 13.sp)
+            // What does not work, one line each (the fix is at the place itself).
+            model.lateStops.forEach { i -> SectionWarn(L10n.f("Too late at %@", model.stops.getOrNull(i)?.place?.title ?: "")) }
+            model.missedSections.forEach { i -> SectionWarn(L10n.f("Section %lld: the kept connection can no longer be reached.", i + 1)) }
+        }
+        !model.isComplete -> Text(L10n.t("Choose a place for each stop."), color = ink.muted, fontSize = 14.sp)
+        model.isLoading -> Row(verticalAlignment = Alignment.CenterVertically) {
+            CircularProgressIndicator(color = ink.ink, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+            Text("  " + L10n.t("Plan in sections"), color = ink.muted, fontSize = 14.sp)
+        }
+        model.missedSections.isNotEmpty() -> SectionWarn(L10n.f("Section %lld: the kept connection can no longer be reached.", model.missedSections.first() + 1))
+        else -> model.sections.indexOfFirst { it.state == SectionState.FAILED || it.state == SectionState.EMPTY }.takeIf { it >= 0 }?.let { i ->
+            SectionWarn(L10n.f("Section %lld has no way yet.", i + 1))
+        } ?: CircularProgressIndicator(color = ink.ink, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+    }
+}
+
+/** A warning line in the delay colour. */
+@Composable
+private fun SectionWarn(text: String) {
+    val ink = LocalInk.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Filled.Warning, null, Modifier.size(15.dp), tint = ink.delay)
+        Text(" $text", color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** "Sat, 6 Dec" above the part of a journey over several days that starts that day. */
+@Composable
+private fun SectionDayHeader(day: Instant) {
+    Text(Fmt.dayLabel(day), color = LocalInk.current.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp).semantics { heading() })
+}
+
+/** A small ink capsule with a symbol and a word (stay, night, a time, "Be there by"), 44 dp tall to tap. */
+@Composable
+private fun SectionChip(icon: ImageVector, text: String, description: String? = null, onClick: () -> Unit) {
+    val ink = LocalInk.current
+    Box(Modifier.heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
+        Surface(onClick = onClick, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
+            modifier = if (description != null) Modifier.semantics { contentDescription = "$description, $text" } else Modifier) {
+            Row(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, null, Modifier.size(13.dp))
+                Text(" $text", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** The small x next to a time that takes it away again. */
+@Composable
+private fun SectionClearButton(label: String, onClick: () -> Unit) {
+    val ink = LocalInk.current
+    IconButton(onClick = onClick, modifier = Modifier.size(width = 36.dp, height = 44.dp)) {
+        Surface(shape = CircleShape, color = ink.fill, contentColor = ink.muted) { Icon(Icons.Filled.Close, label, Modifier.padding(6.dp).size(14.dp)) }
+    }
+}
+
+/** "10:13 → 10:40" at a place in between, "Leave at 10:03" at the start, "Arrive 10:55" at the end; leaving on another
+ *  day (after a night): "18:05 → Sat, 6 Dec, 09:12". */
+private fun timesLine(arrival: Instant?, departure: Instant?): String? = when {
+    arrival != null && departure != null ->
+        if (otherDay(arrival, departure)) Fmt.time(arrival) + " → " + Fmt.dayLabel(departure) + ", " + Fmt.time(departure)
+        else Fmt.time(arrival) + " → " + Fmt.time(departure)
+    arrival != null -> L10n.f("Arrive %@", Fmt.time(arrival))
+    departure != null -> L10n.f("Leave at %@", Fmt.time(departure))
+    else -> null
+}
+
+/** A place: its name (tap: another one; hold: move it up or down) and the times there; places in between also how
+ *  long you stay (or the time you leave, or a night there) in a compact menu; the destination offers "Be there by". */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun StopRow(model: SectionPlanModel, index: Int, onPick: () -> Unit, onLeaveAt: () -> Unit) {
+    val ink = LocalInk.current
+    val stops = model.stops
+    val stop = stops[index]
+    val between = index in 1 until stops.size - 1
+    val arrival = if (index > 0) model.sections.getOrNull(index - 1)?.route?.endTime else null
+    val departure = model.sections.getOrNull(index)?.route?.startTime
+    var moveMenu by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) {
+            Column(Modifier.fillMaxWidth().combinedClickable(onClick = onPick, onLongClick = { if (stops.size > 2) moveMenu = true }).padding(vertical = 10.dp)) {
+                Text(stop.place?.title ?: L10n.t(if (between) "Where do you stop?" else "Where to?"), fontWeight = FontWeight.SemiBold,
+                    color = if (stop.place == null) ink.muted else ink.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                timesLine(arrival, departure)?.let { Text(it, color = ink.muted, fontSize = 13.sp, maxLines = 1) }
+            }
+            // Instead of dragging (iOS): one position up or down.
+            DropdownMenu(expanded = moveMenu, onDismissRequest = { moveMenu = false }) {
+                if (index > 0) DropdownMenuItem(text = { Text(L10n.t("Move up")) }, leadingIcon = { Icon(Icons.Filled.KeyboardArrowUp, null) },
+                    onClick = { moveMenu = false; model.moveStop(index, -1) })
+                if (index < stops.size - 1) DropdownMenuItem(text = { Text(L10n.t("Move down")) }, leadingIcon = { Icon(Icons.Filled.KeyboardArrowDown, null) },
+                    onClick = { moveMenu = false; model.moveStop(index, 1) })
+            }
+        }
+        val leave = stop.leaveAt
+        if (between && leave != null && !stop.overnight) {
+            SectionChip(Icons.Filled.Schedule, Fmt.time(leave), L10n.t("Depart at"), onLeaveAt)
+            SectionClearButton(L10n.t("Stay after arriving")) { model.setLeaveAt(null, index) }
+        } else if (between) {
+            var open by remember { mutableStateOf(false) }
+            Box {
+                if (stop.overnight) SectionChip(Icons.Filled.NightsStay, L10n.t("Overnight"), L10n.t("Stay overnight")) { open = true }
+                else SectionChip(Icons.Filled.HourglassEmpty, if (stop.stay == 0) L10n.t("No stay") else Fmt.duration(stop.stay * 60),
+                    L10n.f("Stay: %@", Fmt.duration(stop.stay * 60))) { open = true }
+                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    SectionPlan.STAYS.forEach { m ->
+                        DropdownMenuItem(text = { Text(if (m == 0) L10n.t("No stay") else Fmt.duration(m * 60)) },
+                            trailingIcon = { if (!stop.overnight && stop.stay == m) Icon(Icons.Filled.Check, L10n.t("Selected")) },
+                            onClick = { open = false; model.setStay(m, index) })
+                    }
+                    HorizontalDivider(color = LocalInk.current.hairline)
+                    DropdownMenuItem(text = { Text(L10n.t("Set a departure time")) }, leadingIcon = { Icon(Icons.Filled.Schedule, null) }, onClick = {
+                        open = false
+                        // From when the section in front arrives (or the stay after it), rounded to the next 5 minutes.
+                        val base = model.earliest(index) ?: model.date
+                        model.setOvernight(false, index)
+                        model.setLeaveAt(Instant.ofEpochSecond(Math.floorDiv(base.epochSecond + 299, 300L) * 300), index)
+                    })
+                    DropdownMenuItem(text = { Text(L10n.t("Stay overnight")) }, leadingIcon = { Icon(Icons.Filled.NightsStay, null) },
+                        trailingIcon = { if (stop.overnight) Icon(Icons.Filled.Check, L10n.t("Selected")) },
+                        onClick = { open = false; model.setOvernight(!stop.overnight, index) })
+                    if (stop.arriveBy == null) DropdownMenuItem(text = { Text(L10n.t("Be there by")) }, leadingIcon = { Icon(Icons.Filled.Flag, null) },
+                        onClick = { open = false; model.setArriveBy(model.suggestedArriveBy(index), index) })
+                    HorizontalDivider(color = LocalInk.current.hairline)
+                    DropdownMenuItem(text = { Text(L10n.t("Remove stop"), color = ink.danger) }, onClick = { open = false; model.removeStop(index) })
+                }
+            }
+        } else if (index > 0 && stop.arriveBy == null) {
+            // The destination: "Be there by" (a meeting, a train to catch elsewhere).
+            SectionChip(Icons.Filled.Flag, L10n.t("Be there by")) { model.setArriveBy(model.suggestedArriveBy(index), index) }
+        }
+    }
+}
+
+/** Under a place, on the stroke: when to go on after a night there, "Be there by" with its time, what is late and how
+ *  to fix it, and the time to change. */
+@Composable
+private fun StopDetails(model: SectionPlanModel, index: Int, onTime: (TimeTarget) -> Unit) {
+    val ink = LocalInk.current
+    val stop = model.stops[index]
+    val between = index in 1 until model.stops.size - 1
+    Column(Modifier.fillMaxWidth().padding(end = 8.dp, bottom = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        if (stop.overnight && between) {
+            val on = stop.leaveAt ?: model.earliest(index)
+                ?: SectionPlan.nextMorning(model.sections.getOrNull(index - 1)?.route?.endTime ?: model.date, model.zone)
+            SectionDetailRow(Icons.Filled.NightsStay, L10n.t("Overnight")) {
+                SectionChip(Icons.Filled.Schedule, Fmt.dayLabel(on) + ", " + Fmt.time(on), L10n.t("Depart at")) { onTime(TimeTarget.LeaveAt(index)) }
+                SectionClearButton(L10n.t("Stay after arriving")) { model.setOvernight(false, index) }
+            }
+        }
+        val deadline = stop.arriveBy
+        if (deadline != null && index > 0) {
+            val withDay = otherDay(model.date, deadline) || (model.summary?.days ?: 1) > 1
+            SectionDetailRow(Icons.Filled.Flag, L10n.t("Be there by")) {
+                SectionChip(Icons.Filled.Schedule, if (withDay) Fmt.dayLabel(deadline) + ", " + Fmt.time(deadline) else Fmt.time(deadline), L10n.t("Be there by")) {
+                    onTime(TimeTarget.ArriveBy(index))
+                }
+                SectionClearButton(L10n.t("Remove arrival time")) { model.setArriveBy(null, index) }
+            }
+        }
+        val late = model.lateness(index)
+        val arrival = model.sections.getOrNull(index - 1)?.route?.endTime
+        if (late != null && arrival != null) {
+            SectionWarn(L10n.f("Arrives %@, %@ too late", Fmt.time(arrival), Fmt.duration(late)))
+            val fix = model.fix(index)
+            if (fix != null) {
+                val title = when (fix) {
+                    is SectionPlanModel.Fix.StartEarlier -> L10n.f("Leave at %@", Fmt.time(fix.time))
+                    is SectionPlanModel.Fix.LeaveEarlier -> L10n.f("Leave %@ at %@", model.stops.getOrNull(fix.stop)?.place?.title ?: "", Fmt.time(fix.time))
+                }
+                Surface(onClick = { model.apply(fix) }, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
+                    modifier = Modifier.padding(vertical = 4.dp).heightIn(min = 36.dp)) {
+                    Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) { Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+                }
+            } else {
+                Text(L10n.t("Not possible in time from here. Start earlier or stay shorter."), color = ink.muted, fontSize = 13.sp)
+            }
+        }
+        val change = if (!stop.overnight) model.change(index) else null
+        if (change != null) {
+            val time = Fmt.duration(maxOf(0, change.buffer))
+            if (change.isTight) SectionWarn(L10n.f("Only %@ to change", time))
+            else {
+                val changing = stop.stay == 0 && stop.leaveAt == null
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
+                    Icon(if (changing) Icons.Filled.SwapHoriz else Icons.Filled.HourglassEmpty, null, Modifier.size(15.dp), tint = ink.muted)
+                    Text(" " + if (changing) L10n.f("%@ to change", time) else L10n.f("%@ here", time), color = ink.muted, fontSize = 13.sp)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SectionDetailRow(icon: ImageVector, label: String, trailing: @Composable () -> Unit) {
+    val ink = LocalInk.current
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(15.dp), tint = ink.muted)
+        Text(" $label", color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f))
+        trailing()
+    }
+}
+
+/** The way between two places: how to travel as four ink chips, this section's own options and a "+" for a place in
+ *  between; then the way found (tap: another departure), "Keep this connection" and "Change at…", or what the section
+ *  waits for. */
+@Composable
+private fun SectionCard(model: SectionPlanModel, index: Int, onChoose: () -> Unit, onRetry: () -> Unit, onInsert: () -> Unit) {
+    val ink = LocalInk.current
+    val section = model.sections[index]
+    val ticket = model.anchor?.index == index
+    Column(Modifier.fillMaxWidth().padding(end = 12.dp, top = 4.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            SectionMode.entries.forEach { m ->
+                val on = section.mode == m
+                Surface(onClick = { model.setMode(m, index) }, enabled = !ticket || m == SectionMode.TRANSIT, shape = RoundedCornerShape(50),
+                    color = if (on) ink.ink else ink.fill, contentColor = if (on) ink.onInk else ink.ink,
+                    modifier = Modifier.semantics { contentDescription = m.title }) {
+                    Icon(m.icon(), null, Modifier.padding(horizontal = 12.dp, vertical = 8.dp).size(18.dp))
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            if (section.mode == SectionMode.TRANSIT) OptionsMenu(model, index)
+            if (model.canAddStop) IconButton(onClick = onInsert, modifier = Modifier.size(width = 36.dp, height = 44.dp)) {
+                Surface(shape = CircleShape, color = ink.fill, contentColor = ink.ink) { Icon(Icons.Filled.Add, L10n.t("Add a stop here"), Modifier.padding(7.dp).size(16.dp)) }
+            }
+        }
+        if (section.mode == SectionMode.TRANSIT) section.searchOptions.summary?.let { s ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Tune, null, Modifier.size(14.dp), tint = ink.muted)
+                Text(" $s", color = ink.muted, fontSize = 13.sp, maxLines = 2)
+            }
+        }
         when (section.state) {
-            SectionState.LOADING -> CircularProgressIndicator(color = ink.ink, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+            SectionState.LOADING -> Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(color = ink.ink, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                Text("  " + section.mode.title, color = ink.muted, fontSize = 13.sp)
+            }
             SectionState.FAILED -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(L10n.t("This section could not be loaded."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 TextButton(onClick = onRetry) { Text(L10n.t("Try again"), color = ink.ink) }
             }
             SectionState.EMPTY -> Text(L10n.t("No way found for this section. Try another way to travel or another time."), color = ink.delay, fontSize = 13.sp)
-            SectionState.FOUND -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                section.options.take(4).forEachIndexed { o, r ->
-                    val on = o == section.chosen
-                    Surface(Modifier.fillMaxWidth().clickable { onChoose(o) }, shape = RoundedCornerShape(12.dp), color = if (on) ink.fill else ink.surface,
-                        border = if (on) null else androidx.compose.foundation.BorderStroke(1.dp, ink.hairline)) {
-                        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row {
-                                Text(Fmt.time(r.startTime, r.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(r.endTime, r.legs.lastOrNull()?.to?.tz),
-                                    fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f))
-                                Text(Fmt.duration(r.duration), color = ink.muted, fontSize = 13.sp)
+            SectionState.IDLE -> Text(when (model.waiting(index)) {
+                SectionPlanModel.Waiting.PLACE -> L10n.t("Choose a place for each stop.")
+                SectionPlanModel.Waiting.SECTION_BEFORE -> L10n.t("Waiting for the section before.")
+                null -> section.mode.title
+            }, color = ink.muted, fontSize = 13.sp)
+            SectionState.FOUND -> section.route?.let { r ->
+                Surface(onClick = onChoose, shape = RoundedCornerShape(14.dp), color = ink.fill,
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = L10n.t("Choose another departure") }) {
+                    Box(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) { SectionSummary(r, section.mode, canChoose = true, pinned = section.pinned) }
+                }
+                if (model.isMissed(index)) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { SectionWarn(L10n.t("This connection can no longer be reached.")) }
+                    TextButton(onClick = { model.planAgain(index) }) { Text(L10n.t("Plan again"), color = ink.ink, fontWeight = FontWeight.SemiBold) }
+                }
+                if (ticket) Text(L10n.t("The ride on your ticket"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (!ticket) TextButton(onClick = { model.setPinned(!section.pinned, index) }) {
+                        Icon(Icons.Filled.PushPin, null, Modifier.size(15.dp), tint = if (section.pinned) ink.ink else ink.muted)
+                        Text(" " + L10n.t(if (section.pinned) "Connection kept" else "Keep this connection"), color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    // Choose the change point yourself (#10): split the section at a stop of this way.
+                    val points = model.changePoints(index)
+                    if (points.isNotEmpty() && model.canAddStop) {
+                        var open by remember { mutableStateOf(false) }
+                        Box {
+                            TextButton(onClick = { open = true }) {
+                                Icon(Icons.AutoMirrored.Filled.CallSplit, null, Modifier.size(15.dp), tint = ink.ink)
+                                Text(" " + L10n.t("Change at…"), color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             }
-                            if (r.transitLegs.isNotEmpty()) RouteStrip(r, showsTime = false)
-                            else Text(section.mode.title, color = ink.muted, fontSize = 13.sp)
+                            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                                points.take(30).forEach { p -> DropdownMenuItem(text = { Text(p.name) }, onClick = { open = false; model.split(index, p) }) }
+                            }
                         }
                     }
                 }
             }
-            SectionState.IDLE -> Text(waiting ?: section.mode.title, color = ink.muted, fontSize = 13.sp)
         }
+    }
+}
+
+/** This section's own options (SectionOptions): without long-distance trains or buses, at most so many changes,
+ *  step-free, bike on board. The key is ink while anything is set. */
+@Composable
+private fun OptionsMenu(model: SectionPlanModel, index: Int) {
+    val ink = LocalInk.current
+    val o = model.sections[index].searchOptions
+    val on = !o.isDefault
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(width = 36.dp, height = 44.dp).semantics {
+            contentDescription = L10n.t("Options for this section") + (o.summary?.let { ", $it" } ?: "")
+        }) {
+            Surface(shape = CircleShape, color = if (on) ink.ink else ink.fill, contentColor = if (on) ink.onInk else ink.ink) {
+                Icon(Icons.Filled.Tune, null, Modifier.padding(7.dp).size(16.dp))
+            }
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            val toggles: List<Triple<String, Boolean, (Boolean) -> SectionOptions>> = listOf(
+                Triple("Without long-distance trains", o.noLongDistanceTrains) { v -> o.copy(noLongDistanceTrains = v) },
+                Triple("Without long-distance buses", o.noCoaches) { v -> o.copy(noCoaches = v) },
+                Triple("Step-free", o.stepFree) { v -> o.copy(stepFree = v) },
+                Triple("Bike on board", o.bikeAlong) { v -> o.copy(bikeAlong = v) },
+            )
+            toggles.forEachIndexed { i, (key, value, change) ->
+                if (i == 2) {
+                    // How many changes between the trains and the access (as in the route options).
+                    HorizontalDivider(color = ink.hairline)
+                    Text(L10n.t("Changes"), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                    RouteOptions.transferChoices.forEach { n ->
+                        DropdownMenuItem(text = { Text(RouteOptions.transferTitle(n)) },
+                            trailingIcon = { if (o.maxTransfers == n) Icon(Icons.Filled.Check, L10n.t("Selected")) },
+                            onClick = { model.setOptions(o.copy(maxTransfers = n), index) })
+                    }
+                    HorizontalDivider(color = ink.hairline)
+                }
+                DropdownMenuItem(text = { Text(L10n.t(key)) }, trailingIcon = { if (value) Icon(Icons.Filled.Check, L10n.t("Selected")) },
+                    onClick = { model.setOptions(change(!value), index) })
+            }
+            if (on) {
+                HorizontalDivider(color = ink.hairline)
+                DropdownMenuItem(text = { Text(L10n.t("Reset")) }, onClick = { open = false; model.setOptions(SectionOptions(), index) })
+            }
+        }
+    }
+}
+
+/** One section's way: times and duration on one line (never cut), the lines below and wrapping. */
+@Composable
+private fun SectionSummary(r: Itinerary, mode: SectionMode, canChoose: Boolean = false, pinned: Boolean = false) {
+    val ink = LocalInk.current
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(Fmt.time(r.startTime, r.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(r.endTime, r.legs.lastOrNull()?.to?.tz),
+                fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, modifier = Modifier.weight(1f))
+            if (pinned) Icon(Icons.Filled.PushPin, L10n.t("Connection kept"), Modifier.padding(end = 6.dp).size(14.dp), tint = ink.ink)
+            Fares.estimate(r)?.let { f -> Text("≈ " + f.formattedAmount + "  ", color = ink.muted, fontSize = 13.sp, maxLines = 1) }
+            Text(Fmt.duration(r.duration), color = ink.muted, fontSize = 13.sp, maxLines = 1)
+            if (canChoose) Icon(Icons.Filled.ExpandMore, null, Modifier.padding(start = 4.dp).size(16.dp), tint = ink.muted)
+        }
+        if (r.transitLegs.isNotEmpty()) RouteStrip(r, showsTime = false)
+        else Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(mode.icon(), null, Modifier.size(15.dp), tint = ink.muted)
+            Text(" " + mode.title, color = ink.muted, fontSize = 13.sp)
+        }
+    }
+}
+
+/** The ways to travel one section, earliest arrival first, with "Earlier" above and "Later" below to load more
+ *  departures (iOS SectionChoiceView). */
+@Composable
+private fun SectionChoiceScreen(model: SectionPlanModel, index: Int, onBack: () -> Unit, onMore: (Direction) -> Unit) {
+    val ink = LocalInk.current
+    BackHandler(onBack = onBack)
+    val section = model.sections.getOrNull(index) ?: return
+    val title = (model.stops.getOrNull(index)?.place?.title ?: "") + " → " + (model.stops.getOrNull(index + 1)?.place?.title ?: "")
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 32.dp)) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Cancel")) }
+                Column(Modifier.weight(1f)) {
+                    Text(L10n.t("Choose a departure"), fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    Text(title, color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        item { SectionMoreButton(Direction.EARLIER, section.loadingMore) { onMore(Direction.EARLIER) } }
+        section.options.forEachIndexed { o, r ->
+            item {
+                val on = o == section.chosen
+                Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clickable { model.choose(o, index); onBack() }, shape = RoundedCornerShape(12.dp),
+                    color = if (on) ink.fill else ink.surface, border = if (on) null else BorderStroke(1.dp, ink.hairline)) {
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { SectionSummary(r, section.mode) }
+                        if (on) Icon(Icons.Filled.Check, L10n.t("Selected"), Modifier.padding(start = 8.dp).size(18.dp), tint = ink.ink)
+                    }
+                }
+            }
+        }
+        item { SectionMoreButton(Direction.LATER, section.loadingMore) { onMore(Direction.LATER) } }
+        item {
+            Text(L10n.t("The sections after this one are planned again from when you arrive."), color = ink.muted, fontSize = 13.sp,
+                modifier = Modifier.padding(horizontal = 24.dp))
+        }
+    }
+}
+
+/** "Earlier" / "Later": more departures of this section, the chosen one stays chosen. */
+@Composable
+private fun SectionMoreButton(direction: Direction, loading: Direction?, onClick: () -> Unit) {
+    val ink = LocalInk.current
+    TextButton(onClick = onClick, enabled = loading == null, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)) {
+        if (loading == direction) CircularProgressIndicator(color = ink.ink, modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+        else Icon(if (direction == Direction.EARLIER) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, null, Modifier.size(18.dp), tint = ink.ink)
+        Text(" " + L10n.t(if (direction == Direction.EARLIER) "Earlier" else "Later"), color = ink.ink, fontWeight = FontWeight.SemiBold)
     }
 }
