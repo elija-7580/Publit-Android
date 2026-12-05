@@ -42,6 +42,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
@@ -153,7 +154,7 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
             searching = null
         }
         opened != null && change != null -> RouteChangeScreen(vm, opened, change!!, onBack = { change = null }) { built -> change = null; vm.open(built) }
-        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, state.from.title, state.to?.title ?: "") },
+        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, state.from.title, state.to?.title ?: "") },
             onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
             onReturnTrip = if (opened.isDirect) null else ({ vm.planReturn(opened) }),
             shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
@@ -161,7 +162,9 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
         comparing && state.routes.isNotEmpty() -> RoutesMapScreen(state.sorted,
             recommended = state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key,
             title = state.to?.title ?: L10n.t("Routes"), onBack = { comparing = false }) { r -> comparing = false; vm.open(r) }
-        sections -> SectionPlanScreen(vm, state.from, state.to, saved, vias = state.vias, onBack = { sections = false }) { r -> sections = false; vm.open(r) }
+        // "Arrive by" carries over as "Be there by" at the destination.
+        sections -> SectionPlanScreen(vm, state.from, state.to, saved, vias = state.vias, time = if (state.lastConnection) null else state.time,
+            arriveBy = state.arriveBy && !state.lastConnection && state.time != null, onBack = { sections = false }) { r -> sections = false; vm.open(r) }
         else -> PlanForm(state, vm, onPick = { searching = it }, onPickVia = { i -> viaIndex = i; searching = Field.VIA }, onOptions = { options = true }, onSettings = onSettings, pinned = pinned, favorites = favorites, saved = saved,
             onMap = { comparing = true }, onDay = { dayView = true }, onSections = { sections = true })
     }
@@ -270,6 +273,36 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
             CoverageBanner(notices)
         }
         routeResults(state, vm, ink, timelines, onOptions, onMap, onDay = onDay, modeTiles = true)
+    }
+}
+
+/** The stops in between asked for ("Add stop") in the route detail (iOS ViaPassageRow): a small ring like in the Plan
+ *  card, "Via Linz Hbf", and the times there ("10:13 – 10:45", or the time riding through) with the stay asked for.
+ *  Only the stops the route passes. */
+@Composable
+private fun ViaPassageRows(vias: List<io.github.elija7580.publit.data.PlanVia>, route: Itinerary) {
+    val ink = LocalInk.current
+    val passed = vias.mapNotNull { v -> v.passage(route)?.let { v to it } }
+    if (passed.isEmpty()) return
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        passed.forEach { (via, place) ->
+            val a = place.arrival
+            val d = place.departure
+            val times = when {
+                a != null && d != null && kotlin.math.abs(d.epochSecond - a.epochSecond) >= 60 -> Fmt.time(a, place.tz) + " – " + Fmt.time(d, place.tz)
+                a != null -> Fmt.time(a, place.tz)
+                d != null -> Fmt.time(d, place.tz)
+                else -> null
+            }
+            Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(9.dp).border(2.dp, ink.ink, androidx.compose.foundation.shape.CircleShape))
+                Column(Modifier.padding(start = 10.dp)) {
+                    Text(L10n.f("Via %@", via.name), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    Text(listOfNotNull(times, io.github.elija7580.publit.data.PlanVia.stayTitle(via.stayMinutes)).joinToString(" · "),
+                        color = ink.muted, fontSize = 13.sp)
+                }
+            }
+        }
     }
 }
 
@@ -1434,7 +1467,7 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
             vm.route(Endpoint.Here, e); searching = false
         }
         opened != null && change != null -> RouteChangeScreen(vm, opened, change!!, onBack = { change = null }) { built -> change = null; vm.open(built) }
-        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, L10n.t("Current location"), state.to?.title ?: "") },
+        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, L10n.t("Current location"), state.to?.title ?: "") },
             onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
             shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
         else -> {
