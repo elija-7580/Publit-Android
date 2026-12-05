@@ -46,6 +46,7 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material.icons.filled.Place
@@ -104,6 +105,7 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "line.3.horizontal.decrease" to { Icons.Filled.FilterList },
     "car" to { Icons.Filled.DirectionsCar },
     "map" to { Icons.Filled.Map },
+    "paintpalette" to { Icons.Filled.Palette },
     "mappin" to { Icons.Filled.Place },
     "location" to { Icons.Filled.MyLocation },
     "location.north.line" to { Icons.Filled.Navigation },

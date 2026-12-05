@@ -98,6 +98,10 @@ interface RouteStyled {
     val routeShortName: String?
     val displayName: String?
     val routeId: String? get() = null
+    /** Operator, for its own colours when the feed has none ([TrainBrand]). */
+    val brandAgency: String? get() = null
+    /** MOTIS trip ID; it names the feed ("…_at-Railway-…"), so the country of a train without colours. */
+    val brandTripId: String? get() = null
 
     /** The compact, operator-defined line identifier. Never a destination. */
     val lineName: String
@@ -135,6 +139,8 @@ data class StopTime(
     val tripTo: SegmentStop? = null,
     val liveSource: String? = null,
 ) : RouteStyled {
+    override val brandAgency: String? get() = agencyName
+    override val brandTripId: String? get() = tripId
     val departureTime: Instant get() = place.departure ?: place.arrival ?: Instant.EPOCH
     val scheduledDepartureTime: Instant? get() = place.scheduledDeparture ?: place.scheduledArrival
 
