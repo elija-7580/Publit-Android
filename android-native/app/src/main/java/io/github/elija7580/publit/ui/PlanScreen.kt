@@ -335,17 +335,22 @@ internal fun JourneyRailRow(mark: RailMark, content: @Composable () -> Unit) {
 private fun ViaStopRow(state: PlanState, vm: PlanViewModel, index: Int, via: io.github.elija7580.publit.data.PlanVia, onPick: () -> Unit) {
     val ink = LocalInk.current
     var stayMenu by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f).clickable(onClick = onPick).padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(L10n.t("Via"), color = ink.muted, fontSize = 14.sp, modifier = Modifier.width(42.dp))
-            Text(via.name, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    // Two lines (Dec 2026, as iOS): the name in full, the stay under it. On one line the stay chip and the remove key
+    // squeezed the station to a few letters.
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).clickable(onClick = onPick).padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(L10n.t("Via"), color = ink.muted, fontSize = 14.sp, modifier = Modifier.width(42.dp))
+                Text(via.name, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            IconButton(onClick = { vm.removeVia(index) }) { Icon(Icons.Filled.Close, L10n.t("Remove via"), tint = ink.muted, modifier = Modifier.size(18.dp)) }
         }
-        Box {
+        Box(Modifier.padding(start = 42.dp, bottom = 8.dp)) {
             Surface(onClick = { stayMenu = true }, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
                 modifier = Modifier.semantics { contentDescription = io.github.elija7580.publit.data.PlanVia.stayTitle(via.stayMinutes) }) {
                 Row(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.HourglassEmpty, null, Modifier.size(13.dp))
-                    Text(" " + if (via.stayMinutes == 0) L10n.t("Ride through") else Fmt.duration(via.stayMinutes * 60),
+                    Text(" " + io.github.elija7580.publit.data.PlanVia.stayTitle(via.stayMinutes) + " ▾",
                         fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
@@ -363,7 +368,6 @@ private fun ViaStopRow(state: PlanState, vm: PlanViewModel, index: Int, via: io.
                 }
             }
         }
-        IconButton(onClick = { vm.removeVia(index) }) { Icon(Icons.Filled.Close, L10n.t("Remove via"), tint = ink.muted, modifier = Modifier.size(18.dp)) }
     }
 }
 
@@ -386,7 +390,7 @@ private fun AddStopRow(state: PlanState, vm: PlanViewModel, onAdd: () -> Unit, o
                     }
                 }
             }
-            Spacer(Modifier.weight(1f))
+            // Both keys from the left (Dec 2026, as iOS): with two stops the other one stood alone on the right.
             TextButton(onClick = onSections) {
                 Text(if (state.vias.isEmpty()) L10n.t("Plan in sections") else L10n.t("Plan each part separately"),
                     color = ink.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -1536,6 +1540,7 @@ private fun ModeTile(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
  * and destination, Publit#223; set, it shows the radius in ink), then the one-tap filters (iOS PlanQuickFilters).
  * Before, two tiles under Via and a second filter row above the routes. "Plan in sections" moved into the card.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlanOptionsRow(state: PlanState, vm: PlanViewModel) {
     val ink = LocalInk.current
@@ -1546,10 +1551,10 @@ private fun PlanOptionsRow(state: PlanState, vm: PlanViewModel) {
         state.toRadiusKm == null -> L10n.f("Start: %lld km", state.fromRadiusKm!!)
         else -> L10n.f("Start: %lld km", state.fromRadiusKm!!) + " · " + L10n.f("Destination: %lld km", state.toRadiusKm!!)
     }
-    Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    // Wrapped onto lines (Dec 2026, as iOS): in one scrolling row most filters were off screen.
+    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OptionChip(if (state.isAreaSearch) summary else L10n.t("Anywhere nearby"), state.isAreaSearch) { choosing = true }
-        Box(Modifier.width(1.5.dp).height(20.dp).background(ink.fill))
         io.github.elija7580.publit.data.PlanQuickFilter.ordered(state.options).forEach { f ->
             OptionChip(f.title, f.isOn(state.options)) { vm.setOptions(f.toggled(state.options)) }
         }
