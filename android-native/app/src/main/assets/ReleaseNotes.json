@@ -1,6 +1,53 @@
 {
  "entries": [
   {
+   "build": 144,
+   "version": "1.3",
+   "items": [
+    {
+     "symbol": "paintpalette",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Trains in their own colours",
+      "de": "Züge in ihren eigenen Farben",
+      "fr": "Les trains dans leurs couleurs",
+      "it": "Treni nei loro colori",
+      "es": "Trenes con sus colores",
+      "pt-PT": "Comboios com as suas cores",
+      "nl": "Treinen in hun eigen kleuren",
+      "pl": "Pociągi w swoich kolorach",
+      "uk": "Потяги у власних кольорах",
+      "ro": "Trenuri în culorile lor",
+      "cs": "Vlaky ve vlastních barvách",
+      "sv": "Tåg i sina egna färger",
+      "el": "Τρένα στα δικά τους χρώματα",
+      "hu": "Vonatok a saját színeikben",
+      "tr": "Trenler kendi renklerinde"
+     },
+     "text": {
+      "en": "S-Bahn Vienna is now blue, the S45 green and the Railjet ÖBB red, in lists and on the map.",
+      "de": "Die S-Bahn Wien ist jetzt blau, die S45 grün und der Railjet ÖBB-rot, in Listen und auf der Karte.",
+      "fr": "Le S-Bahn de Vienne est désormais bleu, la S45 verte et le Railjet rouge ÖBB, dans les listes et sur la carte.",
+      "it": "La S-Bahn di Vienna ora è blu, la S45 verde e il Railjet rosso ÖBB, negli elenchi e sulla mappa.",
+      "es": "El S-Bahn de Viena ahora es azul, la S45 verde y el Railjet rojo ÖBB, en las listas y en el mapa.",
+      "pt-PT": "O S-Bahn de Viena agora é azul, a S45 verde e o Railjet vermelho ÖBB, nas listas e no mapa.",
+      "nl": "De S-Bahn Wenen is nu blauw, de S45 groen en de Railjet ÖBB-rood, in lijsten en op de kaart.",
+      "pl": "S-Bahn w Wiedniu jest teraz niebieski, S45 zielona, a Railjet w czerwieni ÖBB, na listach i na mapie.",
+      "uk": "S-Bahn у Відні тепер синій, S45 зелена, а Railjet червоний ÖBB, у списках і на мапі.",
+      "ro": "S-Bahn Viena e acum albastru, S45 verde, iar Railjet roșu ÖBB, în liste și pe hartă.",
+      "cs": "S-Bahn ve Vídni je nyní modrá, S45 zelená a Railjet červený ÖBB, v seznamech i na mapě.",
+      "sv": "S-Bahn i Wien är nu blå, S45 grön och Railjet ÖBB-röd, i listor och på kartan.",
+      "el": "Το S-Bahn της Βιέννης είναι πλέον μπλε, η S45 πράσινη και το Railjet κόκκινο ÖBB, σε λίστες και στον χάρτη.",
+      "hu": "A bécsi S-Bahn mostantól kék, az S45 zöld, a Railjet ÖBB-piros, a listákban és a térképen.",
+      "tr": "Viyana S-Bahn artık mavi, S45 yeşil ve Railjet ÖBB kırmızısı; listelerde ve haritada."
+     }
+    }
+   ]
+  },
+  {
    "build": 143,
    "version": "1.3",
    "date": "2026-12-05",

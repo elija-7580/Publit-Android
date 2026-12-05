@@ -53,6 +53,8 @@ data class Leg(
     /** Train number where the feed has one ("3024" for NS), see `NsCrowding`. */
     val tripShortName: String? = null,
 ) : RouteStyled {
+    override val brandAgency: String? get() = agencyName
+    override val brandTripId: String? get() = tripId
     val isTransit: Boolean get() = ModeStyle.isTransit(mode)
     val allStops: List<Place> get() = listOf(from) + intermediateStops.orEmpty() + listOf(to)
     val scheduledEnd: Instant get() = scheduledEndTime ?: endTime

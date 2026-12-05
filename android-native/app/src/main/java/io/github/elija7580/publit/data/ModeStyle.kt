@@ -71,7 +71,10 @@ object ModeStyle {
     }
 
     /** The colour for a line without its own: by train tier on the rails, else by mode. */
-    fun fallbackHex(s: RouteStyled): String = when (railTier(s)) {
+    fun fallbackHex(s: RouteStyled): String =
+        TrainBrand.hex(s.mode, s.lineName, s.routeId, s.brandTripId, s.brandAgency) ?: tierHex(s)
+
+    private fun tierHex(s: RouteStyled): String = when (railTier(s)) {
         RailTier.HIGH_SPEED -> "9E1B32"
         RailTier.INTERCITY -> "1D3F8F"
         RailTier.NIGHT -> "33308C"
@@ -237,5 +240,65 @@ data class ModeFilter(val included: Set<ModeGroup> = emptySet()) {
 
     companion object {
         fun fromStorage(value: String) = ModeFilter(value.split(',').mapNotNull { ModeGroup.fromRaw(it.trim()) }.toSet())
+    }
+}
+
+/**
+ * The colours riders know trains by, for feeds that give none (iOS `TrainBrand`): the Austrian rail feed has no
+ * colours at all, so the S-Bahn Wien was drawn in the German S-Bahn green and the Railjet in a generic red
+ * (Dec 2026). Operators' own sign and map colours; a colour in the feed always wins.
+ */
+object TrainBrand {
+    /** ÖBB S-Bahn sign blue, as on Apple's transit map of Vienna. */
+    const val AUSTRIAN_S_BAHN = "0067B3"
+    /** S45 (Vorortelinie): light green on the Vienna network maps. */
+    const val VIENNA_S45 = "6CB33F"
+    /** ÖBB red: Railjet and Railjet Xpress. */
+    const val OEBB_RED = "E2002A"
+    /** ÖBB Nightjet blue. */
+    const val NIGHTJET = "1B2A5B"
+    /** DB S-Bahn green. */
+    const val GERMAN_S_BAHN = "008D4F"
+
+    private val trainModes = setOf("HIGHSPEED_RAIL", "LONG_DISTANCE", "REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "NIGHT_RAIL", "RAIL", "SUBURBAN", "METRO")
+
+    /** "S45", "S 7", "S2A". */
+    fun isSLine(compact: String): Boolean {
+        if (!compact.startsWith("S") || compact.length !in 2..5) return false
+        val rest = compact.substring(1)
+        if (!rest[0].isDigit()) return false
+        return rest.withIndex().all { (i, c) -> c.isDigit() || (c.isLetter() && i == rest.lastIndex) }
+    }
+
+    /** Country of a train from its feed, as MOTIS names it in route and trip IDs ("at-Railway-…", "…_de-DELFI_…"). */
+    fun country(routeId: String?, tripId: String?): String? {
+        for (id in listOfNotNull(routeId, tripId)) for (part in id.split("_")) {
+            val p = part.split("-", limit = 2)
+            if (p.size == 2 && p[0].length == 2 && p[0].all { it in 'a'..'z' }) return p[0]
+        }
+        return null
+    }
+
+    fun isOebb(agency: String?): Boolean {
+        val w = java.text.Normalizer.normalize(agency ?: "", java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
+            .lowercase().split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }
+        return "oebb" in w || "obb" in w || ("osterreichische" in w && "bundesbahnen" in w)
+    }
+
+    /** Null: no brand colour known, the usual fallback by train tier or mode applies. */
+    fun hex(mode: String, line: String, routeId: String?, tripId: String?, agency: String?): String? {
+        if (mode !in trainModes) return null
+        val country = country(routeId, tripId)
+        val compact = line.uppercase().replace(" ", "")
+        val isS = mode == "SUBURBAN" || mode == "METRO" || isSLine(compact)
+        if (country == "at" || isOebb(agency)) {
+            if (isS) return if (compact == "S45") VIENNA_S45 else AUSTRIAN_S_BAHN
+            val word = compact.takeWhile { it.isLetter() }
+            if (word == "RJ" || word == "RJX") return OEBB_RED
+            if (word == "NJ" || word == "EN" || mode == "NIGHT_RAIL") return NIGHTJET
+            return null
+        }
+        if (country == "de" && isS) return GERMAN_S_BAHN
+        return null
     }
 }

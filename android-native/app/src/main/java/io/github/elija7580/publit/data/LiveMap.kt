@@ -125,12 +125,16 @@ object LiveMap {
     /** Zoomed out, trains without a colour of their own (most S-Bahn and regional trains) in one railway blue. */
     const val RAIL_BLUE_HEX = "3F7BE0"
 
-    fun colorHex(routeColor: String?, mode: String, tier: Tier): String {
-        if (tier == Tier.DETAIL) return colorHex(routeColor, mode)
+    /** [line] and [tripId] give trains without a feed colour their operator's own ([TrainBrand]), as in the lists. */
+    fun colorHex(routeColor: String?, mode: String, tier: Tier, line: String? = null, tripId: String? = null): String {
+        val c = (routeColor ?: "").trim('#', ' ').uppercase()
+        val hasOwn = c.length == 6 && c.all { it in "0123456789ABCDEF" }
+        val brand = if (hasOwn) null else TrainBrand.hex(mode, line ?: "", null, tripId, null)
+        if (tier == Tier.DETAIL) return brand ?: colorHex(routeColor, mode)
         val group = ModeGroup.of(mode)
         if (tier == Tier.CITY && !isRail(mode) && group != ModeGroup.SUBWAY) return CITY_GREY_HEX
-        val c = (routeColor ?: "").trim('#', ' ').uppercase()
-        if (c.length == 6 && c.all { it in "0123456789ABCDEF" }) return c
+        if (hasOwn) return c
+        if (brand != null) return brand
         return if (group == ModeGroup.SUBURBAN || mode in setOf("REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "RAIL")) RAIL_BLUE_HEX else colorHex(routeColor, mode)
     }
 
@@ -313,7 +317,7 @@ object LiveMap {
         for (s in segments) {
             if (s.mode in excluded || !filter.allows(s.mode) || s.arrival < s.departure || !shows(s.mode, tier, buses)) continue
             val trip = s.trips.firstOrNull() ?: continue
-            val color = colorHex(s.routeColor, s.mode, tier)
+            val color = colorHex(s.routeColor, s.mode, tier, TransitLabels.clean(trip.routeShortName) ?: TransitLabels.clean(trip.displayName), trip.tripId)
             val way = trackPoints(s, Polyline.decode(s.polyline, precision))
             // `distance` is the length of the whole trip (927 km for a Frecciarossa): only a hop without a shape whose
             // stops lie that far apart is left out, it would be a straight line across the country (iOS, Milan feedback).
