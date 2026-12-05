@@ -45,6 +45,10 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 - Anders als iOS: Orte nicht per Ziehen verschieben (Menü statt Drag), Entwürfe nicht per Wischen löschen (langes Drücken), Abfahrtsauswahl als eigener Bildschirm statt Sheet, Entwurfszeit als Datum + Uhrzeit statt „vor x min“, Abschnitt mit Ticket-Anker nicht erreichbar (Android hat keinen Planer um ein Ticket).
 - Texte: die 20 neuen Schlüssel bis zum nächsten IOS_COMMIT auch in `tools/strings-android.json`. Test `SectionPlanTest` (alle Fälle aus iOS `SectionPlanTests`, 26 Tests). Modell, Daten und Tests lokal mit einem JVM-Gradle-Projekt (Compose Multiplatform Desktop statt Android) kompiliert und grün, der Bildschirm gegen Compose Desktop 1.8 typgeprüft; nicht mit dem Android-Gradle-Build gebaut, nicht am Gerät getestet.
 
+## Umstieg zwischen den Halten, wenn das Blatt oben ist (2026-12-05, iOS Publit#340)
+- [x] `LiveTrip`: Ist das Blatt ganz oben (`SheetValue.Expanded`), fallen Fahrt-auf-einen-Blick- und Umstiegskarte aus dem Kopf. In der Fahrt-Etappe heißt die Liste dann „Stops and change“: nach dem Ausstieg die Umstiegszeile (gepunktete Schiene, `LiveChangeRow`, Tipp öffnet den Umstieg), Linie und Richtung der nächsten Fahrt und ihre Halte.
+- Text „Stops and change“ aus dem iOS-Katalog, sobald `upstream/IOS_COMMIT` Publit#340 enthält (bis dahin Englisch). Nicht am Gerät getestet.
+
 ## TalkBack, Rest von Publit#300 (2026-12-04, iOS `GuideCues`/`GetOffWatch.title`)
 - [x] `TripGuide.cue`: Verspätung der Fahrt, auf die man wartet oder zu der man geht (ab 2 min, „U6 is 5 min late.“ vor dem Satz der Etappe, jede neue Minutenzahl neu, `GuideCue.Kind.DELAY`), und „Get off here: …“, sobald das Fahrzeug am Ausstieg steht. TalkBack liest sie über den bestehenden `GuideCueSpeaker`.
 - [x] Aussteige-Mitteilungen (`TripNotifications`): Titel „Get off at <Haltestelle>“ statt „Get off soon“ (`GetOffWatch.title`), damit TalkBack zuerst liest, was zu tun ist und wo.
