@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The short buzz at each step of a live trip (LiveTrip.kt); without it Vibrator.vibrate throws and nothing is felt. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Calendar suggestions: asked for only when turned on; events are read on the device only. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
