@@ -522,3 +522,7 @@ So läuft es:
 ## Störungen auf der Karte (2026-12-06, Port von iOS Publit #362 `DisruptionMap`/`DisruptionMarks`)
 - `data/DisruptionMap.kt`: ausgefallene Halte → Abschnitt vom letzten bedienten Halt bis zum nächsten (ganze Fahrt bei Ausfall); Warnzeichen je Halt mit gültiger Meldung (rot schwer, sonst orange), gleiche Texte wie iOS `Alert.kind`.
 - `ui/DisruptionMarks.kt` + `MapContent.Line.dash` (Layer `pub-dashes`): rote Striche auf weißer Unterlage, Punkt mit „⚠ Art: Schlagzeile“. In Routenkarte, Live-Fahrt, Fahrt und Linie. Test `DisruptionMapTest`.
+
+## Echtzeit der Verbünde im Fahrtverlauf und auf der Karte (2026-12-06, Wunsch #58, Port von iOS `TripLive`)
+- `data/TripLive.kt`: eine Fahrt ist live, sobald ein Halt live ist (`arrival/departureTimestampReason` OBSERVED/PREDICTED/PROPAGATED, neu in `Place`); MOTIS' `realTime` schaut nur auf Start und Ziel der Fahrt. Die Abfahrt, aus der die Fahrt geöffnet wurde (auch mit VRR-/EFA-Korrektur aus `LiveOverlay`), gibt Live-Gleis und Verspätung an die folgenden Halte ohne eigene Live-Zeit (nur später). In `TripScreen`, `VehicleTracking`, Fahrzeug der Karte (Plan from this vehicle).
+- `LiveTripMemory`: Korrekturen aus `LiveOverlay` (Tafel, Routen) 20 min je Fahrt; `LiveMap.build(known = …)` verschiebt Fahrzeuge ohne Transitous-Live-Zeit um diese Verspätung (`knownShift`). Keine zusätzlichen Abfragen. Test `TripLiveTest`.

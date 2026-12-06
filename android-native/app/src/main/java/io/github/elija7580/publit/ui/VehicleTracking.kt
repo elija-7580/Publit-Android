@@ -97,7 +97,9 @@ fun VehicleTrackingScreen(client: TransitousClient, target: TripTarget, onBack: 
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 try {
-                    client.trip(target.stopTime.tripId).legs.firstOrNull { it.isTransit }?.let { l -> leg = l; error = null }
+                    // Same live times as the trip's stop list and the departure board (wish #58).
+                    client.trip(target.stopTime.tripId).legs.firstOrNull { it.isTransit }
+                        ?.let { l -> leg = io.github.elija7580.publit.data.TripLive.merge(l, target.stopTime); error = null }
                 } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.message ?: e.javaClass.simpleName }
                 delay(15_000)
             }

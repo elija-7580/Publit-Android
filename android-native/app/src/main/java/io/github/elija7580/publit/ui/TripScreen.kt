@@ -120,7 +120,11 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 try {
-                    val fresh = client.trip(stopTime.tripId)
+                    // The departure it was opened from (extra live sources included) and the live times of every stop,
+                    // not only the trip's ends (wish #58).
+                    val fresh = client.trip(stopTime.tripId).let { t ->
+                        t.copy(legs = t.legs.map { l -> if (l.isTransit) io.github.elija7580.publit.data.TripLive.merge(l, stopTime) else l })
+                    }
                     val station = StopGrouping.normalizedName(target.stationName)
                     val leg = fresh.legs.firstOrNull { it.isTransit }
                     val all = leg?.allStops.orEmpty()

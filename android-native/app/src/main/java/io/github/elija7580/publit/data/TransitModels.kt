@@ -76,6 +76,9 @@ data class Place(
     val scheduledTrack: String? = null,
     val cancelled: Boolean? = null,
     val alerts: List<Alert>? = null,
+    /** MOTIS: what the time is based on (NO_RT_DATA, PREDICTED …); see [TripLive] (wish #58). */
+    val arrivalTimestampReason: String? = null,
+    val departureTimestampReason: String? = null,
 ) {
     val coordinate get() = LatLon(lat, lon)
     val alertsList get() = alerts.orEmpty()
