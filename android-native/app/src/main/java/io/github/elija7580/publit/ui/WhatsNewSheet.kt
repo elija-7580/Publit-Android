@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.AltRoute
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Directions
@@ -140,6 +141,7 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "person" to { Icons.Filled.Groups },
     "heart" to { Icons.Filled.Favorite },
     "sparkles" to { Icons.Filled.AutoAwesome },
+    "exclamationmark.triangle" to { Icons.Filled.Warning },
     "lock" to { Icons.Filled.Lock },
     "forward" to { Icons.Filled.SkipNext },
 )
