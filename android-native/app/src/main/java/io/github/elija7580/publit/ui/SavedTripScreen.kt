@@ -235,8 +235,10 @@ fun SavedTripRow(trip: SavedTrip, faded: Boolean = false) {
                 fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c, maxLines = 1, modifier = Modifier.weight(1f))
             Text(Fmt.duration(trip.itinerary.duration), color = ink.muted, fontSize = 14.sp, maxLines = 1)
         }
-        // The coloured bar of its lines, as a route in Plan (iOS SavedTripRow), not a row of badges.
-        TimelineBar(trip.itinerary, trip.itinerary.startTime, trip.itinerary.endTime)
+        // Its lines as in Plan's route cards (chips and time strip, iOS SavedTripRow; Dec 2026: the old
+        // proportional bar here looked like an earlier version of the app).
+        if (trip.itinerary.transitLegs.isNotEmpty()) RouteStrip(trip.itinerary, showsTime = true)
+        else TimelineBar(trip.itinerary, trip.itinerary.startTime, trip.itinerary.endTime)
         val t = trip.itinerary.transfers
         Text(L10n.f("from %@", trip.fromName) + " · " + (if (t == 0) L10n.t("Direct") else if (t == 1) L10n.t("1 change") else L10n.f("%lld changes", t)),
             color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
