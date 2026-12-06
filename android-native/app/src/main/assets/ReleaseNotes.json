@@ -1,6 +1,150 @@
 {
  "entries": [
   {
+   "build": 146,
+   "version": "1.4",
+   "date": "2026-12-06",
+   "items": [
+    {
+     "symbol": "rectangle.stack",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Live trip in tiles",
+      "de": "Live-Fahrt in Kacheln",
+      "fr": "Trajet en direct en tuiles",
+      "it": "Viaggio live a schede",
+      "es": "Viaje en directo en tarjetas",
+      "pt-PT": "Viagem em direto em cartões",
+      "nl": "Live reis in tegels",
+      "pl": "Podróż na żywo w kafelkach",
+      "uk": "Поїздка наживо плитками",
+      "ro": "Călătoria live în carduri",
+      "cs": "Živá cesta v dlaždicích",
+      "sv": "Liveresan i kort",
+      "el": "Ζωντανό ταξίδι σε κάρτες",
+      "hu": "Élő utazás kártyákon",
+      "tr": "Canlı yolculuk kartlarla"
+     },
+     "text": {
+      "en": "Each ride and each change is now one tile to swipe through, with your stops, minutes left and platforms at a glance.",
+      "de": "Jede Fahrt und jeder Umstieg ist jetzt eine Kachel zum Wischen, mit Halten, Restminuten und Gleisen auf einen Blick.",
+      "fr": "Chaque trajet et chaque correspondance est désormais une tuile à faire défiler, avec arrêts, minutes restantes et voies d'un coup d'œil.",
+      "it": "Ogni corsa e ogni cambio è ora una scheda da scorrere, con fermate, minuti rimanenti e binari a colpo d'occhio.",
+      "es": "Cada trayecto y cada transbordo es ahora una tarjeta que se desliza, con paradas, minutos restantes y andenes de un vistazo.",
+      "pt-PT": "Cada viagem e cada transbordo é agora um cartão para deslizar, com paragens, minutos restantes e linhas num relance.",
+      "nl": "Elke rit en elke overstap is nu een tegel om door te vegen, met haltes, resterende minuten en sporen in één oogopslag.",
+      "pl": "Każdy przejazd i każda przesiadka to teraz kafelek do przesuwania, z przystankami, pozostałymi minutami i peronami na pierwszy rzut oka.",
+      "uk": "Кожна поїздка й кожна пересадка тепер окрема плитка, яку можна гортати, із зупинками, хвилинами й платформами одразу.",
+      "ro": "Fiecare cursă și fiecare schimbare este acum un card de glisat, cu stații, minute rămase și peroane dintr-o privire.",
+      "cs": "Každá jízda a každý přestup je teď dlaždice k listování, se zastávkami, zbývajícími minutami a nástupišti na první pohled.",
+      "sv": "Varje resa och varje byte är nu ett kort att svepa mellan, med hållplatser, minuter kvar och spår direkt.",
+      "el": "Κάθε διαδρομή και κάθε μετεπιβίβαση είναι τώρα μια κάρτα για σάρωση, με στάσεις, λεπτά που απομένουν και αποβάθρες με μια ματιά.",
+      "hu": "Minden út és minden átszállás most egy lapozható kártya, megállókkal, hátralévő percekkel és vágányokkal egy pillantásra.",
+      "tr": "Her yolculuk ve her aktarma artık kaydırılan bir kart; duraklar, kalan dakikalar ve peronlar bir bakışta."
+     }
+    },
+    {
+     "symbol": "bookmark",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Saved trips as one line",
+      "de": "Gespeicherte Fahrten als eine Linie",
+      "fr": "Trajets enregistrés en une ligne",
+      "it": "Viaggi salvati come una linea",
+      "es": "Viajes guardados en una línea",
+      "pt-PT": "Viagens guardadas numa linha",
+      "nl": "Bewaarde reizen als één lijn",
+      "pl": "Zapisane podróże jako jedna linia",
+      "uk": "Збережені поїздки однією лінією",
+      "ro": "Călătorii salvate pe o linie",
+      "cs": "Uložené cesty jako jedna linka",
+      "sv": "Sparade resor som en linje",
+      "el": "Αποθηκευμένα ταξίδια σε μία γραμμή",
+      "hu": "Mentett utak egy vonalként",
+      "tr": "Kayıtlı yolculuklar tek çizgide"
+     },
+     "text": {
+      "en": "Saved trips show their steps as the same clear line as the live trip.",
+      "de": "Gespeicherte Fahrten zeigen ihre Schritte als dieselbe klare Linie wie die Live-Fahrt.",
+      "fr": "Les trajets enregistrés affichent leurs étapes sur la même ligne claire que le trajet en direct.",
+      "it": "I viaggi salvati mostrano i passaggi sulla stessa linea chiara del viaggio live.",
+      "es": "Los viajes guardados muestran sus pasos en la misma línea clara que el viaje en directo.",
+      "pt-PT": "As viagens guardadas mostram os passos na mesma linha clara da viagem em direto.",
+      "nl": "Bewaarde reizen tonen hun stappen als dezelfde duidelijke lijn als de live reis.",
+      "pl": "Zapisane podróże pokazują kroki na tej samej przejrzystej linii co podróż na żywo.",
+      "uk": "Збережені поїздки показують кроки тією ж чіткою лінією, що й поїздка наживо.",
+      "ro": "Călătoriile salvate își arată pașii pe aceeași linie clară ca și călătoria live.",
+      "cs": "Uložené cesty ukazují kroky na stejné přehledné lince jako živá cesta.",
+      "sv": "Sparade resor visar stegen som samma tydliga linje som liveresan.",
+      "el": "Τα αποθηκευμένα ταξίδια δείχνουν τα βήματα στην ίδια καθαρή γραμμή με το ζωντανό ταξίδι.",
+      "hu": "A mentett utak lépései ugyanazon a tiszta vonalon jelennek meg, mint az élő utazásé.",
+      "tr": "Kayıtlı yolculuklar adımlarını canlı yolculuktaki aynı net çizgide gösterir."
+     }
+    },
+    {
+     "symbol": "paintpalette",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Line colours that match",
+      "de": "Linienfarben, die stimmen",
+      "fr": "Des couleurs de ligne cohérentes",
+      "it": "Colori delle linee coerenti",
+      "es": "Colores de línea que coinciden",
+      "pt-PT": "Cores de linha que coincidem",
+      "nl": "Lijnkleuren die kloppen",
+      "pl": "Zgodne kolory linii",
+      "uk": "Кольори ліній, що збігаються",
+      "ro": "Culori de linie care se potrivesc",
+      "cs": "Barvy linek, které sedí",
+      "sv": "Linjefärger som stämmer",
+      "el": "Χρώματα γραμμών που ταιριάζουν",
+      "hu": "Egyező vonalszínek",
+      "tr": "Uyumlu hat renkleri"
+     },
+     "text": {
+      "en": "Every train has the same colour on the map as in your lists and departures.",
+      "de": "Jeder Zug hat auf der Karte dieselbe Farbe wie in Listen und Abfahrten.",
+      "fr": "Chaque train a la même couleur sur la carte que dans vos listes et départs.",
+      "it": "Ogni treno ha sulla mappa lo stesso colore che negli elenchi e nelle partenze.",
+      "es": "Cada tren tiene en el mapa el mismo color que en tus listas y salidas.",
+      "pt-PT": "Cada comboio tem no mapa a mesma cor que nas listas e partidas.",
+      "nl": "Elke trein heeft op de kaart dezelfde kleur als in je lijsten en vertrektijden.",
+      "pl": "Każdy pociąg ma na mapie ten sam kolor co na listach i w odjazdach.",
+      "uk": "Кожен потяг має на мапі той самий колір, що й у списках і відправленнях.",
+      "ro": "Fiecare tren are pe hartă aceeași culoare ca în liste și plecări.",
+      "cs": "Každý vlak má na mapě stejnou barvu jako v seznamech a odjezdech.",
+      "sv": "Varje tåg har samma färg på kartan som i listor och avgångar.",
+      "el": "Κάθε τρένο έχει στον χάρτη το ίδιο χρώμα με τις λίστες και τις αναχωρήσεις.",
+      "hu": "Minden vonat ugyanolyan színű a térképen, mint a listákban és az indulásoknál.",
+      "tr": "Her tren haritada listelerdeki ve kalkışlardaki rengin aynısıyla görünür."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Live trip: tiles for start, each ride, each change and arrival instead of separate stage, ride and change cards; nothing shown twice, more map in view, softer number changes.",
+     "Saved trips: steps as the continuous line of the live trip.",
+     "Map: trains drawn in the colour of their line badge, zoomed out and close in.",
+     "Plan: network and update time moved from under \"Earlier connections\" to the end of the list."
+    ],
+    "de": [
+     "Live-Fahrt: Kacheln für Start, jede Fahrt, jeden Umstieg und die Ankunft statt getrennter Etappen-, Fahrt- und Umstiegskarten; nichts doppelt, mehr Karte sichtbar, weichere Zahlenwechsel.",
+     "Gespeicherte Fahrten: Schritte als durchgehende Linie wie in der Live-Fahrt.",
+     "Karte: Züge in der Farbe ihres Linien-Abzeichens, rausgezoomt und nah.",
+     "Planen: Netz und Aktualisierungszeit von unter „Earlier connections“ ans Ende der Liste verschoben."
+    ]
+   }
+  },
+  {
    "build": 145,
    "version": "1.3",
    "date": "2026-12-05",

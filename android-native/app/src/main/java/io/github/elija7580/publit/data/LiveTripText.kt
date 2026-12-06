@@ -24,7 +24,7 @@ object LiveTripText {
     fun joined(vararg parts: String?): String = parts.mapNotNull { it?.trim()?.takeIf { p -> p.isNotEmpty() } }.joinToString(" · ")
 
     /** Base heights (dp at 100 % text size) of the sheet's cards; they grow with the text so nothing is cut. */
-    const val STAGE_CARD_DP = 112f
+    const val STAGE_CARD_DP = 128f
     const val CHANGE_CARD_DP = 88f
     /** Handle, gaps and the first row of the list under the cards. */
     const val SHEET_EXTRA_DP = 92f

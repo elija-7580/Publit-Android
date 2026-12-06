@@ -123,20 +123,29 @@ object LiveMap {
 
     /** Zoomed out, trams and buses are a quiet grey web under the metro and train lines. */
     const val CITY_GREY_HEX = "8E949C"
-    /** Zoomed out, trains without a colour of their own (most S-Bahn and regional trains) in one railway blue. */
+    /** Railway blue of the zoomed-out map until build 145 (now each train keeps its badge colour); rail hub dots. */
     const val RAIL_BLUE_HEX = "3F7BE0"
 
-    /** [line] and [tripId] give trains without a feed colour their operator's own ([TrainBrand]), as in the lists. */
+    /**
+     * A line has one colour everywhere: on the map the same as on its badge ([RouteStyled.lineColors]), the
+     * feed's own, else the operator's ([TrainBrand]), else the train's tier or the mode's (iOS LiveMap.colorHex).
+     * Until build 145 trains without a feed colour were one railway blue zoomed out and the mode's colour close
+     * in, so the same train was teal in the list and blue on the map. Over a city trams and buses stay grey.
+     */
     fun colorHex(routeColor: String?, mode: String, tier: Tier, line: String? = null, tripId: String? = null): String {
-        val c = (routeColor ?: "").trim('#', ' ').uppercase()
-        val hasOwn = c.length == 6 && c.all { it in "0123456789ABCDEF" }
-        val brand = if (hasOwn) null else TrainBrand.hex(mode, line ?: "", null, tripId, null)
-        if (tier == Tier.DETAIL) return brand ?: colorHex(routeColor, mode)
-        val group = ModeGroup.of(mode)
-        if (tier == Tier.CITY && !isRail(mode) && group != ModeGroup.SUBWAY) return CITY_GREY_HEX
-        if (hasOwn) return c
-        if (brand != null) return brand
-        return if (group == ModeGroup.SUBURBAN || mode in setOf("REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "RAIL")) RAIL_BLUE_HEX else colorHex(routeColor, mode)
+        if (tier == Tier.CITY && !isRail(mode) && ModeGroup.of(mode) != ModeGroup.SUBWAY) return CITY_GREY_HEX
+        return MapLineStyle(mode, routeColor, line, tripId).lineColors.background
+    }
+
+    /** A map segment's line as [RouteStyled], so the map resolves colours like the badges. */
+    private data class MapLineStyle(
+        override val mode: String,
+        override val routeColor: String?,
+        override val routeShortName: String?,
+        override val brandTripId: String?,
+    ) : RouteStyled {
+        override val routeTextColor: String? get() = null
+        override val displayName: String? get() = null
     }
 
     /** What a tier draws. */

@@ -125,7 +125,7 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
             bar = { TripActionBar(store, moved, trip.fromName, trip.toName) { } })
         return
     }
-    ItineraryDetail(trip.itinerary, { if (details && !openedOnDetails) details = false else onBack() }, title = trip.toName,
+    ItineraryDetail(trip.itinerary, { if (details && !openedOnDetails) details = false else onBack() }, title = trip.toName, lineDestination = trip.toName,
         top = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OfflineNote(client)
