@@ -23,6 +23,9 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.AltRoute
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Warning
@@ -127,6 +130,9 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "point.topleft.down.to.point.bottomright.curvepath" to { Icons.Filled.Route },
     "chevron.up" to { Icons.Filled.KeyboardArrowUp },
     "clock" to { Icons.Filled.Schedule },
+    "hourglass" to { Icons.Filled.HourglassEmpty },
+    "dot.radiowaves.left.and.right" to { Icons.Filled.Sensors },
+    "link" to { Icons.Filled.Link },
     "clock.arrow.circlepath" to { Icons.Filled.History },
     "clock.arrow.2.circlepath" to { Icons.Filled.History },
     "slider.horizontal" to { Icons.Filled.Tune },
