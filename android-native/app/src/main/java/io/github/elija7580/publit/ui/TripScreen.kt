@@ -298,13 +298,13 @@ private fun StopTimeRow(stop: Place, index: Int, count: Int, isFocus: Boolean, p
     val scheduled = stop.scheduledDeparture ?: stop.scheduledArrival
     val delay = if (realTime && time != null && scheduled != null) Math.round((time.epochSecond - scheduled.epochSecond) / 60.0).toInt() else 0
     val mark = vehicleMark(index, progress)
-    fun reached(i: Int) = vehicleMark(i, progress).let { it == StopMark.PAST || it == StopMark.HERE }
-    val dot = mark == StopMark.HERE || mark == StopMark.NEXT
+    fun reached(i: Int) = vehicleMark(i, progress).let { it == VehicleMark.PAST || it == VehicleMark.HERE }
+    val dot = mark == VehicleMark.HERE || mark == VehicleMark.NEXT
     DiagramRow(time?.let { Fmt.time(it, stop.tz) }, delay,
         top = if (index == 0) Rail.NONE else if (reached(index)) Rail.DONE else Rail.LINE,
         bottom = if (index == count - 1) Rail.NONE else if (reached(index + 1)) Rail.DONE else Rail.LINE,
         node = if (dot) RailNode.YOU else if (isFocus) RailNode.STATION else RailNode.STOP,
-        color = color, done = mark == StopMark.PAST, small = !isFocus, onClick = onClick) {
+        color = color, done = mark == VehicleMark.PAST, small = !isFocus, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stop.name, fontSize = if (isFocus) 15.sp else 13.sp, fontWeight = if (isFocus || dot) FontWeight.SemiBold else FontWeight.Normal,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, textDecoration = if (stop.cancelled == true) TextDecoration.LineThrough else null,
@@ -314,12 +314,12 @@ private fun StopTimeRow(stop: Place, index: Int, count: Int, isFocus: Boolean, p
     }
 }
 
-private enum class StopMark { PAST, HERE, NEXT, AHEAD }
+private enum class VehicleMark { PAST, HERE, NEXT, AHEAD }
 
 /** Where the vehicle is, as on the live trip's stops; before it leaves and after it arrives no stop has the dot. */
-private fun vehicleMark(i: Int, p: TripProgress): StopMark = when (p) {
-    TripProgress.NotStarted -> StopMark.AHEAD
-    TripProgress.Finished -> StopMark.PAST
-    is TripProgress.AtStop -> if (i < p.index) StopMark.PAST else if (i == p.index) StopMark.HERE else StopMark.AHEAD
-    is TripProgress.Between -> if (i <= p.index) StopMark.PAST else if (i == p.index + 1) StopMark.NEXT else StopMark.AHEAD
+private fun vehicleMark(i: Int, p: TripProgress): VehicleMark = when (p) {
+    TripProgress.NotStarted -> VehicleMark.AHEAD
+    TripProgress.Finished -> VehicleMark.PAST
+    is TripProgress.AtStop -> if (i < p.index) VehicleMark.PAST else if (i == p.index) VehicleMark.HERE else VehicleMark.AHEAD
+    is TripProgress.Between -> if (i <= p.index) VehicleMark.PAST else if (i == p.index + 1) VehicleMark.NEXT else VehicleMark.AHEAD
 }
