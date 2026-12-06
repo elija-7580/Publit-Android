@@ -464,7 +464,6 @@ private fun TilePager(steps: List<GuideStep>, tiles: List<TripTile>, it: Itinera
                         else if (tile.steps.first() < live) TripProgress.Finished else TripProgress.NotStarted
                     val left = io.github.elija7580.publit.data.LiveTripText.minutesLeft(leg.endTime, now)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (isNow) NowMark()
                         RideGlanceCard(leg, progress, embedded = true, minutesLeft = if (isNow && left < 120) left else null)
                     }
                 } else {
@@ -479,7 +478,6 @@ private fun TilePager(steps: List<GuideStep>, tiles: List<TripTile>, it: Itinera
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            if (isNow) NowMark()
                             if (next != null) {
                                 LineBadge(next)
                                 next.shownDirection?.let { d -> Text(d, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -522,11 +520,6 @@ private fun TilePager(steps: List<GuideStep>, tiles: List<TripTile>, it: Itinera
     }
 }
 
-@Composable
-private fun NowMark() = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-    SignatureDot(7)
-    Text(L10n.t("Now"), color = LocalInk.current.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-}
 
 private fun departure(leg: Leg, now: Instant): String {
     val secs = leg.startTime.epochSecond - now.epochSecond
