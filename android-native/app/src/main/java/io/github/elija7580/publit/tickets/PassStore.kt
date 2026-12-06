@@ -86,6 +86,20 @@ class PassStore(dir: File) {
 
     fun update(p: TicketPass) = set(_passes.value.map { if (it.id == p.id) p.copy(updatedAt = Instant.now()) else it })
 
+    /** The update address of an imported Wallet pass (Publit#325), without counting as an edit of the ticket. */
+    @Synchronized
+    fun setWebService(id: String, webService: TicketPass.WebService?) {
+        val p = pass(id) ?: return
+        if (p.webService == webService) return
+        set(_passes.value.map { if (it.id == id) it.copy(webService = webService) else it })
+    }
+
+    /** A newer version of an imported Wallet pass, merged into the latest saved state (the user may have edited it meanwhile). */
+    @Synchronized
+    fun applyWalletUpdate(id: String, newer: TicketPass, lastModified: String?, now: Instant = Instant.now()) {
+        set(_passes.value.map { if (it.id == id) WalletPassUpdates.merged(it, newer, lastModified, now) else it })
+    }
+
     fun remove(id: String) {
         pass(id)?.let { p -> documentFile(p)?.delete(); logoFile(p)?.delete() }
         set(_passes.value.filter { it.id != id })

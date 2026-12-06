@@ -132,6 +132,9 @@ object WalletPassImport {
         if (PassStyle.suggested(draft.operatorName) == null && color != null) pass = pass.copy(style = PassStyle(color))
         val notes = back.mapNotNull { f -> f.value?.let { v -> f.label?.let { "$it: $v" } ?: v } }
         if (notes.isNotEmpty()) pass = pass.copy(notes = notes.joinToString("\n").take(2000))
+        // Passes that name an update address stay current (Publit#325, #334, WalletPassUpdates).
+        WalletPassUpdates.webService(str(root, "webServiceURL"), str(root, "passTypeIdentifier"), str(root, "serialNumber"),
+            (root["authenticationToken"] as? JsonPrimitive)?.contentOrNull)?.let { pass = pass.copy(webService = it) }
         return Result(pass, codes, color)
     }
 
