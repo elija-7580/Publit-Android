@@ -45,14 +45,69 @@
       "hu": "A lezárt szakaszok piros szaggatott vonallal látszanak az útvonalakon, vonalakon és az élő utazásban, az érintett megállóknál figyelmeztető jellel.",
       "tr": "Kapalı bölümler rotalarda, hatlarda ve canlı yolculuğunda kırmızı kesikli çizgiyle, etkilenen duraklar uyarı işaretiyle gösterilir."
      }
+    },
+    {
+     "symbol": "star",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Your wishes, built",
+      "de": "Eure Wünsche, umgesetzt",
+      "fr": "Vos souhaits, réalisés",
+      "it": "I vostri desideri, realizzati",
+      "es": "Vuestros deseos, hechos realidad",
+      "pt-PT": "Os vossos desejos, feitos",
+      "nl": "Jullie wensen, gebouwd",
+      "pl": "Wasze życzenia, spełnione",
+      "uk": "Ваші побажання втілено",
+      "ro": "Dorințele voastre, realizate",
+      "cs": "Vaše přání, splněná",
+      "sv": "Era önskemål, byggda",
+      "el": "Οι ευχές σας, έγιναν",
+      "hu": "Kívánságaitok, megvalósítva",
+      "tr": "Dilekleriniz hayata geçti"
+     },
+     "text": {
+      "en": "Filter departures by platform, plan only with a chosen line, change Home and Work with a long press, and more.",
+      "de": "Abfahrten nach Steig filtern, nur mit einer gewählten Linie planen, Zuhause und Arbeit per langem Drücken ändern und mehr.",
+      "fr": "Filtrez les départs par quai, planifiez avec une seule ligne choisie, modifiez Domicile et Travail d'un appui long, et plus encore.",
+      "it": "Filtra le partenze per binario, pianifica solo con una linea scelta, cambia Casa e Lavoro con una pressione prolungata e altro.",
+      "es": "Filtra salidas por andén, planifica solo con una línea elegida, cambia Casa y Trabajo con una pulsación larga y más.",
+      "pt-PT": "Filtra partidas por cais, planeia só com uma linha escolhida, muda Casa e Trabalho com um toque longo e mais.",
+      "nl": "Vertrekken per perron filteren, alleen met een gekozen lijn plannen, Thuis en Werk wijzigen met lang drukken, en meer.",
+      "pl": "Filtruj odjazdy według peronu, planuj tylko z wybraną linią, zmieniaj Dom i Pracę długim naciśnięciem i więcej.",
+      "uk": "Фільтр відправлень за платформою, планування лише з обраною лінією, зміна Дому й Роботи довгим натисканням тощо.",
+      "ro": "Filtrează plecările după peron, planifică doar cu o linie aleasă, schimbă Acasă și Serviciu cu o apăsare lungă și altele.",
+      "cs": "Filtr odjezdů podle nástupiště, plánování jen s vybranou linkou, změna Domova a Práce dlouhým stiskem a další.",
+      "sv": "Filtrera avgångar per plattform, planera bara med en vald linje, ändra Hem och Jobb med långt tryck och mer.",
+      "el": "Φιλτράρισμα αναχωρήσεων ανά αποβάθρα, σχεδιασμός μόνο με επιλεγμένη γραμμή, αλλαγή Σπιτιού και Εργασίας με παρατεταμένο πάτημα και άλλα.",
+      "hu": "Indulások szűrése vágány szerint, tervezés csak egy kiválasztott vonallal, Otthon és Munkahely módosítása hosszú nyomással és még több.",
+      "tr": "Kalkışları perona göre süz, yalnızca seçtiğin hatla planla, Ev ve İş'i uzun basarak değiştir ve dahası."
+     }
     }
    ],
    "notes": {
     "en": [
-     "Map: closed stretches as red dashes and warning signs at stops with disruptions, on routes, lines and the live trip."
+     "Map: closed stretches as red dashes and warning signs at stops with disruptions, on routes, lines and the live trip.",
+     "Wishes: their status on publit.eu updates itself; delayed departures show the timetable time first.",
+     "Home and Work: change or remove them with a long press.",
+     "Departures: filter by platform.",
+     "Plan: only routes with a chosen line.",
+     "Tickets: Wallet passes (.pkpass) update themselves.",
+     "iCloud sync is optional.",
+     "Crowding now also in Switzerland and Norway."
     ],
     "de": [
-     "Karte: gesperrte Abschnitte rot gestrichelt und Warnzeichen an Halten mit Störungen, auf Routen, Linien und der Live-Fahrt."
+     "Karte: gesperrte Abschnitte rot gestrichelt und Warnzeichen an Halten mit Störungen, auf Routen, Linien und der Live-Fahrt.",
+     "Wünsche: ihr Status auf publit.eu aktualisiert sich selbst; bei Verspätung steht zuerst die Fahrplanzeit.",
+     "Zuhause und Arbeit: per langem Drücken ändern oder entfernen.",
+     "Abfahrten: nach Steig filtern.",
+     "Planen: nur Routen mit einer gewählten Linie.",
+     "Tickets: Wallet-Pässe (.pkpass) aktualisieren sich selbst.",
+     "iCloud-Sync ist optional.",
+     "Auslastung jetzt auch in der Schweiz und in Norwegen."
     ]
    }
   },
