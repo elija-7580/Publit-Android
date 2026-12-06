@@ -163,7 +163,9 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
         if (vehicleRide?.first == id) return@LaunchedEffect
         vehicleRide = null
         try {
-            OnBoardPlan.vehicleRide(client.trip(id), java.time.Instant.now())?.let { vehicleRide = id to it }
+            // Live times from every source the departure board uses, not only the trip's ends (wish #58).
+            val trip = client.trip(id).let { t -> t.copy(legs = t.legs.map { l -> if (l.isTransit) io.github.elija7580.publit.data.TripLive.merge(l, null) else l }) }
+            OnBoardPlan.vehicleRide(trip, java.time.Instant.now())?.let { vehicleRide = id to it }
         } catch (e: CancellationException) { throw e } catch (e: Exception) { /* the card stays without the entry */ }
     }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
@@ -192,9 +194,12 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                     val now = java.time.Instant.now()
                     runCatching { client.mapTrips(LatLon(r.center.lat - dl, r.center.lon - dn), LatLon(r.center.lat + dl, r.center.lon + dn), zoom, now.minusSeconds(io.github.elija7580.publit.data.LiveMap.LOOK_BACK_SECONDS), now.plusSeconds(io.github.elija7580.publit.data.LiveMap.windowSeconds(tier, wide))) }
                         .onSuccess { segs ->
+                            // Delays the departure board found with extra live sources (VRR …) move these vehicles too (wish #58).
+                            val known = io.github.elija7580.publit.data.LiveTripMemory.shared.delays()
                             val (snap, found) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                                 io.github.elija7580.publit.data.LiveMap.build(segs, filter, if (zoom >= 14) 5 else 4,
-                                    io.github.elija7580.publit.data.LiveMap.tolerance(r.latSpan * 111_000), tier = tier, buses = r.latSpan <= CITY_BUS_SPAN) to
+                                    io.github.elija7580.publit.data.LiveMap.tolerance(r.latSpan * 111_000), tier = tier, buses = r.latSpan <= CITY_BUS_SPAN,
+                                    known = known) to
                                     (if (overview && r.latSpan <= OVERVIEW_HUB_SPAN) io.github.elija7580.publit.data.LiveMap.hubs(segs, filter, r.latSpan * 111_000, tier) else emptyList())
                             }
                             tracks = snap.tracks; shapes = snap.shapes; hubs = found
