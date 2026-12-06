@@ -534,3 +534,7 @@ So läuft es:
 - [x] `tickets/WalletPassUpdates.kt`: `GET {webServiceURL}/v1/passes/{type}/{serial}` mit `Authorization: ApplePass {token}` und `If-Modified-Since`, ohne Umleitungen und Cache; 200 mit lesbarem Pass (gleicher Serial) ersetzt Code, Gültigkeit, Strecke, Passagier, Klasse, Nummer (`PassStore.applyWalletUpdate`), 304/Fehler behalten den Pass (`setWebService` merkt nur die Prüfzeit). Je Pass höchstens alle 6 h (App nach vorn, Tickets-Tab), Herunterziehen in der Wallet höchstens 1×/min; nicht bei von Hand archivierten oder seit über 45 Tagen abgelaufenen Pässen.
 - [x] Detail: „Updates automatically“ / „Updated <vor x>“ (Text aus dem iOS-Katalog). Vorher gespeicherte Pässe: dieselbe `.pkpass` noch einmal öffnen schaltet die Aktualisierung für das vorhandene Ticket (gleicher Code) ein.
 - Tests: `WalletPassUpdatesTest`. `versionName` unverändert. Nicht am Gerät und nicht gegen einen echten Pass-Server getestet.
+
+## Störungen auf der Karte (2026-12-06, Port von iOS Publit #362 `DisruptionMap`/`DisruptionMarks`)
+- `data/DisruptionMap.kt`: ausgefallene Halte → Abschnitt vom letzten bedienten Halt bis zum nächsten (ganze Fahrt bei Ausfall); Warnzeichen je Halt mit gültiger Meldung (rot schwer, sonst orange), gleiche Texte wie iOS `Alert.kind`.
+- `ui/DisruptionMarks.kt` + `MapContent.Line.dash` (Layer `pub-dashes`): rote Striche auf weißer Unterlage, Punkt mit „⚠ Art: Schlagzeile“. In Routenkarte, Live-Fahrt, Fahrt und Linie. Test `DisruptionMapTest`.

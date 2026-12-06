@@ -105,7 +105,8 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
                 val content = remember(leg.tripId, vehicles, ink.dark) {
                     val dots = stops.map { p -> MapContent.Dot(p.coordinate, Color.White, color, 8f, 2f) } +
                         vehicles.map { v -> MapContent.Dot(v, Color(0xFFFFC21A), ink.ink, 16f, 3f) }
-                    MapContent(listOf(MapContent.Line(leg.mapPath, color, 5f)), dots)
+                    DisruptionMarks.add(MapContent(listOf(MapContent.Line(leg.mapPath, color, 5f)), dots),
+                        io.github.elija7580.publit.data.DisruptionMap.of(leg), ink)
                 }
                 val camera = remember(leg.tripId) { MapCamera.Fit(leg.mapPath + stops.map { it.coordinate }) }
                 MapHero(line.lineName, line.lineName) { m, _ -> PublitMap(content, camera, m, line.lineName) }
