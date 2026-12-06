@@ -7,6 +7,7 @@ import io.github.elija7580.publit.data.ModeStyle
 import io.github.elija7580.publit.data.RouteStyled
 import io.github.elija7580.publit.data.TrainBrand
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -62,6 +63,6 @@ class TrainBrandTest {
         assertEquals(TrainBrand.OEBB_RED, LiveMap.colorHex(null, "HIGHSPEED_RAIL", LiveMap.Tier.OVERVIEW, "RJ 252", at))
         assertEquals("17707F", LiveMap.colorHex(null, "REGIONAL_RAIL", LiveMap.Tier.CITY, "R 5", "x_it-trenord_1"))
         assertEquals("1D3F8F", LiveMap.colorHex(null, "REGIONAL_RAIL", LiveMap.Tier.DETAIL, "IC 3037", "x_nl-ns_1"))
-        assertEquals(LiveMap.CITY_GREY_HEX, LiveMap.colorHex(null, "TRAM", LiveMap.Tier.CITY, "S1", at))
+        assertNotEquals("trams keep their colour over a city (Dec 2026)", LiveMap.CITY_GREY_HEX, LiveMap.colorHex(null, "TRAM", LiveMap.Tier.CITY, "S1", at))
     }
 }

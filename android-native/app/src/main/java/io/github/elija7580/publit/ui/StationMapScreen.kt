@@ -176,7 +176,8 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                 // wider than a large country nothing live (the rail network stays).
                 val overview = r.latSpan > MAX_LIVE_SPAN
                 val wide = r.latSpan > REGIONAL_SPAN
-                val wanted = (showLines && (!overview || overviewLines)) || (showVehicles && (!overview || overviewVehicles))
+                // Over a city vehicles follow the normal "Vehicles" switch (Dec 2026); only wider "Vehicles when zoomed out".
+                val wanted = (showLines && (!overview || overviewLines)) || (showVehicles && (r.latSpan <= CITY_SPAN || overviewVehicles))
                 val tier = if (!overview) io.github.elija7580.publit.data.LiveMap.Tier.DETAIL
                     else if (r.latSpan <= CITY_SPAN) io.github.elija7580.publit.data.LiveMap.Tier.CITY else io.github.elija7580.publit.data.LiveMap.Tier.OVERVIEW
                 val city = tier == io.github.elija7580.publit.data.LiveMap.Tier.CITY
@@ -254,7 +255,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     }
     val vehicles = remember(tracks, tick, showVehicles, region, filter, overviewVehicles) {
         val r = region
-        if (!showVehicles || r == null || ((r.latSpan > MAX_LIVE_SPAN) && !overviewVehicles)) emptyList() else io.github.elija7580.publit.data.LiveMap.vehicles(tracks, tick,
+        if (!showVehicles || r == null || ((r.latSpan > CITY_SPAN) && !overviewVehicles)) emptyList() else io.github.elija7580.publit.data.LiveMap.vehicles(tracks, tick,
             LatLon(r.center.lat - r.latSpan, r.center.lon - r.lonSpan), LatLon(r.center.lat + r.latSpan, r.center.lon + r.lonSpan), filter)
             // Close in, a name that would touch another becomes a small dot (Apple Maps thins out its labels too).
             .let { list -> if (r.latSpan > MAX_LIVE_SPAN) list else io.github.elija7580.publit.data.LiveMap.declutter(list, r.latSpan * 111_000 / ASSUMED_MAP_HEIGHT) }
