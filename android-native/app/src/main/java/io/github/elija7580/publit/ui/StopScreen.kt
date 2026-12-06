@@ -25,9 +25,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -117,6 +115,11 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
             }
         }
         LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+            // The map at the top, as on Nearby, a trip, a line and a route (iOS StopDeparturesView + MapHero).
+            at?.let { c -> item("map") {
+                val content = remember(c, ink.dark) { MapContent(dots = listOf(MapContent.Dot(c, ink.ink, Color.White, 9f, 2f, label = name))) }
+                MapHero(L10n.t("Map"), name) { m, _ -> PublitMap(content, MapCamera.Around(c, 600.0), m, name) }
+            } }
             item("offline") { OfflineNote(client) }
             io.github.elija7580.publit.data.CoverageGuide.notice(at)?.let { n -> item("coverage") { CoverageBanner(listOf(n)) } }
             if (alerts.isNotEmpty()) item("alerts") {
@@ -127,10 +130,8 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                 }
             }
             item("mode") {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-                    SegmentedButton(selected = !showLines, onClick = { showLines = false }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text(L10n.t("Departures")) }
-                    SegmentedButton(selected = showLines, onClick = { showLines = true }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text(L10n.t("Lines")) }
-                }
+                BevelSegmented(showLines, listOf(false to L10n.t("Departures"), true to L10n.t("Lines")),
+                    Modifier.padding(horizontal = 12.dp)) { showLines = it }
             }
             if (available.size > 1 || filter.isActive) item("chips") {
                 ModeChips(available, filter.included, filter.isActive) { filter = filter.toggleOnly(it) }
@@ -139,7 +140,7 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     when {
                         error != null -> Text(error!!, color = ink.muted)
-                        !loaded -> CircularProgressIndicator(color = ink.ink)
+                        !loaded -> LogoLoader()
                         filter.isActive -> Text(L10n.t("No departures for these modes"), color = ink.muted)
                         else -> Text(L10n.t("No upcoming departures."), color = ink.muted)
                     }

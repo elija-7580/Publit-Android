@@ -96,8 +96,22 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
             }
         }
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // The line as the map at the top, like Nearby, a stop, a trip and a route (iOS LineDetailView + MapHero).
+            if (leg != null) item("map") {
+                val stops = leg.allStops
+                val mine = departures.filter { directionId(it) == direction?.id }
+                val vehicles = estimateVehicles(leg, line, mine, now)
+                val color = lineStroke(line, ink.dark)
+                val content = remember(leg.tripId, vehicles, ink.dark) {
+                    val dots = stops.map { p -> MapContent.Dot(p.coordinate, Color.White, color, 8f, 2f) } +
+                        vehicles.map { v -> MapContent.Dot(v, Color(0xFFFFC21A), ink.ink, 16f, 3f) }
+                    MapContent(listOf(MapContent.Line(leg.mapPath, color, 5f)), dots)
+                }
+                val camera = remember(leg.tripId) { MapCamera.Fit(leg.mapPath + stops.map { it.coordinate }) }
+                MapHero(line.lineName, line.lineName) { m, _ -> PublitMap(content, camera, m, line.lineName) }
+            }
             item("head") {
-                Card {
+                InkCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             LineBadge(line); Spacer(Modifier.width(8.dp))
@@ -114,61 +128,45 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
             }
             val alerts = departures.flatMap { it.serviceAlerts }.distinctBy { it.headerText }
             if (alerts.isNotEmpty()) item("alerts") {
-                Card { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                InkCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     alerts.take(3).forEach { a -> Text(a.headerText, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 14.sp) }
                 } }
             }
             when {
                 leg != null -> {
                     val stops = leg.allStops
-                    item("map") {
-                        val mine = departures.filter { directionId(it) == direction?.id }
-                        val vehicles = estimateVehicles(leg, line, mine, now)
-                        val color = lineStroke(line, ink.dark)
-                        val content = remember(leg.tripId, vehicles, ink.dark) {
-                            val dots = stops.map { p -> MapContent.Dot(p.coordinate, Color.White, color, 8f, 2f) } +
-                                vehicles.map { v -> MapContent.Dot(v, Color(0xFFFFC21A), ink.ink, 16f, 3f) }
-                            MapContent(listOf(MapContent.Line(leg.mapPath, color, 5f)), dots)
-                        }
-                        val camera = remember(leg.tripId) { MapCamera.Fit(leg.mapPath + stops.map { it.coordinate }) }
-                        Card { PublitMap(content, camera, Modifier.fillMaxWidth().height(280.dp), line.lineName) }
-                        Text(L10n.t("Vehicle positions are estimated from live departure times."), color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp))
-                    }
                     item("stops") {
                         Text(L10n.f("%lld stops", stops.size).uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
-                        Card {
+                        InkCard {
                             Column {
                                 val t0 = stops.first().let { it.departure ?: it.arrival }
+                                val color = lineStroke(line, ink.dark)
                                 stops.forEachIndexed { i, p ->
                                     val here = p.stopId == line.stopId || p.parentId == line.stopId || p.name == line.stopName
-                                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clickable { timetableStop = p }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        val color = lineStroke(line, ink.dark)
-                                        Box(Modifier.width(20.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                                            Column(Modifier.fillMaxHeight()) {
-                                                Box(Modifier.width(4.dp).weight(1f).background(if (i == 0) Color.Transparent else color))
-                                                Box(Modifier.width(4.dp).weight(1f).background(if (i == stops.lastIndex) Color.Transparent else color))
-                                            }
-                                            Box(Modifier.size(if (here) 13.dp else 9.dp).background(if (here) color else Color.White, CircleShape).border(2.dp, color, CircleShape))
+                                    val t = p.arrival ?: p.departure
+                                    // The same rail as a trip's stops and the live trip's overview (DiagramRow).
+                                    DiagramRow(null, top = if (i == 0) Rail.NONE else Rail.LINE, bottom = if (i == stops.lastIndex) Rail.NONE else Rail.LINE,
+                                        node = if (here) RailNode.STATION else RailNode.STOP, color = color, done = false, onClick = { timetableStop = p }) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(p.name, fontWeight = if (here) FontWeight.SemiBold else FontWeight.Normal, fontSize = 15.sp, maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                            if (t0 != null && t != null && i > 0) Text(L10n.f("+%lld min", ((t.epochSecond - t0.epochSecond + 30) / 60).toInt()), color = ink.muted, fontSize = 13.sp)
                                         }
-                                        Spacer(Modifier.width(10.dp))
-                                        Text(p.name, fontWeight = if (here) FontWeight.Bold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f).padding(vertical = 11.dp))
-                                        val t = p.arrival ?: p.departure
-                                        if (t0 != null && t != null && i > 0) Text("${(t.epochSecond - t0.epochSecond + 30) / 60} min", color = ink.muted, fontSize = 13.sp)
                                     }
                                 }
                             }
                         }
-                        Text(L10n.t("Tap a stop for its timetable."), color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp))
+                        Text(L10n.t("Tap a stop for its timetable.") + " " + L10n.t("Vehicle positions are estimated from live departure times."),
+                            color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp))
                     }
                 }
                 error != null && departures.isEmpty() -> item { Text(error!!, color = ink.muted, modifier = Modifier.padding(28.dp)) }
                 loaded && departures.isEmpty() -> item { Text(L10n.f("No departures of %@ in the next hours.", line.lineName), color = ink.muted, modifier = Modifier.padding(28.dp)) }
-                else -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) } }
+                else -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LogoLoader() } }
             }
             if (departures.isNotEmpty()) item("deps") {
                 Text(L10n.t("Departures").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
-                Card {
+                InkCard {
                     Column {
                         departures.filter { direction == null || directionId(it) == direction.id }.take(12).forEachIndexed { i, st ->
                             if (i > 0) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
@@ -181,10 +179,6 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
     }
 }
 
-@Composable
-private fun Card(content: @Composable () -> Unit) {
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = LocalInk.current.surface) { content() }
-}
 
 /**
  * Where the vehicles of this direction are now (LineVehicles on iOS): each upcoming departure at our stop
@@ -232,7 +226,7 @@ fun LineTimetableScreen(client: TransitousClient, line: SavedLine, stop: Place, 
         }
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
-                Card {
+                InkCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(L10n.t("Day"), modifier = Modifier.weight(1f))
@@ -246,11 +240,11 @@ fun LineTimetableScreen(client: TransitousClient, line: SavedLine, stop: Place, 
             }
             val r = rows
             when {
-                r == null -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) } }
+                r == null -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LogoLoader() } }
                 r.isEmpty() -> item { Text(error ?: L10n.t("No departures on this day."), color = ink.muted, modifier = Modifier.padding(28.dp)) }
                 else -> item {
                     Text(L10n.f("%lld departures", r.sumOf { it.second.size }).uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
-                    Card {
+                    InkCard {
                         Column(Modifier.padding(vertical = 6.dp)) {
                             r.forEach { (h, mins) ->
                                 Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {

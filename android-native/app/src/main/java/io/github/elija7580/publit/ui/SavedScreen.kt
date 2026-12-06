@@ -303,7 +303,7 @@ fun LineDeparturesScreen(client: TransitousClient, line: SavedLine, onBack: () -
                     Column {
                         when {
                             error != null && departures.isEmpty() -> Text(error!!, color = ink.muted, modifier = Modifier.padding(16.dp))
-                            !loaded -> Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) }
+                            !loaded -> Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { LogoLoader() }
                             departures.isEmpty() -> Text(L10n.f("No departures of %@ in the next hours.", line.lineName), color = ink.muted, modifier = Modifier.padding(16.dp))
                         }
                         departures.forEachIndexed { i, st ->

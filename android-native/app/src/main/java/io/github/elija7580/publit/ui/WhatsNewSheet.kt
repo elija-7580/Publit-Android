@@ -226,10 +226,7 @@ private fun WhatsNewSheet(items: List<ReleaseNotes.Item>, onWishes: () -> Unit, 
             Text(L10n.t("What's new in Publit"), fontWeight = FontWeight.Bold, fontSize = 22.sp)
             items.forEach { item -> NoteRow(item, langs) }
             CommunityCard(onWishes = onWishes, onSupport = onSupport)
-            Button(onClose, Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-                Text(L10n.t("Continue"), fontWeight = FontWeight.SemiBold)
-            }
+            InkButton(L10n.t("Continue"), Modifier.fillMaxWidth().padding(bottom = 12.dp), onClick = onClose)
         }
     }
 }

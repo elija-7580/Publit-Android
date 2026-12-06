@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -38,9 +39,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -82,14 +80,8 @@ fun CommunityCard(onWishes: () -> Unit, onSupport: () -> Unit, modifier: Modifie
                 Text(L10n.t("Publit is a community project"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
             }
             Text(L10n.t("Vote for what comes next, or suggest your own idea. No account needed."), color = ink.muted, fontSize = 14.sp)
-            Button(onWishes, Modifier.fillMaxWidth().heightIn(min = 46.dp), colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-                Icon(Icons.Filled.Lightbulb, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                Text(L10n.t("Suggest features and vote"), fontWeight = FontWeight.SemiBold)
-            }
-            OutlinedButton(onSupport, Modifier.fillMaxWidth().heightIn(min = 46.dp)) {
-                Icon(Icons.Filled.FavoriteBorder, null, Modifier.size(18.dp), tint = ink.ink); Spacer(Modifier.width(6.dp))
-                Text(L10n.t("Support Publit"), fontWeight = FontWeight.SemiBold, color = ink.ink)
-            }
+            InkButton(L10n.t("Suggest features and vote"), Modifier.fillMaxWidth(), icon = Icons.Filled.Lightbulb, onClick = onWishes)
+            SoftButton(L10n.t("Support Publit"), Modifier.fillMaxWidth(), icon = Icons.Filled.FavoriteBorder, onClick = onSupport)
         }
     }
 }
@@ -162,19 +154,15 @@ fun WishesScreen(prefs: SharedPreferences, onBack: () -> Unit) {
                     Modifier.padding(start = 4.dp)) { Text(L10n.t("Privacy policy"), color = ink.ink) }
             }
             item {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                    listOf(WishesClient.Sort.TOP to L10n.t("Most votes"), WishesClient.Sort.NEW to L10n.t("Newest")).forEachIndexed { i, (s, t) ->
-                        SegmentedButton(sort == s, { sort = s }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(t) }
-                    }
-                }
+                BevelSegmented(sort, listOf(WishesClient.Sort.TOP to L10n.t("Most votes"), WishesClient.Sort.NEW to L10n.t("Newest")),
+                    Modifier.padding(top = 8.dp)) { sort = it }
             }
             when {
-                !loaded -> item { Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator(color = ink.ink) } }
+                !loaded -> item { Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) { LogoLoader() } }
                 failed -> item {
-                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(L10n.t("Wishes not reachable"), fontWeight = FontWeight.SemiBold)
-                        Text(L10n.t("The wish list is not reachable right now. Please try again later."), color = ink.muted, textAlign = TextAlign.Center)
-                        TextButton({ scope.launch { load() } }) { Text(L10n.t("Try again"), color = ink.ink) }
+                    EmptyState(L10n.t("Wishes not reachable"), Icons.Filled.WifiOff,
+                        L10n.t("The wish list is not reachable right now. Please try again later.")) {
+                        SoftButton(L10n.t("Try again")) { scope.launch { load() } }
                     }
                 }
                 else -> items(wishes, key = { it.id }) { w ->
@@ -261,7 +249,7 @@ fun SupportScreen(onBack: () -> Unit) {
                 }
             }
             when {
-                !state.loaded -> item { Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator(color = ink.ink) } }
+                !state.loaded -> item { Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) { LogoLoader() } }
                 // Build without Google services: no store purchases, support goes through publit.eu.
                 SupportBilling.webOnly -> item {
                     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {

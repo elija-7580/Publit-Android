@@ -150,16 +150,13 @@ fun CalendarPlanSection(vm: PlanViewModel, saved: List<SavedPlace>) {
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = {
+                    InkButton(L10n.t("Turn on"), Modifier.weight(1f)) {
                         if (CalendarSuggestions.hasPermission(ctx)) {
                             CalendarSuggestions.setEnabled(ctx, true); turnedOn = true
                             scope.launch { CalendarSuggestions.refresh(ctx, vm.lastFix, saved, force = true) }
                         } else ask.launch(Manifest.permission.READ_CALENDAR)
-                    }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) { Text(L10n.t("Turn on")) }
-                    Button(onClick = { dismissed = true; prefs.edit().putBoolean(CalendarTrips.INVITE_DISMISSED_KEY, true).apply() },
-                        modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = ink.fill, contentColor = ink.ink)) { Text(L10n.t("Not now")) }
+                    }
+                    SoftButton(L10n.t("Not now"), Modifier.weight(1f)) { dismissed = true; prefs.edit().putBoolean(CalendarTrips.INVITE_DISMISSED_KEY, true).apply() }
                 }
             }
         }

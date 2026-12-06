@@ -547,25 +547,10 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                     fontWeight = FontWeight.Bold, fontSize = 20.sp)
             }
         }
+        // The route as the map at the top, like Nearby, a stop, a trip and a line (iOS route screen + MapHero).
+        item("map") { MapHero(L10n.t("Route"), title ?: L10n.t("Route")) { m, _ -> RouteMap(it, m) } }
         item("coverage") { CoverageBanner(io.github.elija7580.publit.data.CoverageGuide.notices(it)) }
         item("top") { top() }
-        item("map") {
-            var full by remember { mutableStateOf(false) }
-            Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                Box(Modifier.height(200.dp)) {
-                    RouteMap(it, Modifier.fillMaxSize())
-                    Box(Modifier.matchParentSize().clickable { full = true })
-                }
-            }
-            if (full) androidx.compose.ui.window.Dialog(onDismissRequest = { full = false },
-                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-                Box(Modifier.fillMaxSize()) {
-                    RouteMap(it, Modifier.fillMaxSize())
-                    androidx.compose.material3.TextButton(onClick = { full = false },
-                        modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(8.dp)) { Text(L10n.t("Done"), fontWeight = FontWeight.SemiBold) }
-                }
-            }
-        }
         val changes = io.github.elija7580.publit.data.SmartRouting.changes(it)
         if (io.github.elija7580.publit.data.SmartRouting.isEnabled && !it.isDirect) item("felt") {
             val felt = io.github.elija7580.publit.data.SmartRouting.feltMinutes(it).roundToInt()
@@ -1480,9 +1465,7 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
                 }
                 (state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key
                     ?.let { k -> state.routes.firstOrNull { it.routeKey == k } } ?: state.sorted.firstOrNull { !it.isDirect })?.let { first -> item("map") {
-                    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                        RouteMap(first, Modifier.fillMaxWidth().height(220.dp))
-                    }
+                    MapHero(L10n.t("Routes"), state.to?.title ?: L10n.t("Route")) { m, _ -> RouteMap(first, m) }
                 } }
                 item("coverage") {
                     val to = (state.to as? Endpoint.At)?.point

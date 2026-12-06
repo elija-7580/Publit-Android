@@ -1038,12 +1038,12 @@ private fun RideGlanceCard(leg: Leg, progress: TripProgress, onTap: () -> Unit) 
     }
 }
 
-private enum class Rail { NONE, DOTS, LINE, DONE }
-private enum class RailNode { NONE, STATION, STOP, YOU, FLAG }
+internal enum class Rail { NONE, DOTS, LINE, DONE }
+internal enum class RailNode { NONE, STATION, STOP, YOU, FLAG }
 
 /** One row of the trip line: time column, the rail through the row without gaps, its node, the content. */
 @Composable
-private fun DiagramRow(time: String?, delay: Int = 0, top: Rail, bottom: Rail, node: RailNode, color: Color, done: Boolean,
+internal fun DiagramRow(time: String?, delay: Int = 0, top: Rail, bottom: Rail, node: RailNode, color: Color, done: Boolean,
                        selected: Boolean = false, small: Boolean = false, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
     val ink = LocalInk.current
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(if (selected) ink.fill else Color.Transparent)

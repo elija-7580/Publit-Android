@@ -56,9 +56,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -195,11 +192,8 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     Group(L10n.t("General")) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(L10n.t("Start screen"), fontSize = 16.sp)
-                            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                                listOf("nearby" to L10n.t("Nearby"), "plan" to L10n.t("Plan")).forEachIndexed { i, (k, t) ->
-                                    SegmentedButton(startTab == k, { startTab = k; prefs.edit().putString(START_TAB_KEY, k).apply() },
-                                        SegmentedButtonDefaults.itemShape(i, 2)) { Text(t) }
-                                }
+                            BevelSegmented(startTab, listOf("nearby" to L10n.t("Nearby"), "plan" to L10n.t("Plan"))) { k ->
+                                startTab = k; prefs.edit().putString(START_TAB_KEY, k).apply()
                             }
                         }
                     }
@@ -313,10 +307,8 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     Spacer(Modifier.height(12.dp))
                     Group(L10n.t("Map")) {
                         Text(L10n.t("Open directions in"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp))
-                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(16.dp)) {
-                            io.github.elija7580.publit.DirectionsApp.choices.forEachIndexed { i, (k, t) ->
-                                SegmentedButton(dirApp == k, { dirApp = k; prefs.edit().putString("directionsApp", k).apply() }, SegmentedButtonDefaults.itemShape(i, 3)) { Text(t, maxLines = 1, fontSize = 12.sp) }
-                            }
+                        BevelSegmented(dirApp, io.github.elija7580.publit.DirectionsApp.choices.map { (k, t) -> k to t }, Modifier.padding(16.dp)) { k ->
+                            dirApp = k; prefs.edit().putString("directionsApp", k).apply()
                         }
                     }
                 }

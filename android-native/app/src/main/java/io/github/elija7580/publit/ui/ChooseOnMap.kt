@@ -89,9 +89,9 @@ fun ChooseOnMapScreen(start: suspend () -> LatLon?, addressAt: suspend (LatLon) 
                     else Text(L10n.t(if (lookingUp) "Finding the address…" else "Move the map or tap to place the pin"), color = ink.muted, fontSize = 15.sp)
                 }
                 Spacer(Modifier.height(10.dp))
-                Button(onClick = { center?.let { onConfirm(Endpoint.At(address ?: L10n.t("Dropped pin"), it)) } }, enabled = center != null,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) { Text(L10n.t("Confirm location")) }
+                InkButton(L10n.t("Confirm location"), Modifier.fillMaxWidth(), enabled = center != null) {
+                    center?.let { onConfirm(Endpoint.At(address ?: L10n.t("Dropped pin"), it)) }
+                }
             }
         }
     }

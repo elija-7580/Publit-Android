@@ -73,7 +73,7 @@ fun DayOverviewScreen(vm: PlanViewModel, title: String, onBack: () -> Unit, onOp
         val list = routes
         when {
             list == null && failed -> item { Text(L10n.t("Could not load the connections. Try again in a moment."), color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
-            list == null -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) } }
+            list == null -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LogoLoader() } }
             list.isEmpty() -> item { Text(L10n.t("No connections found for this day."), color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
             else -> {
                 item("bars") { HourBars(DayOverview.perHour(list)); Text(L10n.f("%lld connections", list.size), color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }

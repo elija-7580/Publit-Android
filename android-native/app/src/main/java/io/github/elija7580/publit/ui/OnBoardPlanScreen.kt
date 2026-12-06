@@ -134,7 +134,7 @@ fun OnBoardPlanScreen(client: TransitousClient, plan: PlanViewModel, trips: Trip
             }
             if (destination != null) {
                 if (loading && routes.isEmpty()) item("loading") {
-                    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) }
+                    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { LogoLoader() }
                 } else if (error != null && routes.isEmpty()) item("error") {
                     Text(error!!, color = ink.muted, modifier = Modifier.padding(horizontal = 28.dp))
                 }

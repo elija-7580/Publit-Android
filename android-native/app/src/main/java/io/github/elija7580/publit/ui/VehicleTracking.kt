@@ -144,7 +144,7 @@ fun VehicleTrackingScreen(client: TransitousClient, target: TripTarget, onBack: 
                     }
                 }
             } else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                if (error != null) Text(error!!, color = ink.muted, modifier = Modifier.padding(24.dp)) else CircularProgressIndicator(color = ink.ink)
+                if (error != null) Text(error!!, color = ink.muted, modifier = Modifier.padding(24.dp)) else LogoLoader()
             }
         }
         if (l != null) Surface(Modifier.fillMaxWidth().padding(10.dp), shape = RoundedCornerShape(18.dp), color = ink.surface) {

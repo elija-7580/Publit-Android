@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BookmarkRemove
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material3.Button
@@ -100,9 +101,8 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
     if (trip == null) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
-            Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text(L10n.t("Trip not found"), fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-                Text(L10n.t("It was removed from this device."), color = ink.muted)
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                EmptyState(L10n.t("Trip not found"), Icons.Filled.BookmarkRemove, L10n.t("It was removed from this device."))
             }
         }
         return

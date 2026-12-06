@@ -93,10 +93,7 @@ fun RoutesMapScreen(routes: List<Itinerary>, recommended: String?, title: String
             LazyRow(state = row, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(routes) { _, r -> RouteChip(r, r.routeKey == current?.routeKey) { picked = r.routeKey } }
             }
-            if (current != null) Button(onClick = { onOpen(current) }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-                Text(L10n.t("Show route"), fontWeight = FontWeight.SemiBold)
-            }
+            if (current != null) InkButton(L10n.t("Show route"), Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { onOpen(current) }
         }
     }
 }
