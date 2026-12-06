@@ -1,6 +1,105 @@
 {
  "entries": [
   {
+   "build": 146,
+   "version": "1.4",
+   "date": "2026-12-06",
+   "items": [
+    {
+     "symbol": "square.grid.2x2",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Route options at a glance",
+      "de": "Routenoptionen auf einen Blick",
+      "fr": "Options d’itinéraire en un coup d’œil",
+      "it": "Opzioni di percorso a colpo d’occhio",
+      "es": "Opciones de ruta de un vistazo",
+      "pt-PT": "Opções de percurso num relance",
+      "nl": "Routeopties in één oogopslag",
+      "pl": "Opcje trasy w mgnieniu oka",
+      "uk": "Параметри маршруту з першого погляду",
+      "ro": "Opțiunile de rută dintr-o privire",
+      "cs": "Možnosti trasy na první pohled",
+      "sv": "Resealternativ i en blick",
+      "el": "Επιλογές διαδρομής με μια ματιά",
+      "hu": "Útvonal-beállítások egy pillantásra",
+      "tr": "Rota seçenekleri bir bakışta"
+     },
+     "text": {
+      "en": "Transport modes, changes, walking and extras are now tiles you tap, with far less text to read.",
+      "de": "Verkehrsmittel, Umstiege, Fußweg und Extras sind jetzt Kacheln zum Antippen, mit viel weniger Text.",
+      "fr": "Modes de transport, correspondances, marche et options sont désormais des tuiles à toucher, avec bien moins de texte.",
+      "it": "Mezzi, cambi, tratti a piedi ed extra ora sono riquadri da toccare, con molto meno testo.",
+      "es": "Medios de transporte, transbordos, caminata y extras son ahora mosaicos que se tocan, con mucho menos texto.",
+      "pt-PT": "Meios de transporte, transbordos, caminhada e extras são agora mosaicos para tocar, com muito menos texto.",
+      "nl": "Vervoersmiddelen, overstappen, lopen en extra’s zijn nu tegels om op te tikken, met veel minder tekst.",
+      "pl": "Środki transportu, przesiadki, dojście i dodatki to teraz kafelki do stuknięcia, z dużo mniejszą ilością tekstu.",
+      "uk": "Види транспорту, пересадки, пішки й додаткове тепер плитки, які можна торкнути, і набагато менше тексту.",
+      "ro": "Mijloacele de transport, schimbările, mersul pe jos și extrele sunt acum dale de atins, cu mult mai puțin text.",
+      "cs": "Druhy dopravy, přestupy, chůze a doplňky jsou teď dlaždice k klepnutí, s mnohem méně textu.",
+      "sv": "Färdmedel, byten, gång och tillval är nu rutor att trycka på, med mycket mindre text.",
+      "el": "Μέσα μεταφοράς, μετεπιβιβάσεις, περπάτημα και επιπλέον είναι τώρα πλακίδια που πατάς, με πολύ λιγότερο κείμενο.",
+      "hu": "A közlekedési módok, átszállások, gyaloglás és extrák most koppintható csempék, sokkal kevesebb szöveggel.",
+      "tr": "Ulaşım türleri, aktarmalar, yürüme ve ekstralar artık dokunulan kutucuklar, çok daha az yazıyla."
+     }
+    },
+    {
+     "symbol": "point.topleft.down.to.point.bottomright.curvepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Plan in sections, faster",
+      "de": "In Abschnitten planen, schneller",
+      "fr": "Planifier par étapes, plus vite",
+      "it": "Pianifica a tratte, più veloce",
+      "es": "Planificar por tramos, más rápido",
+      "pt-PT": "Planear por troços, mais rápido",
+      "nl": "Plannen in delen, sneller",
+      "pl": "Planowanie odcinkami, szybciej",
+      "uk": "Планування частинами, швидше",
+      "ro": "Planificare pe tronsoane, mai rapid",
+      "cs": "Plánování po úsecích, rychleji",
+      "sv": "Planera i etapper, snabbare",
+      "el": "Σχεδιασμός σε τμήματα, πιο γρήγορα",
+      "hu": "Tervezés szakaszokban, gyorsabban",
+      "tr": "Bölümler halinde planla, daha hızlı"
+     },
+     "text": {
+      "en": "Sections are found sooner, and tapping a stop sets how long you stay, when you leave or by when you must be there.",
+      "de": "Abschnitte sind schneller gefunden, und ein Tipp auf einen Halt legt fest, wie lange du bleibst, wann du weiterfährst oder bis wann du dort sein musst.",
+      "fr": "Les étapes sont trouvées plus vite, et un toucher sur un arrêt règle la durée du séjour, l’heure de départ ou l’heure d’arrivée voulue.",
+      "it": "Le tratte si trovano prima, e toccando una fermata scegli quanto resti, quando riparti o entro quando devi esserci.",
+      "es": "Los tramos se encuentran antes y al tocar una parada eliges cuánto te quedas, cuándo sales o a qué hora debes estar allí.",
+      "pt-PT": "Os troços são encontrados mais depressa e, ao tocar numa paragem, defines quanto tempo ficas, quando partes ou até quando tens de lá estar.",
+      "nl": "Delen zijn sneller gevonden, en met een tik op een stop kies je hoelang je blijft, wanneer je verder gaat of hoe laat je er moet zijn.",
+      "pl": "Odcinki znajdują się szybciej, a stuknięcie postoju ustala, jak długo zostajesz, kiedy ruszasz dalej lub na kiedy musisz tam być.",
+      "uk": "Частини знаходяться швидше, а дотик до зупинки задає, скільки ти там будеш, коли їдеш далі або до котрої маєш бути там.",
+      "ro": "Tronsoanele se găsesc mai repede, iar o atingere pe o oprire stabilește cât stai, când pleci sau până când trebuie să fii acolo.",
+      "cs": "Úseky se najdou rychleji a klepnutím na zastávku nastavíš, jak dlouho zůstaneš, kdy pojedeš dál nebo do kdy tam musíš být.",
+      "sv": "Etapper hittas snabbare, och ett tryck på ett stopp anger hur länge du stannar, när du åker vidare eller när du senast ska vara där.",
+      "el": "Τα τμήματα βρίσκονται πιο γρήγορα, και πατώντας μια στάση ορίζεις πόσο μένεις, πότε φεύγεις ή μέχρι πότε πρέπει να είσαι εκεί.",
+      "hu": "A szakaszok gyorsabban meglesznek, és egy megállóra koppintva beállítod, meddig maradsz, mikor indulsz tovább vagy mikorra kell odaérned.",
+      "tr": "Bölümler daha çabuk bulunuyor; bir durağa dokunarak ne kadar kalacağını, ne zaman devam edeceğini ya da en geç ne zaman orada olman gerektiğini seçersin."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Route options are tiles and capsules instead of a long form; smart routing has its own page.",
+     "Plan in sections searches faster and each stop has its own sheet: stay, departure time, be there by."
+    ],
+    "de": [
+     "Routenoptionen sind Kacheln und Kapseln statt eines langen Formulars; Smart Routing hat eine eigene Seite.",
+     "In Abschnitten planen sucht schneller, und jeder Halt hat ein eigenes Blatt: Aufenthalt, Abfahrtszeit, Ankunft bis."
+    ]
+   }
+  },
+  {
    "build": 145,
    "version": "1.3",
    "date": "2026-12-05",
