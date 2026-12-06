@@ -43,6 +43,7 @@ class LiveTripActivity : ComponentActivity() {
             MaterialTheme(colors = Colors(primary = Color.White, onPrimary = Color.Black)) {
                 val trip by flow.collectAsStateWithLifecycle()
                 val lostSince by PhoneLink.lostSince.collectAsStateWithLifecycle()
+                val refreshedAt by LiveTripStore.refreshedAt.collectAsStateWithLifecycle()
                 var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                 LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(1_000) } }
                 val list = rememberScalingLazyListState()
@@ -56,7 +57,8 @@ class LiveTripActivity : ComponentActivity() {
                         item {
                             // The phone out of reach for a while: the last state stays, said plainly (Publit#242).
                             val away = lostSince
-                            if (away != null && LinkRules.isStale(now, away)) Text(stringResource(R.string.phone_away, clock(away)),
+                            // Times the watch got from Transitous itself count as fresh (TripFollower).
+                            if (away != null && LinkRules.isStale(now, away, refreshedAt)) Text(stringResource(R.string.phone_away, clock(LinkRules.asOf(away, refreshedAt))),
                                 color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                             else Text("● " + stringResource(R.string.live), color = Green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }

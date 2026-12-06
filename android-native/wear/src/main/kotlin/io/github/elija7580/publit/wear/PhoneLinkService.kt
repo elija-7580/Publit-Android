@@ -49,6 +49,9 @@ class PhoneLinkService : Service() {
     private var subscribed = false
     /** The phone may have changed while an operation was going on: read the revision once things are quiet. */
     private var recheck = false
+    /** The watch's own refresh from Transitous while the phone is away: one at a time, and when it last ran. */
+    private var following = false
+    private var lastFollow: Long? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -100,7 +103,18 @@ class PhoneLinkService : Service() {
 
     private val check = Runnable {
         val trip = LiveTripStore.trip(this).value
-        if (!LinkRules.keepListening(System.currentTimeMillis(), trip?.end, PhoneLink.lostSince.value)) { stopSelf(); return@Runnable }
+        val now = System.currentTimeMillis()
+        if (!LinkRules.keepListening(now, trip?.end, PhoneLink.lostSince.value)) { stopSelf(); return@Runnable }
+        // The phone away for a while: keep the times live from Transitous on the watch's own connection.
+        if (trip != null && !following && LinkRules.shouldFollow(now, PhoneLink.lostSince.value, lastFollow)) {
+            following = true
+            lastFollow = now
+            val ctx = applicationContext
+            Thread {
+                runCatching { TripFollower.refresh(ctx) }.onFailure { Log.w(TAG, "not followed", it) }
+                main.post { following = false }
+            }.start()
+        }
         recheck = true
         whenQuiet()
         scheduleCheck()
@@ -224,6 +238,7 @@ class PhoneLinkService : Service() {
         if (g !== gatt) { runCatching { g.close() }; return }
         if (connected) {
             PhoneLink.setLostSince(null)
+            lastFollow = null
             discovered = false
             subscribed = false
             // Room for a whole chunk in one read; services are discovered once the size is agreed.
