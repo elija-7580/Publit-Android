@@ -69,7 +69,8 @@ class NearbyWidget : GlanceAppWidget() {
         val texts = JSONObject().put("title", L10n.t("Departures nearby")).put("noLocation", L10n.t("Location needed"))
             .put("noLocationDetail", L10n.t("Allow location for Publit's widgets in Settings."))
             .put("unavailable", L10n.t("Departures unavailable")).put("noneSoon", L10n.t("No departures soon"))
-            .put("waiting", L10n.t("Tap to update now."))
+            .put("waiting", L10n.t("Tap to update now.")).put("waitingTitle", L10n.t("Waiting for your location…"))
+            .put("locationOff", L10n.t("Location is off"))
         provideContent { Content(context, data, texts) }
     }
 
@@ -116,7 +117,7 @@ class NearbyWidget : GlanceAppWidget() {
             val access = app.location.access()
             val granted = access == io.github.elija7580.publit.location.LocationAccess.PRECISE || access == io.github.elija7580.publit.location.LocationAccess.APPROXIMATE
             if (!granted) { forget(); return WidgetPosition.Choice.NoAccess }
-            val choice = WidgetPosition.choose(true, fix(context), last)
+            val choice = WidgetPosition.choose(true, fix(context), last, servicesOn = app.location.servicesOn())
             if (choice is WidgetPosition.Choice.Use && choice.fresh) last = choice.coordinate
             return choice
         }
@@ -125,11 +126,12 @@ class NearbyWidget : GlanceAppWidget() {
             val position = here(context)
             val app0 = context.applicationContext as io.github.elija7580.publit.PublitApplication
             val savedStops = app0.favorites.state.value.items.filter { it.isStop }
-            if (position !is WidgetPosition.Choice.Use && savedStops.isNotEmpty()) {
-                // No position (no access, or none in the background): the saved stops need none (Publit-Android#102).
+            val fallback = WidgetPosition.fallback(position, savedStops.isNotEmpty())
+            if (fallback == "saved") {
+                // No position (no access, location off, or none in the background): the saved stops need none (Publit-Android#102).
                 savedStopsBoard(app0, savedStops.take(3))
-            } else if (position !is WidgetPosition.Choice.Use) {
-                JSONObject().put("state", if (position is WidgetPosition.Choice.NoAccess) "noLocation" else "waiting")
+            } else if (fallback != null || position !is WidgetPosition.Choice.Use) {
+                JSONObject().put("state", fallback ?: "waiting")
             } else {
                 val here = position.coordinate
                 val app = context.applicationContext as io.github.elija7580.publit.PublitApplication
@@ -217,9 +219,9 @@ private fun Content(context: Context, data: JSONObject, texts: JSONObject) {
         val stops = data.optJSONArray("stops")
         if (state != "ok" || stops == null || stops.length() == 0) {
             Text("●", style = TextStyle(color = color(context, "publit_signature", Color(0xFFFFC531)), fontSize = 18.sp))
-            Text(texts.optString(if (state == "noLocation") "noLocation" else "title"), maxLines = 2,
+            Text(texts.optString(when (state) { "noLocation" -> "noLocation"; "waiting" -> "waitingTitle"; "locationOff" -> "locationOff"; else -> "title" }), maxLines = 2,
                 style = TextStyle(color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold))
-            Text(texts.optString(when (state) { "noLocation" -> "noLocationDetail"; "waiting" -> "waiting"; "failed" -> "unavailable"; else -> "noneSoon" }), maxLines = 3,
+            Text(texts.optString(when (state) { "noLocation" -> "noLocationDetail"; "waiting", "locationOff" -> "waiting"; "failed" -> "unavailable"; else -> "noneSoon" }), maxLines = 3,
                 style = TextStyle(color = ink, fontSize = 12.sp))
             return@Column
         }
