@@ -3,6 +3,25 @@
 package io.github.elija7580.publit.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -148,6 +167,9 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
     var picking by remember { mutableStateOf<Int?>(null) }
     var choosing by remember { mutableStateOf<Int?>(null) }
     var pickingTime by remember { mutableStateOf<TimeTarget?>(null) }
+    /** The place in between whose stay, times and "Be there by" are being set ([StopSheet]). */
+    var editing by remember { mutableStateOf<Int?>(null) }
+    val reduceMotion = rememberReduceMotion()
     var retry by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
 
@@ -155,7 +177,11 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
     suspend fun current(): LatLon? = if (model.stops.any { it.place == Endpoint.Here }) vm.currentPoint() else null
 
     LaunchedEffect(model, model.revision, model.isComplete, retry) {
-        if (model.isComplete) model.plan(current())
+        if (!model.isComplete) return@LaunchedEffect
+        // Dec 2026, "Plan in sections is slow": tapping through stays or times searched once per tap; a short pause
+        // lets the last change win (each new change restarts this effect before it searches).
+        if (model.revision > 0) delay(300)
+        model.plan(current())
     }
     // Kept as a draft while it is more than Plan itself does (SectionPlanModel.isWorthKeeping).
     LaunchedEffect(model, model.revision) { if (model.isWorthKeeping) drafts.save(model.draft()) }
@@ -218,14 +244,14 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
                             val last = i == stops.size - 1
                             if (i == 0) model.newDay(0)?.let { day -> Box(Modifier.padding(start = 30.dp)) { SectionDayHeader(day) } }
                             JourneyRailRow(if (i == 0) RailMark.START else if (last) RailMark.END else RailMark.VIA) {
-                                StopRow(model, i, onPick = { picking = i }, onLeaveAt = { pickingTime = TimeTarget.LeaveAt(i) })
+                                StopRow(model, i, onPick = { picking = i }, onEdit = { editing = i })
                             }
                             if (last) Box(Modifier.padding(start = 30.dp)) { StopDetails(model, i, onTime = { pickingTime = it }) }
                             else JourneyRailRow(RailMark.LINE) { StopDetails(model, i, onTime = { pickingTime = it }) }
                             if (i < model.sections.size) {
                                 if (i > 0) model.newDay(i)?.let { day -> JourneyRailRow(RailMark.LINE) { SectionDayHeader(day) } }
                                 JourneyRailRow(RailMark.LINE) {
-                                    SectionCard(model, i, onChoose = { choosing = i }, onRetry = { retry++ },
+                                    SectionCard(model, i, reduceMotion, onChoose = { choosing = i }, onRetry = { retry++ },
                                         onInsert = { model.insertStop(i + 1); picking = i + 1 })
                                 }
                             }
@@ -246,16 +272,28 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
             }
         }
         // "Show route" with the times, at the bottom while the journey is complete.
-        if (route != null) {
-            Button(onClick = { onOpen(route) }, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 52.dp),
+        // Comes and goes with a short slide instead of jumping (iOS: move from the bottom with a fade).
+        // The last route stays in the bar while it slides away.
+        val lastRoute = remember { arrayOfNulls<Itinerary>(1) }
+        if (route != null) lastRoute[0] = route
+        AnimatedVisibility(route != null,
+            enter = if (reduceMotion) EnterTransition.None else slideInVertically { it } + fadeIn(),
+            exit = if (reduceMotion) ExitTransition.None else slideOutVertically { it } + fadeOut()) {
+            val shown = lastRoute[0] ?: return@AnimatedVisibility
+            Button(onClick = { onOpen(shown) }, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 52.dp),
                 shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-                Text(Fmt.time(route.startTime, route.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(route.endTime, route.legs.lastOrNull()?.to?.tz),
+                Text(Fmt.time(shown.startTime, shown.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(shown.endTime, shown.legs.lastOrNull()?.to?.tz),
                     fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, modifier = Modifier.weight(1f))
                 Text(L10n.t("Show route"), fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.width(6.dp))
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(18.dp))
             }
         }
+    }
+
+    editing?.let { index ->
+        if (index !in 1 until model.stops.size - 1) { editing = null; return@let }
+        StopSheet(model, index, onDismiss = { editing = null }, onTime = { pickingTime = it })
     }
 
     pickingTime?.let { target ->
@@ -438,10 +476,11 @@ private fun timesLine(arrival: Instant?, departure: Instant?): String? = when {
 }
 
 /** A place: its name (tap: another one; hold: move it up or down) and the times there; places in between also how
- *  long you stay (or the time you leave, or a night there) in a compact menu; the destination offers "Be there by". */
+ *  long you stay (or the time you leave, or a night there) as a chip that opens [StopSheet]; the destination offers
+ *  "Be there by". */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun StopRow(model: SectionPlanModel, index: Int, onPick: () -> Unit, onLeaveAt: () -> Unit) {
+private fun StopRow(model: SectionPlanModel, index: Int, onPick: () -> Unit, onEdit: () -> Unit) {
     val ink = LocalInk.current
     val stops = model.stops
     val stop = stops[index]
@@ -464,42 +503,100 @@ private fun StopRow(model: SectionPlanModel, index: Int, onPick: () -> Unit, onL
                     onClick = { moveMenu = false; model.moveStop(index, 1) })
             }
         }
-        val leave = stop.leaveAt
-        if (between && leave != null && !stop.overnight) {
-            SectionChip(Icons.Filled.Schedule, Fmt.time(leave), L10n.t("Depart at"), onLeaveAt)
-            SectionClearButton(L10n.t("Stay after arriving")) { model.setLeaveAt(null, index) }
-        } else if (between) {
-            var open by remember { mutableStateOf(false) }
-            Box {
-                if (stop.overnight) SectionChip(Icons.Filled.NightsStay, L10n.t("Overnight"), L10n.t("Stay overnight")) { open = true }
-                else SectionChip(Icons.Filled.HourglassEmpty, if (stop.stay == 0) L10n.t("No stay") else Fmt.duration(stop.stay * 60),
-                    L10n.f("Stay: %@", Fmt.duration(stop.stay * 60))) { open = true }
-                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                    SectionPlan.STAYS.forEach { m ->
-                        DropdownMenuItem(text = { Text(if (m == 0) L10n.t("No stay") else Fmt.duration(m * 60)) },
-                            trailingIcon = { if (!stop.overnight && stop.stay == m) Icon(Icons.Filled.Check, L10n.t("Selected")) },
-                            onClick = { open = false; model.setStay(m, index) })
-                    }
-                    HorizontalDivider(color = LocalInk.current.hairline)
-                    DropdownMenuItem(text = { Text(L10n.t("Set a departure time")) }, leadingIcon = { Icon(Icons.Filled.Schedule, null) }, onClick = {
-                        open = false
-                        // From when the section in front arrives (or the stay after it), rounded to the next 5 minutes.
-                        val base = model.earliest(index) ?: model.date
-                        model.setOvernight(false, index)
-                        model.setLeaveAt(Instant.ofEpochSecond(Math.floorDiv(base.epochSecond + 299, 300L) * 300), index)
-                    })
-                    DropdownMenuItem(text = { Text(L10n.t("Stay overnight")) }, leadingIcon = { Icon(Icons.Filled.NightsStay, null) },
-                        trailingIcon = { if (stop.overnight) Icon(Icons.Filled.Check, L10n.t("Selected")) },
-                        onClick = { open = false; model.setOvernight(!stop.overnight, index) })
-                    if (stop.arriveBy == null) DropdownMenuItem(text = { Text(L10n.t("Be there by")) }, leadingIcon = { Icon(Icons.Filled.Flag, null) },
-                        onClick = { open = false; model.setArriveBy(model.suggestedArriveBy(index), index) })
-                    HorizontalDivider(color = LocalInk.current.hairline)
-                    DropdownMenuItem(text = { Text(L10n.t("Remove stop"), color = ink.danger) }, onClick = { open = false; model.removeStop(index) })
+        if (between) {
+            // How long to stay, its set departure or a night there, as one chip; a tap opens everything this place can
+            // have ([StopSheet], Dec 2026: before, a menu of words).
+            val leave = stop.leaveAt
+            val description = if (stop.overnight) L10n.t("Stay overnight") else L10n.f("Stay: %@", Fmt.duration(stop.stay * 60))
+            Box(Modifier.testTag("sectionStay")) {
+                when {
+                    stop.overnight -> SectionChip(Icons.Filled.NightsStay, L10n.t("Overnight"), description, onEdit)
+                    leave != null -> SectionChip(Icons.Filled.Schedule, L10n.f("Leave at %@", Fmt.time(leave)), description, onEdit)
+                    else -> SectionChip(Icons.Filled.HourglassEmpty, if (stop.stay == 0) L10n.t("No stay") else Fmt.duration(stop.stay * 60), description, onEdit)
                 }
             }
         } else if (index > 0 && stop.arriveBy == null) {
             // The destination: "Be there by" (a meeting, a train to catch elsewhere).
             SectionChip(Icons.Filled.Flag, L10n.t("Be there by")) { model.setArriveBy(model.suggestedArriveBy(index), index) }
+        }
+    }
+}
+
+/**
+ * Everything one place in between can have, to see at a glance (iOS SectionStopSheet, Dec 2026, "set parameters per
+ * stop"): how long to stay as tiles (or a night there), a set time to leave, "Be there by" with its time, and taking it
+ * out. Every change searches the sections from this place on again. Times are picked in the screen's time dialog ([onTime]).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StopSheet(model: SectionPlanModel, index: Int, onDismiss: () -> Unit, onTime: (TimeTarget) -> Unit) {
+    val ink = LocalInk.current
+    val stop = model.stops.getOrNull(index) ?: return
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = ink.ground) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stop.place?.title ?: L10n.t("Stop in between"), fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
+                TextButton(onClick = onDismiss, modifier = Modifier.testTag("sectionStopDone")) {
+                    Text(L10n.t("Done"), fontWeight = FontWeight.SemiBold, color = ink.ink)
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(L10n.t("Stay"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+                OptionTileGrid(3, SectionPlan.STAYS.map { m ->
+                    OptionTileSpec(if (m == 0) Icons.Filled.SwapHoriz else Icons.Filled.HourglassEmpty,
+                        if (m == 0) L10n.t("No stay") else Fmt.duration(m * 60),
+                        !stop.overnight && stop.leaveAt == null && stop.stay == m, tag = "sectionStayTile-$m") {
+                        model.setLeaveAt(null, index)
+                        model.setStay(m, index)
+                    }
+                } + OptionTileSpec(Icons.Filled.NightsStay, L10n.t("Overnight"), stop.overnight, tag = "sectionOvernightTile") {
+                    model.setOvernight(!stop.overnight, index)
+                })
+            }
+            Surface(shape = RoundedCornerShape(14.dp), color = ink.surface) {
+                Column(Modifier.animateContentSize()) {
+                    val leave = stop.leaveAt
+                    Box(Modifier.testTag("sectionLeaveAtSwitch")) {
+                        SwitchRow(L10n.t("Set a departure time"), leave != null) { on ->
+                            if (on) {
+                                // From when the section in front arrives (or the stay after it), on the next 5 minutes.
+                                val base = model.earliest(index) ?: model.date
+                                model.setLeaveAt(Instant.ofEpochSecond(Math.floorDiv(base.epochSecond + 299, 300L) * 300), index)
+                            } else model.setLeaveAt(null, index)
+                        }
+                    }
+                    if (leave != null) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(L10n.t("Depart at"), color = ink.muted, modifier = Modifier.weight(1f))
+                        Box(Modifier.testTag("sectionLeaveAt")) {
+                            SectionChip(Icons.Filled.Schedule, if (stop.overnight) Fmt.dayLabel(leave) + ", " + Fmt.time(leave) else Fmt.time(leave),
+                                L10n.t("Depart at")) { onTime(TimeTarget.LeaveAt(index)) }
+                        }
+                    }
+                    HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(start = 16.dp))
+                    val deadline = stop.arriveBy
+                    Box(Modifier.testTag("sectionArriveBySwitch")) {
+                        SwitchRow(L10n.t("Be there by"), deadline != null) { on ->
+                            model.setArriveBy(if (on) model.suggestedArriveBy(index) else null, index)
+                        }
+                    }
+                    if (deadline != null) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(L10n.t("Be there by"), color = ink.muted, modifier = Modifier.weight(1f))
+                        SectionChip(Icons.Filled.Schedule, Fmt.dayLabel(deadline) + ", " + Fmt.time(deadline), L10n.t("Be there by")) {
+                            onTime(TimeTarget.ArriveBy(index))
+                        }
+                    }
+                }
+            }
+            Surface(onClick = { onDismiss(); model.removeStop(index) }, shape = RoundedCornerShape(14.dp), color = ink.surface, contentColor = ink.danger,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Delete, null, Modifier.size(18.dp))
+                    Text("  " + L10n.t("Remove stop"), fontWeight = FontWeight.SemiBold)
+                }
+            }
         }
     }
 }
@@ -577,7 +674,7 @@ private fun SectionDetailRow(icon: ImageVector, label: String, trailing: @Compos
  *  between; then the way found (tap: another departure), "Keep this connection" and "Change at…", or what the section
  *  waits for. */
 @Composable
-private fun SectionCard(model: SectionPlanModel, index: Int, onChoose: () -> Unit, onRetry: () -> Unit, onInsert: () -> Unit) {
+private fun SectionCard(model: SectionPlanModel, index: Int, reduceMotion: Boolean, onChoose: () -> Unit, onRetry: () -> Unit, onInsert: () -> Unit) {
     val ink = LocalInk.current
     val section = model.sections[index]
     val ticket = model.anchor?.index == index
@@ -603,10 +700,23 @@ private fun SectionCard(model: SectionPlanModel, index: Int, onChoose: () -> Uni
                 Text(" $s", color = ink.muted, fontSize = 13.sp, maxLines = 2)
             }
         }
-        when (section.state) {
-            SectionState.LOADING -> Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(color = ink.ink, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                Text("  " + section.mode.title, color = ink.muted, fontSize = 13.sp)
+        // Results, waiting and failures fade into each other instead of jumping (Dec 2026, "smoother"; none with
+        // "Remove animations").
+        AnimatedContent(section.state, Modifier.fillMaxWidth(), label = "section",
+            transitionSpec = {
+                if (reduceMotion) EnterTransition.None togetherWith ExitTransition.None
+                else (fadeIn(tween(220)) togetherWith fadeOut(tween(120))).using(SizeTransform(clip = false))
+            }) { state ->
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        when (state) {
+            // The same soft field the way found will fill (Dec 2026): it fades in where the spinner was, no jump.
+            SectionState.LOADING -> Surface(shape = RoundedCornerShape(14.dp), color = ink.fill, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.heightIn(min = 40.dp).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(color = ink.ink, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Icon(section.mode.icon(), null, Modifier.size(15.dp), tint = ink.muted)
+                    Text(" " + section.mode.title, color = ink.muted, fontSize = 13.sp)
+                }
             }
             SectionState.FAILED -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(L10n.t("This section could not be loaded."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
@@ -649,6 +759,8 @@ private fun SectionCard(model: SectionPlanModel, index: Int, onChoose: () -> Uni
                     }
                 }
             }
+        }
+        }
         }
     }
 }

@@ -1326,6 +1326,15 @@ fun ConnectionGuide(onDismiss: () -> Unit) {
         })
 }
 
+/** A route or the loader in the results list: fades in, slides to its place and fades out with a short spring
+ *  (iOS PlanView .animation(.snappy), Dec 2026); still with the system's "Remove animations". */
+@Composable
+private fun androidx.compose.foundation.lazy.LazyItemScope.animateRoute(): Modifier =
+    if (rememberReduceMotion()) Modifier
+    else Modifier.animateItem(fadeInSpec = androidx.compose.animation.core.tween(220),
+        placementSpec = androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
+        fadeOutSpec = androidx.compose.animation.core.tween(150))
+
 /** Options, sort, the routes, other ways, earlier/later: shared by Plan and Go Now. */
 private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: PlanState, vm: PlanViewModel, ink: Ink, timelines: Boolean, onOptions: () -> Unit,
                                                                         onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null,
@@ -1367,7 +1376,11 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
             }
         }
         when {
-            state.loading -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) } }
+            // Dec 2026, "smoother, less jerky": the loader fades in and out, new routes fade and slide into place
+            // instead of appearing in one frame (off with "Remove animations").
+            state.loading -> item("loading") {
+                Box(animateRoute().fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) }
+            }
             state.error != null -> item { Text(state.error, color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
         }
         if (!state.loading && state.note != null && state.routes.isNotEmpty()) item("note") {
@@ -1408,11 +1421,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                 }
             }
             item(r.routeKey) {
+                Box(animateRoute()) {
                 RouteCard(r, state.badges[r.routeKey].orEmpty(),
                     if (r.routeKey == rec) io.github.elija7580.publit.data.SmartRouting.reason(r, state.routes) else null, timelines,
                     leave = state.from == Endpoint.Here && state.time == null && !state.lastConnection, day = if (inTimeOrder) null else label,
                     dayTint = tint, wait = state.waits[r.routeKey],
                     via = if (state.vias.isEmpty()) null else io.github.elija7580.publit.data.PlanVia.timedLine(state.vias, r)) { vm.open(r) }
+                }
             }
             // Area search (Publit#223): the stop to be picked up at, shared in one tap (iOS AreaMeetingRow).
             state.meeting(r)?.let { m -> item("meet-" + r.routeKey) {
