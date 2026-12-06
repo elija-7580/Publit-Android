@@ -39,8 +39,12 @@ import kotlin.math.max
 
 /** What a map shows (GoogleMapContent on iOS): lines, then round dots, drawn in this order. */
 data class MapContent(val lines: List<Line> = emptyList(), val dots: List<Dot> = emptyList(), val areas: List<Area> = emptyList()) {
-    /** A filled outline (rings by the even-odd rule): areas with missing timetable data. */
-    data class Area(val rings: List<List<LatLon>>, val strong: Boolean)
+    /**
+     * A filled outline (rings by the even-odd rule): areas with missing timetable data. [level] 0 partial, 1 sparse,
+     * 2 none (the veil deepens); [label] at [labelAt] says what is missing there.
+     */
+    data class Area(val rings: List<List<LatLon>>, val strong: Boolean, val level: Int = if (strong) 2 else 0,
+                    val label: String? = null, val labelAt: LatLon? = null)
     data class Line(val points: List<LatLon>, val color: Color, val width: Float)
     /**
      * A round dot: stop, vehicle, start, destination. [labelSize]/[labelBold]: a station of the zoomed-out map, its name
@@ -333,7 +337,12 @@ private class MapHolder(ctx: Context) {
         s.addSource(GeoJsonSource("pub-areas"))
         s.addLayer(org.maplibre.android.style.layers.FillLayer("pub-areas", "pub-areas").withProperties(
             P.fillColor(toColor(get("fill"))), P.fillOutlineColor(toColor(get("edge")))))
-        s.addLayer(LineLayer("pub-area-edges", "pub-areas").withProperties(P.lineColor(toColor(get("edge"))), P.lineWidth(1f)))
+        s.addLayer(LineLayer("pub-area-edges", "pub-areas").withProperties(P.lineColor(toColor(get("edge"))), P.lineWidth(1.25f)))
+        // What each gap is, in a quiet label inside it; left out where it would overlap other names.
+        s.addSource(GeoJsonSource("pub-area-labels"))
+        s.addLayer(org.maplibre.android.style.layers.SymbolLayer("pub-area-labels", "pub-area-labels").withProperties(
+            P.textField(get("label")), P.textSize(11f), P.textFont(arrayOf("Noto Sans Bold")), P.textOptional(true),
+            P.textColor(toColor(get("textColor"))), P.textHaloColor(toColor(get("halo"))), P.textHaloWidth(1.5f)))
         s.addSource(GeoJsonSource("pub-lines"))
         s.addSource(GeoJsonSource("pub-dots"))
         s.addLayer(LineLayer("pub-lines", "pub-lines").withProperties(
@@ -380,10 +389,24 @@ private class MapHolder(ctx: Context) {
         val dots = content.dots.map(::feature)
         val areas = content.areas.map { a ->
             Feature.fromGeometry(org.maplibre.geojson.Polygon.fromLngLats(a.rings.map { r -> r.map { Point.fromLngLat(it.lon, it.lat) } + listOfNotNull(r.firstOrNull()?.let { Point.fromLngLat(it.lon, it.lat) }) })).apply {
-                // Neutral grey, not orange: orange is for delays, and orange areas read like closed zones.
-                addStringProperty("fill", if (a.strong) "rgba(142,142,147,0.22)" else "rgba(142,142,147,0.12)"); addStringProperty("edge", "rgba(142,142,147,0.7)")
+                // Dec 2026 (feedback before 1.4): a light grey fill and edge drew whitish strokes on the dark map and read
+                // like barriers. Now a quiet veil as maps grey out what they do not know: darker on a dark map, soft grey
+                // on a light one, the edge mid grey, never lighter than the roads (iOS CoverageOverlays.style).
+                val alpha = when (a.level) { 2 -> if (dark) 0.34 else 0.13; 1 -> if (dark) 0.26 else 0.10; else -> if (dark) 0.18 else 0.07 }
+                addStringProperty("fill", if (dark) "rgba(0,0,0,$alpha)" else "rgba(89,89,89,$alpha)")
+                addStringProperty("edge", if (dark) "rgba(107,107,107,${if (a.level == 2) 0.9 else 0.7})" else "rgba(115,115,115,${if (a.level == 2) 0.75 else 0.55})")
             }
         }
+        val areaLabels = content.areas.mapNotNull { a ->
+            val at = a.labelAt ?: return@mapNotNull null
+            val text = a.label ?: return@mapNotNull null
+            Feature.fromGeometry(Point.fromLngLat(at.lon, at.lat)).apply {
+                addStringProperty("label", text)
+                addStringProperty("textColor", if (dark) "rgba(170,170,170,1)" else "rgba(90,90,90,1)")
+                addStringProperty("halo", if (dark) "rgba(11,11,12,0.9)" else "rgba(255,255,255,0.9)")
+            }
+        }
+        s.getSourceAs<GeoJsonSource>("pub-area-labels")?.setGeoJson(FeatureCollection.fromFeatures(areaLabels))
         s.getSourceAs<GeoJsonSource>("pub-areas")?.setGeoJson(FeatureCollection.fromFeatures(areas))
         s.getSourceAs<GeoJsonSource>("pub-lines")?.setGeoJson(FeatureCollection.fromFeatures(lines))
         s.getSourceAs<GeoJsonSource>("pub-dots")?.setGeoJson(FeatureCollection.fromFeatures(dots))

@@ -3,6 +3,8 @@
 package io.github.elija7580.publit
 
 import io.github.elija7580.publit.core.LatLon
+import io.github.elija7580.publit.data.CoverageArea
+import io.github.elija7580.publit.data.CoverageLevel
 import io.github.elija7580.publit.data.LineColors
 import io.github.elija7580.publit.data.LineShape
 import io.github.elija7580.publit.data.LiveMap
@@ -62,6 +64,9 @@ class MapLookTest {
         assertEquals(1.25f, LiveMap.lineWidth("TRAM", LiveMap.Tier.OVERVIEW))
         assertEquals(1f, LiveMap.lineWidth("BUS", LiveMap.Tier.CITY))
         assertEquals(0.8f, LiveMap.lineAlpha(LiveMap.CITY_GREY_HEX, LiveMap.Tier.CITY))
+        assertEquals(0.8f, LiveMap.lineAlpha(LiveMap.CITY_GREY_HEX, LiveMap.Tier.CITY, "TRAM"))
+        assertEquals(0.55f, LiveMap.lineAlpha(LiveMap.CITY_GREY_HEX, LiveMap.Tier.CITY, "BUS"))
+        assertEquals(1f, LiveMap.lineAlpha(LiveMap.CITY_GREY_HEX, LiveMap.Tier.DETAIL, "BUS"))
         assertEquals(1f, LiveMap.lineAlpha(LiveMap.CITY_GREY_HEX, LiveMap.Tier.DETAIL))
         assertEquals(8f, LiveMap.dotSize(LiveMap.Tier.CITY))
         assertEquals(6f, LiveMap.dotSize(LiveMap.Tier.OVERVIEW))
@@ -103,5 +108,27 @@ class MapLookTest {
         val kept = LiveMap.capped(buses + LineShape("s1", "SUBURBAN", "3F7BE0", pts))
         assertEquals(LiveMap.MAX_SHAPES, kept.size)
         assertEquals("s1", kept.last().id)
+    }
+
+    /** Dec 2026: buses over the whole city view; a bus hop without a shape 6 km long is no line there (iOS LiveMapTests). */
+    @Test fun cityViewDrawsBusesButNoLongStraightHops() {
+        fun withShape(seg: String, polyline: String) = seg.trimEnd().removeSuffix("}") + ""","polyline":"$polyline"}"""
+        val near = withShape(seg("A", 48.20 to 16.30, 0.0, "B", 48.205 to 16.30, 0.0, "BUS"), "_aeeH_rnbBg^?")
+        val far = withShape(seg("C", 48.20 to 16.40, 0.0, "D", 48.255 to 16.40, 0.0, "BUS"), "_aeeH_cbcBwvI?")
+        val segs = json.decodeFromString(ListSerializer(TripSegment.serializer()), "[$near,$far]")
+        val city = LiveMap.build(segs, ModeFilter(), 5, 1.0, tier = LiveMap.Tier.CITY, buses = true)
+        assertEquals("the short bus hop stays, the long straight one goes", 1, city.shapes.size)
+        val detail = LiveMap.build(segs, ModeFilter(), 5, 1.0, tier = LiveMap.Tier.DETAIL, buses = true)
+        assertEquals("close in both stay", 2, detail.shapes.size)
+    }
+
+    /** A U shape: the middle of its bounds lies in the gap of the U, the gap's label goes into an arm. */
+    @Test fun gapLabelLiesInside() {
+        val u = listOf(LatLon(0.0, 0.0), LatLon(0.0, 3.0), LatLon(3.0, 3.0), LatLon(3.0, 2.0),
+            LatLon(1.0, 2.0), LatLon(1.0, 1.0), LatLon(3.0, 1.0), LatLon(3.0, 0.0))
+        val area = CoverageArea("u", CoverageLevel.NONE, emptyList(), "U", "U", "", null, listOf(u))
+        val p = area.labelPoint
+        assertNotNull(p)
+        assertTrue(area.contains(p!!))
     }
 }

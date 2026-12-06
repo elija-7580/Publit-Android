@@ -108,7 +108,8 @@ class VehicleTrack(val id: String, val name: String, val mode: String, val color
 object LiveMap {
     private val excluded = setOf("AIRPLANE")
     private const val MAX_SEGMENT = 200_000.0
-    const val MAX_SHAPES = 1500
+    /** 2500 since Dec 2026 (was 1500): buses over a whole city (iOS LiveMap.maxShapes). */
+    const val MAX_SHAPES = 2500
     const val MAX_VEHICLES = 300
 
     class Snapshot(val shapes: List<LineShape>, val tracks: List<VehicleTrack>)
@@ -180,7 +181,12 @@ object LiveMap {
     }
 
     /** Opacity of a line: the grey web zoomed out stays behind the coloured lines. */
-    fun lineAlpha(hex: String, tier: Tier) = if (tier != Tier.DETAIL && LineColors.normalized(hex) == CITY_GREY_HEX) 0.8f else 1f
+    /** Buses, drawn over the whole city view since Dec 2026, a step quieter than trams (iOS LiveMap.lineAlpha). */
+    fun lineAlpha(hex: String, tier: Tier, mode: String = ""): Float = when {
+        tier == Tier.DETAIL || LineColors.normalized(hex) != CITY_GREY_HEX -> 1f
+        ModeGroup.of(mode) == ModeGroup.BUS -> 0.55f
+        else -> 0.8f
+    }
 
     /** Diameter of a vehicle drawn as a dot: 8 over a city (and close in when crowded), 6 over a region (was 8–13). */
     fun dotSize(tier: Tier) = if (tier == Tier.OVERVIEW) 6f else 8f
@@ -306,6 +312,20 @@ object LiveMap {
     }
 
     /** Trains of every kind: what the zoomed-out map still shows. */
+    /**
+     * Zoomed out, a bus or tram hop without a shape longer than this is left out: drawn it is a straight grey stroke
+     * across blocks and parks (feedback Dec 2026, "white lines"). Close in it stays (iOS LiveMap.isStrayStraight).
+     */
+    const val MAX_STRAIGHT_CITY_HOP_METERS = 2_500.0
+
+    fun isStrayStraight(s: TripSegment, followsTracks: Boolean, tier: Tier): Boolean {
+        if (tier == Tier.DETAIL || followsTracks) return false
+        return when (ModeGroup.of(s.mode)) {
+            ModeGroup.BUS, ModeGroup.TRAM -> LatLon(s.from.lat, s.from.lon).distanceTo(LatLon(s.to.lat, s.to.lon)) > MAX_STRAIGHT_CITY_HOP_METERS
+            else -> false
+        }
+    }
+
     fun isRail(mode: String) = ModeGroup.of(mode).let { it == ModeGroup.TRAIN || it == ModeGroup.SUBURBAN }
 
     /** [tier]: what the zoom level shows ([overview] = trains only); [buses]: in the city view, buses too (iOS LiveMap.build). */
@@ -322,6 +342,7 @@ object LiveMap {
             // `distance` is the length of the whole trip (927 km for a Frecciarossa): only a hop without a shape whose
             // stops lie that far apart is left out, it would be a straight line across the country (iOS, Milan feedback).
             if (way.points.size <= 2 && LatLon(s.from.lat, s.from.lon).distanceTo(LatLon(s.to.lat, s.to.lon)) > MAX_SEGMENT) continue
+            if (isStrayStraight(s, way.followsTracks, tier)) continue
             val points = Polyline.simplify(way.points, tolerance)
             if (points.size < 2) continue
             val key = shapeKey(s, color, straight = !way.followsTracks)
