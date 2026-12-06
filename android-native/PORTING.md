@@ -524,3 +524,9 @@ So läuft es:
 - `EmptyState` (Symbol, Titel, Zeile, Taste) für Nearby (nicht verfügbar / Filter / keine Abfahrten), Wünsche nicht erreichbar, Fahrt nicht gefunden, keine Tickets.
 - `LogoLoader` (Logo-Strich mit gelbem Punkt, wie iOS) statt Material-Spinner beim Laden einer Seite oder Liste; kleine Spinner in Knöpfen und Zeilen bleiben.
 - Offen: Plan/Abschnitte (paralleler Thread), Konto-Screens (Login-Thread), Live-Fahrt (Live-Thread); fester deutscher Text „Das dauert ungewöhnlich lange…“ in Nearby ist nicht übersetzt.
+
+## Wallet-Pässe aktualisieren sich selbst (2026-12-06, iOS `WalletPassUpdates`/`WalletPassRefresher`, Publit#325, #334)
+- [x] Vorher behielt der `.pkpass`-Import nichts aus `pass.json` außer den gelesenen Ticketfeldern (kein `webServiceURL`, kein `authenticationToken`, keine Datei). Jetzt: `TicketPass.webService` (URL nur https, `passTypeIdentifier`, `serialNumber`, Token ab 16 Zeichen, `lastModified`, `lastChecked`, `lastUpdated`), gesetzt in `WalletPassImport.readJson`.
+- [x] `tickets/WalletPassUpdates.kt`: `GET {webServiceURL}/v1/passes/{type}/{serial}` mit `Authorization: ApplePass {token}` und `If-Modified-Since`, ohne Umleitungen und Cache; 200 mit lesbarem Pass (gleicher Serial) ersetzt Code, Gültigkeit, Strecke, Passagier, Klasse, Nummer (`PassStore.applyWalletUpdate`), 304/Fehler behalten den Pass (`setWebService` merkt nur die Prüfzeit). Je Pass höchstens alle 6 h (App nach vorn, Tickets-Tab), Herunterziehen in der Wallet höchstens 1×/min; nicht bei von Hand archivierten oder seit über 45 Tagen abgelaufenen Pässen.
+- [x] Detail: „Updates automatically“ / „Updated <vor x>“ (Text aus dem iOS-Katalog). Vorher gespeicherte Pässe: dieselbe `.pkpass` noch einmal öffnen schaltet die Aktualisierung für das vorhandene Ticket (gleicher Code) ein.
+- Tests: `WalletPassUpdatesTest`. `versionName` unverändert. Nicht am Gerät und nicht gegen einen echten Pass-Server getestet.

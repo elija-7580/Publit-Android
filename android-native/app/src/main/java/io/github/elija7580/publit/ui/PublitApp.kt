@@ -122,6 +122,12 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { vm.permissionResult() }
         val tripLink by openTrip.collectAsStateWithLifecycle()
         val linkContext = androidx.compose.ui.platform.LocalContext.current
+        // Tickets from Wallet passes that update themselves (Publit#325), each at most every 6 hours, when the app comes to the front.
+        val passUpdateScope = androidx.compose.runtime.rememberCoroutineScope()
+        LifecycleResumeEffect(Unit) {
+            passUpdateScope.launch { io.github.elija7580.publit.tickets.WalletPassUpdates.refresh(passes) }
+            onPauseOrDispose { }
+        }
         var sharedRoute by remember { mutableStateOf<io.github.elija7580.publit.data.SharedRoute?>(null) }
         var pendingPass by remember { mutableStateOf<PendingImport?>(null) }
         /** A Wallet pass from another app waits for the Tickets tab's screens before its editor opens. */

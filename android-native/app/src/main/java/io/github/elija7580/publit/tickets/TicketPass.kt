@@ -46,6 +46,8 @@ data class TicketPass(
     val archivedAt: ApiInstant? = null,
     /** The user took an expired ticket back out of the archive: it stays in the list. */
     val keptOut: Boolean? = null,
+    /** Where an imported Wallet pass (`.pkpass`) gets its updates from (Publit#325, #334). Null for every other ticket. */
+    val webService: WebService? = null,
     val createdAt: ApiInstant = Instant.now(),
     val updatedAt: ApiInstant = Instant.now(),
 ) {
@@ -133,6 +135,26 @@ data class TicketPass(
     }
 
     @Serializable data class Logo(val file: String, val source: String? = null)
+
+    /**
+     * The update address of a Wallet pass, from its `pass.json` (Publit#325, #334; TicketPass.WebService on iOS). With it
+     * Publit asks the operator's own server for a newer version of the pass (PassKit web service, without push).
+     */
+    @Serializable
+    data class WebService(
+        /** `webServiceURL`, https only. */
+        val url: String,
+        val passTypeIdentifier: String,
+        val serialNumber: String,
+        /** `authenticationToken`: identifies the pass to its server. Stays on the device. */
+        val authenticationToken: String,
+        /** The server's `Last-Modified`, sent back as `If-Modified-Since`. */
+        val lastModified: String? = null,
+        /** When Publit last got an answer from the server. */
+        val lastChecked: ApiInstant? = null,
+        /** When the server last sent a newer pass. */
+        val lastUpdated: ApiInstant? = null,
+    )
 
     @Serializable
     data class Document(val file: String, val kind: Kind, val page: Int = 0, val fingerprint: String? = null) {
