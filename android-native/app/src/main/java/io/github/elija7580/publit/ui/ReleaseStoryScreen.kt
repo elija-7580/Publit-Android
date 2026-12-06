@@ -33,6 +33,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DirectionsBus
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.Tram
@@ -230,6 +235,11 @@ private fun cardIcon(symbol: String): ImageVector = when {
     symbol.startsWith("tram") -> Icons.Filled.Tram
     symbol.startsWith("train") -> Icons.Filled.Train
     symbol.startsWith("bicycle") -> Icons.AutoMirrored.Filled.DirectionsBike
+    symbol.startsWith("rectangle.stack") -> Icons.Filled.ViewCarousel
+    symbol.startsWith("slider") -> Icons.Filled.Tune
+    symbol.startsWith("bus") -> Icons.Filled.DirectionsBus
+    symbol.startsWith("point.topleft") -> Icons.Filled.Route
+    symbol.startsWith("paintpalette") -> Icons.Filled.Palette
     else -> Icons.Filled.AutoAwesome
 }
 

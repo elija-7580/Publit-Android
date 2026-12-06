@@ -42,6 +42,19 @@ data class ReleaseStory(
         data object Boarding : Demo
         /** Your own cycling speed makes the bike ride shorter. */
         data object CyclingSpeed : Demo
+        /** The live trip as tiles (ride, change, next ride) that swipe on by themselves; minutes count down. */
+        data object LiveTiles : Demo
+        /** Route options as a grid of tiles that light up and can be tapped. */
+        data object RouteTiles : Demo
+        /** A drawn city map: metro and tram lines, every bus fading in, a mode bar, an area without data. */
+        data object CityBuses : Demo
+        /**
+         * Stops in between appear one after the other, each section with its own ride. [overnight] marks the stop
+         * (index) you stay the night at, [arriveBy] the time to be at the last stop.
+         */
+        data class Sections(val stops: List<String>, val rides: List<String>, val overnight: Int? = null, val arriveBy: String? = null) : Demo
+        /** Line badges, each drawing its line in the same colour. */
+        data object LineColours : Demo
     }
 
     data class Card(
@@ -102,6 +115,51 @@ data class ReleaseStory(
 
         /** Newest first. */
         val all: List<ReleaseStory> = listOf(
+            ReleaseStory(
+                // The iOS 1.4 story (Publit ReleaseStory.swift, commit 8ec26b3): the same five cards, fixes and
+                // "Also new" with the same keys. There was no 1.3 story on Android, so 1.3 users see this one too.
+                version = "1.4",
+                badge = "The stable update",
+                headline = "Everything at a glance.",
+                thanks = "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
+                fixCount = 9,
+                cards = listOf(
+                    Card("live-tiles", "rectangle.stack", Credit.TESTERS, "Your trip in tiles.",
+                        "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
+                        Demo.LiveTiles, null),
+                    Card("route-tiles", "slider.horizontal.3", Credit.COMMUNITY, "Route options at a glance.",
+                        "Modes, walking and changes as tiles you tap, instead of long lists.",
+                        Demo.RouteTiles, Target.PLAN),
+                    Card("city-buses", "bus.fill", Credit.COMMUNITY, "Every bus on the map.",
+                        "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
+                        Demo.CityBuses, Target.NEARBY),
+                    Card("plan-sections", "point.topleft.down.to.point.bottomright.curvepath", Credit.COMMUNITY, "Plan in sections.",
+                        "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
+                        Demo.Sections(
+                            stops = listOf("Wien", "Salzburg", "München", "Zürich"),
+                            rides = listOf("RJX 162 · 2 h 22", "RJ 63 · 1 h 31", "EC 195 · 3 h 32"),
+                            overnight = 1, arriveBy = "18:00"),
+                        Target.PLAN),
+                    Card("line-colours", "paintpalette", Credit.TESTERS, "Lines in their own colours.",
+                        "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
+                        Demo.LineColours, Target.NEARBY),
+                ),
+                fixes = listOf(
+                    "Line colours on the map match the badges again.",
+                    "A saved trip without rides no longer closes the app.",
+                    "A damaged timetable or pass file no longer closes the app.",
+                    "No stray straight lines across the city when zooming out.",
+                    "Route options no longer hide behind each other.",
+                ),
+                alsoNew = listOf(
+                    "The map sits on top of stops, rides and lines, and opens full screen.",
+                    "Buttons, lists and loading look the same everywhere.",
+                    "Sign in on publit.eu, also with your authenticator app or a passkey (beta).",
+                    "Saved trips show their line with all stops.",
+                    "Stops on the way with their times.",
+                    "Smoother animations when screens change.",
+                ),
+            ),
             ReleaseStory(
                 // The iOS 1.2 story (Publit ReleaseStory.swift), with what Android has: "Picked up nearby" and the
                 // three Plan tiles do not exist here yet, Health Connect instead of Apple Health, the launcher
