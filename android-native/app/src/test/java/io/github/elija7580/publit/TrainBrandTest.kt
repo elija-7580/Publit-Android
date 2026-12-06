@@ -60,7 +60,8 @@ class TrainBrandTest {
         assertEquals(TrainBrand.VIENNA_S45, LiveMap.colorHex(null, "SUBURBAN", LiveMap.Tier.CITY, "S45", at))
         assertEquals(TrainBrand.AUSTRIAN_S_BAHN, LiveMap.colorHex(null, "SUBURBAN", LiveMap.Tier.DETAIL, "S7", at))
         assertEquals(TrainBrand.OEBB_RED, LiveMap.colorHex(null, "HIGHSPEED_RAIL", LiveMap.Tier.OVERVIEW, "RJ 252", at))
-        assertEquals(LiveMap.RAIL_BLUE_HEX, LiveMap.colorHex(null, "REGIONAL_RAIL", LiveMap.Tier.CITY, "R 5", "x_it-trenord_1"))
+        assertEquals("17707F", LiveMap.colorHex(null, "REGIONAL_RAIL", LiveMap.Tier.CITY, "R 5", "x_it-trenord_1"))
+        assertEquals("1D3F8F", LiveMap.colorHex(null, "REGIONAL_RAIL", LiveMap.Tier.DETAIL, "IC 3037", "x_nl-ns_1"))
         assertEquals(LiveMap.CITY_GREY_HEX, LiveMap.colorHex(null, "TRAM", LiveMap.Tier.CITY, "S1", at))
     }
 }

@@ -529,7 +529,8 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                     onOpen: ((Itinerary) -> Unit)? = null,
                     onReturnTrip: (() -> Unit)? = null,
                     shift: io.github.elija7580.publit.data.RouteShift.Search? = null,
-                    onShifted: ((Itinerary) -> Unit)? = null) {
+                    onShifted: ((Itinerary) -> Unit)? = null,
+                    lineDestination: String? = null) {
     val ink = LocalInk.current
     // A broken or unlikely change before the trip has started: an earlier way to the same connection (iOS build 109).
     var earlier by remember(it.routeKey) { mutableStateOf<io.github.elija7580.publit.data.CatchEarlier.Rescue?>(null) }
@@ -575,7 +576,18 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
         earlier?.let { r -> if (onOpen != null) item("earlier") { CatchEarlierCard(r) { onOpen(r.route) } } }
         if (changes.isNotEmpty()) item("changes") { ChangesCard(changes) }
         if (it.transitLegs.any { l -> l.endTime > java.time.Instant.now() }) item("getoff") { GetOffCard(it) }
-        items(it.legs.size) { i ->
+        // A saved trip: its steps as the one line of the live trip (iOS TripLineDiagram, Publit#353), not the old timeline.
+        if (lineDestination != null) item("line") {
+            val steps = remember(it) { io.github.elija7580.publit.data.TripGuide.steps(it) }
+            val now = java.time.Instant.now()
+            val live = if (now < it.startTime) -1 else io.github.elija7580.publit.data.TripGuide.timeIndex(steps, it, now)
+            val rideLeg = steps.getOrNull(live)?.takeIf { s -> s.kind == io.github.elija7580.publit.data.GuideStep.Kind.RIDE }?.legIndex
+            val exits by androidx.compose.runtime.produceState(false, it.id) { value = io.github.elija7580.publit.data.StationExits.load(it) }
+            Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+                TripLineDiagram(it, steps, live, null, lineDestination,
+                    rideLeg?.let { j -> io.github.elija7580.publit.data.TripProgress.at(now, it.legs[j].allStops) }, exits) { }
+            }
+        } else items(it.legs.size) { i ->
             val leg = it.legs[i]
             TransferCard(it, i)
             Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {

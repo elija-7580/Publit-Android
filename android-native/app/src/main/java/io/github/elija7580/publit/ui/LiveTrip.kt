@@ -178,24 +178,19 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     // the timeline in the sheet shows every stage and change.
     // Exit numbers for the change rows ("Exit B2") arrive from OpenStreetMap a moment later.
     val changeExits by produceState(false, it.id) { value = StationExits.load(it) }
-    val nextChange = remember(it, overview, index, live, changeExits) { LiveChange.target(if (overview) steps[live] else step, it)?.let { t -> LiveChange.of(it, t) } }
-    // How current the times are, always in view over the stage card (a tap loads them again; iOS Publit#258).
+    // How current the times are, always in view over the tiles (a tap loads them again; iOS Publit#258).
     val freshness = if (it.transitLegs.isEmpty()) null
         else LiveGlance.freshness(trip.refreshedAt, trip.savedAt, failedAt, LiveGlance.hasLiveTimes(it), now)
-    // The ride at a glance (iOS RideGlanceCard): on board the ride under way, while waiting the ride to come.
-    val glanceStep = if (overview) steps[live] else step
-    val glanceLeg = if (glanceStep.kind == GuideStep.Kind.RIDE || glanceStep.kind == GuideStep.Kind.WAIT) it.legs[glanceStep.legIndex] else null
+    // Tiles (iOS Publit#353): start, each ride, each change, arrival; the ride and change cards under the stage card are gone.
+    val tiles = remember(steps) { TripTile.tiles(steps) }
     val liveRide: TripProgress? = if (steps[live].kind != GuideStep.Kind.RIDE) null
         else if (steps[live] == step) ride else RideLead.position(it.legs[steps[live].legIndex], now, here)?.progress
-    val glanceProgress: TripProgress = if (glanceStep.kind != GuideStep.Kind.RIDE) TripProgress.NotStarted
-        else (if (glanceStep == step) ride else RideLead.position(it.legs[glanceStep.legIndex], now, here)?.progress) ?: TripProgress.NotStarted
     val sheet = rememberBottomSheetScaffoldState()
     val sheetScope = androidx.compose.runtime.rememberCoroutineScope()
     var menu by remember { mutableStateOf(false) }
     // The cards grow with the text size (200 %: twice as high), the sheet's resting height with them (Publit#245).
-    val peek = io.github.elija7580.publit.data.LiveTripText.peekHeight(androidx.compose.ui.platform.LocalDensity.current.fontScale, nextChange != null).dp +
-        (if (freshness != null) 30.dp else 0.dp) +
-        (if (glanceLeg != null) (io.github.elija7580.publit.data.LiveTripText.GLANCE_CARD_DP * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 2f) + 8f).dp else 0.dp)
+    val peek = io.github.elija7580.publit.data.LiveTripText.peekHeight(androidx.compose.ui.platform.LocalDensity.current.fontScale, false).dp +
+        (if (freshness != null) 30.dp else 0.dp)
     BottomSheetScaffold(
         scaffoldState = sheet,
         sheetPeekHeight = peek,
@@ -204,22 +199,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
         sheetContent = {
             Column(Modifier.fillMaxHeight(0.88f)) {
                 freshness?.let { f -> FreshnessLine(f, loading) { onRefresh?.invoke() }; Spacer(Modifier.height(8.dp)) }
-                StagePager(steps, it, trip.toName, live, now, shown) { i -> show(i) }
-                // Pulled up: the ride and change cards leave the top; the change shows among the stops (Publit#340).
-                val sheetUp = sheet.bottomSheetState.targetValue == SheetValue.Expanded
-                glanceLeg?.takeIf { !sheetUp }?.let { g ->
-                    Spacer(Modifier.height(8.dp))
-                    RideGlanceCard(g, glanceProgress) {
-                        steps.indexOfFirst { s -> s.kind == GuideStep.Kind.RIDE && s.legIndex == glanceStep.legIndex }.takeIf { i -> i >= 0 }?.let { i -> show(i) }
-                    }
-                }
-                nextChange?.takeIf { !sheetUp }?.let { c ->
-                    Spacer(Modifier.height(8.dp))
-                    NextChangeCard(c) {
-                        // Open the change itself: the wait for the next vehicle, with its platform.
-                        steps.indexOfFirst { s -> s.kind == GuideStep.Kind.WAIT && s.legIndex == c.index }.takeIf { i -> i >= 0 }?.let { i -> show(i) }
-                    }
-                }
+                TilePager(steps, tiles, it, trip.toName, live, now, liveRide, shown) { i -> show(i) }
                 Spacer(Modifier.height(10.dp))
                 LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 32.dp)) {
                     if (runSwitch != null) item("runswitch") { RunSwitchCard(store, trip, runSwitch) }
@@ -425,77 +405,127 @@ private fun span(step: GuideStep, leg: Leg) = if (step.kind == GuideStep.Kind.AR
 @Composable
 private fun SignatureDot(size: Int) = Box(Modifier.size(size.dp).background(Color(0xFFFFC21A), CircleShape))
 
-/** The stages as a row of chips: done, now (yellow dot), ahead. */
-/** Big cards to swipe through: the whole trip first, then one per stage. */
+/**
+ * The trip as tiles to swipe through (iOS TilePager, Publit#353): the whole trip first, then one tile per thing to do:
+ * get to the first vehicle, each ride (the ride itself with its stops and minutes left), each change (get off, walk,
+ * wait as one tile: platforms, minutes to spare, the next line), arrive. Nothing is said twice under it.
+ */
 @Composable
-private fun StagePager(steps: List<GuideStep>, it: Itinerary, destination: String, live: Int, now: Instant, shown: Int?, onShow: (Int?) -> Unit) {
+private fun TilePager(steps: List<GuideStep>, tiles: List<TripTile>, it: Itinerary, destination: String, live: Int, now: Instant,
+                      rideProgress: TripProgress?, shown: Int?, onShow: (Int?) -> Unit) {
     val ink = LocalInk.current
-    val pager = rememberPagerState(initialPage = (shown ?: -1) + 1) { steps.size + 1 }
+    val shownTile = shown?.let { s -> TripTile.indexOf(s, tiles) }
+    val pager = rememberPagerState(initialPage = (shownTile ?: -1) + 1) { tiles.size + 1 }
     val scope = rememberCoroutineScope()
     var auto by remember { mutableStateOf(false) }
-    LaunchedEffect(shown) {
-        val wanted = (shown ?: -1) + 1
+    LaunchedEffect(shownTile) {
+        val wanted = (shownTile ?: -1) + 1
         if (pager.currentPage != wanted) { auto = true; pager.animateScrollToPage(wanted); auto = false }
     }
     LaunchedEffect(pager.settledPage) {
         if (auto) return@LaunchedEffect
-        val p = pager.settledPage - 1
-        val picked = if (p < 0) null else p
-        if (picked != shown) onShow(picked)
+        val t = pager.settledPage - 1
+        if (t < 0) { if (shown != null) onShow(null) }
+        else if (t != shownTile) tiles.getOrNull(t)?.let { tile -> onShow(tile.step(live)) }
     }
-    // High enough for the badge, two lines of the stage and its times; it grows with the text size (Publit#245:
-    // at 96 dp the times line was cut off under the stage).
     val cardHeight = io.github.elija7580.publit.data.LiveTripText.stageCardHeight(androidx.compose.ui.platform.LocalDensity.current.fontScale).dp
     HorizontalPager(pager, Modifier.fillMaxWidth().height(cardHeight), contentPadding = PaddingValues(horizontal = 16.dp), pageSpacing = 8.dp) { page ->
-        val selected = (page - 1) == (shown ?: -1)
+        val t = page - 1
+        val tile = tiles.getOrNull(t)
+        val selected = t == (shownTile ?: -1)
+        val done = tile != null && tile.steps.all { s -> s < live }
+        val border by androidx.compose.animation.animateColorAsState(if (selected) ink.ink.copy(alpha = 0.35f) else ink.hairline, label = "tileBorder")
         Row(Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(ink.surface)
-            .border(1.dp, if (selected) ink.ink.copy(alpha = 0.35f) else ink.hairline, RoundedCornerShape(22.dp))
+            .border(1.dp, border, RoundedCornerShape(22.dp))
             .clickable { scope.launch { pager.animateScrollToPage(page) } }
-            .padding(horizontal = 14.dp, vertical = 12.dp)
-            .then(if (page - 1 in 0 until live) Modifier.alpha(0.55f) else Modifier),
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .then(if (done) Modifier.alpha(0.55f) else Modifier),
             verticalAlignment = Alignment.CenterVertically) {
-            if (page == 0) {
+            if (tile == null) {
                 Icon(Icons.Filled.Route, null, Modifier.size(30.dp)); Spacer(Modifier.width(12.dp))
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(L10n.t("Trip overview"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = 1)
                     val f = it.legs.first(); val l = it.legs.last()
                     Text(Fmt.time(f.startTime, f.from.tz) + " – " + Fmt.time(l.endTime, l.to.tz) + " · " + Fmt.duration(it.duration),
                         color = ink.muted, fontSize = 14.sp, maxLines = 1)
-                }
-            } else {
-                val i = page - 1
-                val step = steps[i]
-                val leg = it.legs[step.legIndex]
-                val isNow = i == live
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        // "Now" only on the stage you are on; no "3/8" counters (docs/design).
-                        if (isNow) Text(L10n.t("Now"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        if (step.kind == GuideStep.Kind.RIDE || step.kind == GuideStep.Kind.WAIT) LineBadge(leg) else Icon(stageIcon(step), null, tint = ink.muted, modifier = Modifier.size(14.dp))
-                        if (isNow) SignatureDot(7)
-                    }
-                    Text(stageLabel(step, it, destination), fontWeight = if (isNow) FontWeight.Black else FontWeight.SemiBold, fontSize = if (isNow) 19.sp else 16.sp,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 21.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(span(step, leg), color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                        // Where to go, in a hurry: the platform the next ride leaves from (or this one arrives at).
-                        LiveGlance.platform(step, it)?.let { p ->
-                            Text(L10n.f("Platform %@", p.text), color = if (p.changed) ink.delay else ink.ink, fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold, maxLines = 1)
+                    // The lines in order: the trip at a glance, as a picture rather than words.
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        it.transitLegs.take(5).forEachIndexed { n, l2 ->
+                            if (n > 0) Text("›", color = ink.muted, fontSize = 13.sp)
+                            LineBadge(l2)
                         }
                     }
                 }
-                if (isNow && step.kind != GuideStep.Kind.ARRIVE) {
-                    val until = if (step.kind == GuideStep.Kind.WAIT) leg.startTime else leg.endTime
-                    val left = io.github.elija7580.publit.data.LiveTripText.minutesLeft(until, now)
-                    Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 8.dp)) {
-                        Text("$left", fontSize = 34.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
-                        Text(L10n.t("min"), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            } else {
+                val isNow = live in tile.steps
+                val leg = it.legs[tile.legIndex]
+                if (tile.kind == TripTile.Kind.RIDE) {
+                    val progress = if (isNow) rideProgress ?: TripProgress.NotStarted
+                        else if (tile.steps.first() < live) TripProgress.Finished else TripProgress.NotStarted
+                    val left = io.github.elija7580.publit.data.LiveTripText.minutesLeft(leg.endTime, now)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (isNow) NowMark()
+                        RideGlanceCard(leg, progress, embedded = true, minutesLeft = if (isNow && left < 120) left else null)
+                    }
+                } else {
+                    val step = steps[tile.step(live)]
+                    val change = if (tile.kind == TripTile.Kind.CHANGE) LiveChange.of(it, tile.legIndex) else null
+                    val next = if (tile.kind == TripTile.Kind.ARRIVE) null else leg
+                    val until = next?.startTime ?: leg.endTime
+                    val title = when {
+                        change != null -> L10n.f("Change at %@", change.stop)
+                        tile.kind == TripTile.Kind.ARRIVE -> L10n.f("Arrive at %@", destination)
+                        else -> stageLabel(step, it, destination)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (isNow) NowMark()
+                            if (next != null) {
+                                LineBadge(next)
+                                next.shownDirection?.let { d -> Text(d, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            } else Icon(stageIcon(step), null, tint = ink.muted, modifier = Modifier.size(14.dp))
+                        }
+                        Text(title, fontWeight = if (isNow) FontWeight.Black else FontWeight.SemiBold, fontSize = if (isNow) 19.sp else 16.sp,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 21.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            when {
+                                change != null -> {
+                                    Text(change.spare(), color = changeTint(change).let { c -> if (c == ink.ink) ink.muted else c }, fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                    io.github.elija7580.publit.data.LiveTripText.platforms(change.fromTrack, change.toTrack)?.let { p ->
+                                        Text(p, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                    }
+                                }
+                                next != null -> {
+                                    Text(Fmt.time(next.startTime, next.from.tz), color = ink.muted, fontSize = 13.sp, maxLines = 1)
+                                    LiveGlance.platform(GuideStep(GuideStep.Kind.WAIT, tile.legIndex), it)?.let { p ->
+                                        Text(L10n.f("Platform %@", p.text), color = if (p.changed) ink.delay else ink.ink, fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold, maxLines = 1)
+                                    }
+                                }
+                                else -> Text(Fmt.time(leg.endTime, leg.to.tz), color = ink.muted, fontSize = 13.sp, maxLines = 1)
+                            }
+                        }
+                    }
+                    if (isNow && step.kind != GuideStep.Kind.ARRIVE) {
+                        val left = io.github.elija7580.publit.data.LiveTripText.minutesLeft(until, now)
+                        Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 8.dp)) {
+                            androidx.compose.animation.AnimatedContent(left, label = "tileMinutes") { v ->
+                                Text("$v", fontSize = 34.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
+                            }
+                            Text(L10n.t("min"), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun NowMark() = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    SignatureDot(7)
+    Text(L10n.t("Now"), color = LocalInk.current.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
 }
 
 private fun departure(leg: Leg, now: Instant): String {
@@ -855,29 +885,6 @@ private fun changeTint(c: LiveChange): Color {
     }
 }
 
-/** The next change under the stage card; a tap opens it. */
-@Composable
-private fun NextChangeCard(c: LiveChange, onTap: () -> Unit) {
-    val ink = LocalInk.current
-    val tint = changeTint(c)
-    Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth()
-        .height(io.github.elija7580.publit.data.LiveTripText.changeCardHeight(androidx.compose.ui.platform.LocalDensity.current.fontScale).dp).clip(RoundedCornerShape(22.dp)).background(ink.surface)
-        .border(1.dp, ink.hairline, RoundedCornerShape(22.dp)).clickable(onClick = onTap).padding(horizontal = 14.dp, vertical = 10.dp)
-        .semantics(mergeDescendants = true) { contentDescription = listOf(L10n.f("Change at %@", c.stop), c.spare(), c.detail()).joinToString(", ") },
-        verticalAlignment = Alignment.CenterVertically) {
-        Icon(if (tint == ink.danger) Icons.Filled.Warning else Icons.Filled.SwapHoriz, null, tint = tint, modifier = Modifier.size(26.dp))
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(L10n.f("Change at %@", c.stop), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(c.detail(), color = ink.muted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-        if (!c.cancelled && !c.missed) Column(horizontalAlignment = Alignment.End) {
-            Text("${max(0, c.spareSeconds / 60)}", fontSize = 24.sp, fontWeight = FontWeight.Black, color = tint, maxLines = 1, softWrap = false)
-            Text(L10n.t("min"), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        }
-    }
-}
-
 /** A change as its own row in the timeline. */
 @Composable
 private fun LiveChangeRow(c: LiveChange, done: Boolean, onClick: () -> Unit) {
@@ -983,7 +990,7 @@ private fun RideCheckCard(client: TransitousClient, store: TripStore, trip: Save
  * ringed in ink with its time. Like the line display above the doors; a tap opens the ride with every stop.
  */
 @Composable
-private fun RideGlanceCard(leg: Leg, progress: TripProgress, onTap: () -> Unit) {
+private fun RideGlanceCard(leg: Leg, progress: TripProgress, embedded: Boolean = false, minutesLeft: Long? = null, onTap: () -> Unit = {}) {
     val ink = LocalInk.current
     val stops = leg.allStops
     val nodes = RideGlance.nodes(stops.size, progress)
@@ -999,14 +1006,23 @@ private fun RideGlanceCard(leg: Leg, progress: TripProgress, onTap: () -> Unit) 
             }
         }
     }
-    Surface(onClick = onTap, shape = RoundedCornerShape(22.dp), color = ink.surface, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
-        .semantics { contentDescription = listOfNotNull(focus, L10n.f("Get off at %@", leg.to.name), if (left > 0) L10n.f("%lld stops", left) else null).joinToString(". ") }) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val description = listOfNotNull(focus, L10n.f("Get off at %@", leg.to.name), if (left > 0) L10n.f("%lld stops", left) else null).joinToString(". ")
+    // Inside the ride's tile of the live trip (Publit#353): no card of its own, no tap.
+    val content: @Composable () -> Unit = {
+        Column(if (embedded) Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = description } else Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LineBadge(leg)
                 leg.shownDirection?.let { d -> Text(d, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)) }
                     ?: Spacer(Modifier.weight(1f))
                 Text(if (left == 0) L10n.t("Next stop") else L10n.f("%lld stops", left), color = ink.muted, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                minutesLeft?.let { m ->
+                    // The minutes to the stop to get off at, large: the number that matters on board.
+                    androidx.compose.animation.AnimatedContent(m, label = "minutesLeft") { v ->
+                        Text("$v", fontSize = 20.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
+                    }
+                    Text(L10n.t("min"), color = ink.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
             }
             Row(Modifier.fillMaxWidth().height(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 nodes.forEachIndexed { n, node ->
@@ -1036,6 +1052,8 @@ private fun RideGlanceCard(leg: Leg, progress: TripProgress, onTap: () -> Unit) 
             }
         }
     }
+    if (embedded) content() else Surface(onClick = onTap, shape = RoundedCornerShape(22.dp), color = ink.surface,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).semantics { contentDescription = description }) { content() }
 }
 
 private enum class Rail { NONE, DOTS, LINE, DONE }
@@ -1084,7 +1102,7 @@ private fun DiagramRow(time: String?, delay: Int = 0, top: Rail, bottom: Rail, n
  * exit under each ride, the flag at the destination. A tap shows that stage.
  */
 @Composable
-private fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, shown: Int?, destination: String,
+internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, shown: Int?, destination: String,
                             rideProgress: TripProgress?, exitsLoaded: Boolean, onShow: (Int) -> Unit) {
     val ink = LocalInk.current
     var unfolded by remember { mutableStateOf(setOf<Int>()) }
