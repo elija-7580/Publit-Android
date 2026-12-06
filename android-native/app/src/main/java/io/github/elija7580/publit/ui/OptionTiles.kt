@@ -3,6 +3,7 @@
 package io.github.elija7580.publit.ui
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -28,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -60,7 +62,7 @@ class OptionTileSpec(
 fun OptionTile(spec: OptionTileSpec, modifier: Modifier = Modifier) {
     val ink = LocalInk.current
     val reduceMotion = rememberReduceMotion()
-    val colorSpec = if (reduceMotion) snap() else spring<androidx.compose.ui.graphics.Color>(stiffness = Spring.StiffnessMediumLow)
+    val colorSpec: AnimationSpec<Color> = if (reduceMotion) snap() else spring(stiffness = Spring.StiffnessMediumLow)
     val background by animateColorAsState(if (spec.isOn) ink.ink else ink.fill, colorSpec, label = "tile")
     val content by animateColorAsState(if (spec.isOn) ink.onInk else ink.ink, colorSpec, label = "tileContent")
     val scale by animateFloatAsState(if (spec.isOn || reduceMotion) 1f else 0.97f,
@@ -99,7 +101,7 @@ fun <T> OptionChoiceRow(values: List<T>, selection: T, title: (T) -> String, tag
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         values.forEach { v ->
             val on = v == selection
-            val colorSpec = if (reduceMotion) snap() else spring<androidx.compose.ui.graphics.Color>(stiffness = Spring.StiffnessMediumLow)
+            val colorSpec: AnimationSpec<Color> = if (reduceMotion) snap() else spring(stiffness = Spring.StiffnessMediumLow)
             val background by animateColorAsState(if (on) ink.ink else ink.fill, colorSpec, label = "capsule")
             val content by animateColorAsState(if (on) ink.onInk else ink.ink, colorSpec, label = "capsuleContent")
             Surface(onClick = { onSelect(v) }, shape = RoundedCornerShape(50), color = background, contentColor = content,
