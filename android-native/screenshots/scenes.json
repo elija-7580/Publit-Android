@@ -30,7 +30,7 @@
      "requires": ["/api/v6/map/stops", "/api/v6/map/trips"], "tolerance": 0.03, "timeout": 200},
     {"id": "story", "title": "What's new (story, first page)", "optional": true, "fullScreen": true,
      "steps": [{"start": "main"}, {"wait": [["siegestor", "universitat"]]}, {"link": "publit://whatsnew"}],
-     "expect": [["1.4"]], "expect_de": [["blick"], ["neuerungen"]], "expect_en": [["glance"], ["things"]],
+     "expect": [["1.3"]], "expect_de": [["blick"], ["neuerungen"]], "expect_en": [["glance"], ["things"]],
      "tolerance": 0.004, "timeout": 120}
   ],
   "live": {"itinerary": 0, "leg": 1, "progress": 0.4, "id": "demo-live", "from": "Universität", "to": "Flughafen München"}

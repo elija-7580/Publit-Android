@@ -116,9 +116,9 @@ data class ReleaseStory(
         /** Newest first. */
         val all: List<ReleaseStory> = listOf(
             ReleaseStory(
-                // The iOS 1.4 story (Publit ReleaseStory.swift, commit 8ec26b3): the same five cards, fixes and
-                // "Also new" with the same keys. There was no 1.3 story on Android, so 1.3 users see this one too.
-                version = "1.4",
+                // The iOS 1.3 story (Publit ReleaseStory.swift, commit 8ec26b3, first named 1.4): the same five cards,
+                // fixes and "Also new" with the same keys. The stable release is 1.3 (Elijá, 06.12.2026).
+                version = "1.3",
                 badge = "The stable update",
                 headline = "Everything at a glance.",
                 thanks = "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
