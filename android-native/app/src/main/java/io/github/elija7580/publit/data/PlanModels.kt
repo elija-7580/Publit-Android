@@ -50,7 +50,7 @@ data class Leg(
     val alternatives: List<List<Leg>>? = null,
     /** Walking instructions (MOTIS steps). */
     val steps: List<StepInstruction>? = null,
-    /** Train number where the feed has one ("3024" for NS), see `NsCrowding`. */
+    /** Train number where the feed has one ("3024" for NS), see `Crowding`. */
     val tripShortName: String? = null,
 ) : RouteStyled {
     override val brandAgency: String? get() = agencyName

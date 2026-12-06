@@ -17,6 +17,7 @@ import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.WearableListenerService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import io.github.elija7580.publit.watchlink.TripFollow
 import org.json.JSONObject
 
 /** The trip under way on the phone, as the phone sends it (TripNotifications.showLive). */
@@ -45,6 +46,9 @@ data class LiveTrip(
     /** Shape of every leg for the map (may be empty), and the index of the leg under way. */
     val legs: List<Shape> = emptyList(),
     val current: Int = 0,
+    /** The rides for following the times without the phone (TripFollow), and the leg of [line]. */
+    val refs: List<TripFollow.LegRef> = emptyList(),
+    val lineLeg: Int? = null,
 ) {
     data class Stage(val text: String, val done: Boolean, val now: Boolean)
     data class Shape(val walk: Boolean, val color: String, val points: List<Pair<Double, Double>>)
@@ -78,6 +82,15 @@ data class LiveTrip(
                     }
                 }.orEmpty(),
                 current = o.optInt("current"),
+                refs = o.optJSONArray("refs")?.let { a ->
+                    (0 until a.length()).mapNotNull { i ->
+                        runCatching {
+                            val r = a.getJSONObject(i)
+                            TripFollow.LegRef(r.getInt("leg"), r.getString("trip"), r.getString("from"), r.getString("to"), r.getLong("dep"), r.getLong("arr"))
+                        }.getOrNull()
+                    }
+                }.orEmpty(),
+                lineLeg = if (o.has("lineLeg")) o.getInt("lineLeg") else null,
             )
         }.getOrNull()
     }
@@ -113,10 +126,33 @@ object LiveTripStore {
         val isNew = trip(ctx).value?.id != trip.id
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, json).apply()
         state.value = trip
+        refreshed.value = null
         loaded = true
         show(ctx, trip)
         PublitComplicationService.refresh(ctx)
         return isNew
+    }
+
+    /** The trip as the phone last sent it (without the watch's own refresh). */
+    fun phoneState(ctx: Context): LiveTrip? =
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)?.let(LiveTrip::parse)
+
+    private val refreshed = MutableStateFlow<Long?>(null)
+    /** When the watch last moved the times itself from Transitous (null since the phone's last state). */
+    val refreshedAt: StateFlow<Long?> get() = refreshed
+
+    /**
+     * The phone's last state with the times the watch got from Transitous while the phone is out of reach
+     * (TripFollower). Not stored: the phone's own state stays the base, and its next one replaces this.
+     */
+    fun follow(ctx: Context, tripId: String, times: TripFollow.Times, at: Long) {
+        val base = phoneState(ctx)?.takeIf { it.id == tripId } ?: return
+        val moved = base.copy(next = times.next, legTime = times.legTime, end = times.end, delay = times.delay)
+        refreshed.value = at
+        if (moved == state.value) return
+        state.value = moved
+        show(ctx, moved)
+        PublitComplicationService.refresh(ctx)
     }
 
     /** Shows the stored trip again, e.g. on the notification of the Bluetooth link to the phone (PhoneLinkService). */
@@ -125,6 +161,7 @@ object LiveTripStore {
     fun clear(ctx: Context) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY).apply()
         state.value = null
+        refreshed.value = null
         loaded = true
         ctx.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
         PublitComplicationService.refresh(ctx)

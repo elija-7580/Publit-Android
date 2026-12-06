@@ -54,5 +54,21 @@ object LinkRules {
         else -> now - lostSince < NO_TRIP_WAIT_MS
     }
 
-    fun isStale(now: Long, lostSince: Long?): Boolean = lostSince != null && now - lostSince > STALE_AFTER_MS
+    /** Out of reach this long, the watch asks Transitous itself for the rides' times ([TripFollow]). */
+    const val FOLLOW_AFTER_MS = 60_000L
+    /** And again at most this often while the phone stays away. */
+    const val FOLLOW_EVERY_MS = 60_000L
+
+    /**
+     * Old times: the phone out of reach for longer than [STALE_AFTER_MS] and the watch's own refresh from
+     * Transitous ([refreshedAt]) not newer than that either. [asOf] says since when the times are as shown.
+     */
+    fun isStale(now: Long, lostSince: Long?, refreshedAt: Long? = null): Boolean =
+        lostSince != null && now - asOf(lostSince, refreshedAt) > STALE_AFTER_MS
+
+    fun asOf(lostSince: Long, refreshedAt: Long?): Long = maxOf(lostSince, refreshedAt ?: 0L)
+
+    /** Whether the watch should ask Transitous for the trip's times now (phone away a while, last try a while ago). */
+    fun shouldFollow(now: Long, lostSince: Long?, lastTry: Long?): Boolean =
+        lostSince != null && now - lostSince >= FOLLOW_AFTER_MS && (lastTry == null || now - lastTry >= FOLLOW_EVERY_MS)
 }

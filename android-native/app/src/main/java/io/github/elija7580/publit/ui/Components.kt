@@ -39,6 +39,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -208,6 +210,24 @@ fun ModeChips(available: List<ModeGroup>, selected: Set<ModeGroup>, active: Bool
         }
     }
 }
+
+/** A row of text choices above a list ("All · A · B · 1 · 2"), one chosen; the chip building block for anything that
+ *  is not a mode (ModeChips). [Choice.description] is what TalkBack reads, e.g. "Platform A" for "A". */
+@Composable
+fun <T> TextChips(choices: List<Choice<T>>, selected: T, onSelect: (T) -> Unit) {
+    androidx.compose.foundation.lazy.LazyRow(
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(choices.size) { i ->
+            val c = choices[i]
+            FilterChip(selected = c.value == selected, onClick = { onSelect(c.value) }, label = { Text(c.title) },
+                modifier = c.description?.let { d -> Modifier.semantics { contentDescription = d } } ?: Modifier)
+        }
+    }
+}
+
+data class Choice<T>(val value: T, val title: String, val description: String? = null)
 
 /** "Offline. Showing data from 14:05." while screens show a disk copy (OfflineNote on iOS). */
 @Composable

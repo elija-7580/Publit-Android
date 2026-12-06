@@ -50,6 +50,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -111,40 +112,50 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /** The Tickets tab (PassWalletView on iOS): valid now, upcoming, without dates, expired; older ones in the archive. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit, onOpenAccountTicket: (String) -> Unit = {}) {
     val ink = LocalInk.current
     val passes by store.passes.collectAsStateWithLifecycle()
     val account by io.github.elija7580.publit.data.AccountStore.state.collectAsStateWithLifecycle()
     val now = Instant.now()
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(L10n.t("Tickets"), fontWeight = FontWeight.Bold, fontSize = 32.sp, modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp))
-                IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, L10n.t("Settings")) }
-                IconButton(onClick = onAdd, modifier = Modifier.padding(end = 8.dp).tourTarget(TourTarget.ADD_TICKET)) { Icon(Icons.Filled.Add, L10n.t("Add ticket")) }
+    // Wallet passes with an update address (Publit#325): newer versions from the operator, each at most every 6 hours;
+    // pulling down asks again at once.
+    val refreshScope = androidx.compose.runtime.rememberCoroutineScope()
+    var refreshing by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { io.github.elija7580.publit.tickets.WalletPassUpdates.refresh(store) }
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = refreshing, modifier = Modifier.fillMaxSize(), onRefresh = {
+        refreshScope.launch { refreshing = true; try { io.github.elija7580.publit.tickets.WalletPassUpdates.refresh(store, manual = true) } finally { refreshing = false } }
+    }) {
+        LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(L10n.t("Tickets"), fontWeight = FontWeight.Bold, fontSize = 32.sp, modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp))
+                    IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, L10n.t("Settings")) }
+                    IconButton(onClick = onAdd, modifier = Modifier.padding(end = 8.dp).tourTarget(TourTarget.ADD_TICKET)) { Icon(Icons.Filled.Add, L10n.t("Add ticket")) }
+                }
             }
-        }
-        // Tickets bought in Publit (signed in only), above the ones added from PDFs and photos.
-        if (account.signedIn) item("account") { AccountTicketsCard(onOpenAccountTicket) }
-        if (passes.isEmpty() && !(account.signedIn && account.tickets.isNotEmpty())) item {
-            EmptyState(L10n.t("No tickets yet"), Icons.Filled.ConfirmationNumber,
-                L10n.t("Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.").replace("iPhone", "Android")) {
-                InkButton(L10n.t("Add ticket"), onClick = onAdd)
-            }
-        } else {
-            val groups = PassGroup_grouped(passes, now)
-            if (groups.isEmpty() && passes.isNotEmpty()) item { Text(L10n.t("No current tickets"), color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
-            groups.forEach { (g, list) ->
-                item("h" + g.name) { Text(g.title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
-                list.forEach { p -> item(p.id) { PassCardItem(store, p, now, onOpen) } }
-            }
-            val archived = store.archived(now).size
-            if (archived > 0) item {
-                Surface(onClick = onArchive, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Archive, null); Spacer(Modifier.width(10.dp))
-                        Text(L10n.t("Archive"), modifier = Modifier.weight(1f)); Text("$archived", color = ink.muted)
+            // Tickets bought in Publit (signed in only), above the ones added from PDFs and photos.
+            if (account.signedIn) item("account") { AccountTicketsCard(onOpenAccountTicket) }
+            if (passes.isEmpty() && !(account.signedIn && account.tickets.isNotEmpty())) item {
+                EmptyState(L10n.t("No tickets yet"), Icons.Filled.ConfirmationNumber,
+                    L10n.t("Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.").replace("iPhone", "Android")) {
+                    InkButton(L10n.t("Add ticket"), onClick = onAdd)
+                }
+            } else {
+                val groups = PassGroup_grouped(passes, now)
+                if (groups.isEmpty() && passes.isNotEmpty()) item { Text(L10n.t("No current tickets"), color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
+                groups.forEach { (g, list) ->
+                    item("h" + g.name) { Text(g.title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
+                    list.forEach { p -> item(p.id) { PassCardItem(store, p, now, onOpen) } }
+                }
+                val archived = store.archived(now).size
+                if (archived > 0) item {
+                    Surface(onClick = onArchive, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.Archive, null); Spacer(Modifier.width(10.dp))
+                            Text(L10n.t("Archive"), modifier = Modifier.weight(1f)); Text("$archived", color = ink.muted)
+                        }
                     }
                 }
             }
@@ -300,6 +311,15 @@ fun PassDetailScreen(store: PassStore, id: String, onBack: () -> Unit, onPlan: (
         }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PassCard(p, compact = false, store = store) { PassCode(store, p, onTap = { fullCode = true }) }
+            // A Wallet pass that names an update address (Publit#325): newer versions come from the operator.
+            p.webService?.let { ws ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
+                    Icon(Icons.Filled.Sync, null, tint = ink.muted, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
+                    Text(ws.lastUpdated?.let { L10n.f("Updated %@", android.text.format.DateUtils.getRelativeTimeSpanString(it.toEpochMilli(),
+                        System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString()) } ?: L10n.t("Updates automatically"),
+                        color = ink.muted, fontSize = 13.sp)
+                }
+            }
             if (p.document != null) OutlinedSurfaceButton(L10n.t("Show original")) { original = true }
             // Plan around this ticket (iOS Publit#23, #24): the way to its start, or on from its end.
             if (onPlan != null && (p.origin != null || p.destination != null)) {
@@ -453,6 +473,11 @@ fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRe
             // A Wallet pass (.pkpass, iOS Publit#20): its code and fields as they are, no recognition needed.
             if (io.github.elija7580.publit.tickets.WalletPassImport.isZip(bytes)) {
                 val r = withContext(Dispatchers.Default) { io.github.elija7580.publit.tickets.WalletPassImport.read(bytes) }
+                // Saved before Publit kept the update address (Publit#325): the same pass again turns updates on for it.
+                r.pass.webService?.let { ws ->
+                    store.passes.value.filter { it.webService == null && it.barcode != null && it.barcode == r.pass.barcode }
+                        .forEach { store.setWebService(it.id, ws) }
+                }
                 onRead(PendingImport(r.pass.copy(tripId = tripId), null, null, 0, null)); return@LaunchedEffect
             }
             val pdf = pdfHint || (bytes.size > 4 && String(bytes, 0, 4) == "%PDF")

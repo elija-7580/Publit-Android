@@ -8,7 +8,7 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * "Export my data" (DataExport on iOS): every saved thing (places, lines, trips, search history,
+ * "Export my data" (DataExport on iOS): every saved thing (places, lines, trips, lost time, search history,
  * tickets without their images) as one JSON file through the share sheet. Diagnostics go the same way.
  */
 object DataExport {

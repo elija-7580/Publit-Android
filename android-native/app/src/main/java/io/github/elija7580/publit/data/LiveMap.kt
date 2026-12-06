@@ -341,9 +341,20 @@ object LiveMap {
 
     fun isRail(mode: String) = ModeGroup.of(mode).let { it == ModeGroup.TRAIN || it == ModeGroup.SUBURBAN }
 
+    /**
+     * How far a segment without live times moves for a delay known from elsewhere: from the stop the delay was found
+     * at on (a minute's slack), only later, never earlier (iOS `LiveMap.knownShift`).
+     */
+    fun knownShift(s: TripSegment, known: TripLive.Known?): Long {
+        val delay = known?.delaySeconds ?: return 0
+        if (delay <= 0 || s.scheduledDeparture < known.scheduled.minusSeconds(60)) return 0
+        return minOf(delay, 24 * 3600L)
+    }
+
     /** [tier]: what the zoom level shows ([overview] = trains only); [buses]: in the city view, buses too (iOS LiveMap.build). */
     fun build(segments: List<TripSegment>, filter: ModeFilter, precision: Int, tolerance: Double, overview: Boolean = false,
-              tier: Tier = if (overview) Tier.OVERVIEW else Tier.DETAIL, buses: Boolean = true): Snapshot {
+              tier: Tier = if (overview) Tier.OVERVIEW else Tier.DETAIL, buses: Boolean = true,
+              known: Map<String, TripLive.Known> = emptyMap()): Snapshot {
         val shapes = LinkedHashMap<String, LineShape>()
         val pieces = HashMap<String, MutableList<VehicleTrack.Piece>>()
         val info = HashMap<String, VehicleTrack>()
@@ -361,11 +372,20 @@ object LiveMap {
             val key = shapeKey(s, color, straight = !way.followsTracks)
             shapes.getOrPut(key) { LineShape(key, s.mode, color, points) }
             if (!moves(s.mode, tier)) continue
-            val delay = ((s.departure.epochSecond - s.scheduledDeparture.epochSecond) / 60.0).let { Math.round(it).toInt().coerceIn(-1440, 1440) }
-            pieces.getOrPut(trip.tripId) { ArrayList() } += VehicleTrack.Piece(s.departure, s.arrival, PolylineRuler(points), s.to.name, delay)
-            if (trip.tripId !in info) {
+            // Without live data from Transitous, the delay the departure board found (extra live sources such as
+            // VRR's) moves the vehicle too (wish #58).
+            val shift = if (s.realTime) 0L else knownShift(s, known[trip.tripId])
+            val departure = s.departure.plusSeconds(shift)
+            val arrival = s.arrival.plusSeconds(shift)
+            val delay = ((departure.epochSecond - s.scheduledDeparture.epochSecond) / 60.0).let { Math.round(it).toInt().coerceIn(-1440, 1440) }
+            pieces.getOrPut(trip.tripId) { ArrayList() } += VehicleTrack.Piece(departure, arrival, PolylineRuler(points), s.to.name, delay)
+            val live = s.realTime || known[trip.tripId]?.expected != null
+            val had = info[trip.tripId]
+            if (had == null) {
                 val name = TransitLabels.clean(trip.routeShortName) ?: TransitLabels.clean(trip.displayName) ?: ModeStyle.label(s.mode)
-                info[trip.tripId] = VehicleTrack(trip.tripId, name, s.mode, color, s.realTime, emptyList())
+                info[trip.tripId] = VehicleTrack(trip.tripId, name, s.mode, color, live, emptyList())
+            } else if (live && !had.realTime) {
+                info[trip.tripId] = VehicleTrack(had.id, had.name, had.mode, had.colorHex, true, emptyList())
             }
         }
         val tracks = pieces.mapNotNull { (id, list) -> info[id]?.let { VehicleTrack(id, it.name, it.mode, it.colorHex, it.realTime, list.sortedBy { p -> p.departure }) } }

@@ -212,10 +212,14 @@ object TripNotifications {
                 .put("stages", stageList)
                 .put("legs", watchShapes(it))
                 .put("current", steps.getOrNull(current)?.legIndex ?: 0)
+                // Each ride's Transitous trip id and stops, so the watch can keep the times live by itself while
+                // this phone is out of reach (watchlink/TripFollow, Publit#242).
+                .put("refs", watchRefs(it))
             leg?.takeIf { live }?.let { l ->
                 payload.put("line", l.lineName).put("lineColor", l.lineColors.background).put("lineText", l.lineColors.text)
                 l.shownDirection?.let { d -> payload.put("direction", d) }
                 payload.put("legTime", (if (riding) l.endTime else l.startTime).toEpochMilli())
+                payload.put("lineLeg", legs.indexOf(l))
                 if (!riding) payload.put("boardAt", l.from.name)
             }
             platform?.let { p -> payload.put("platform", L10n.f("Pl. %@", p)).put("platformChanged", changed) }
@@ -245,6 +249,20 @@ object TripNotifications {
                 .put("walk", !l.isTransit)
                 .put("color", "#" + l.lineColors.background.removePrefix("#"))
                 .put("pts", pts))
+        }
+        return out
+    }
+
+    /** The rides as the watch follows them on its own (TripFollow.LegRef): leg, trip id, stop ids, times shown. */
+    private fun watchRefs(it: Itinerary): org.json.JSONArray {
+        val out = org.json.JSONArray()
+        it.legs.forEachIndexed { i, l ->
+            val trip = l.tripId ?: return@forEachIndexed
+            val from = l.from.stopId ?: return@forEachIndexed
+            val to = l.to.stopId ?: return@forEachIndexed
+            if (!l.isTransit) return@forEachIndexed
+            out.put(org.json.JSONObject().put("leg", i).put("trip", trip).put("from", from).put("to", to)
+                .put("dep", l.startTime.toEpochMilli()).put("arr", l.endTime.toEpochMilli()))
         }
         return out
     }

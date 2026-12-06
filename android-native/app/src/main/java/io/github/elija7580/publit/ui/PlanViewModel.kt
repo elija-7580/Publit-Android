@@ -69,6 +69,11 @@ data class PlanState(
     /** The areas the routes on screen were found for (their meeting stops are shown under each route). */
     val fromArea: io.github.elija7580.publit.data.AreaPlan.Area? = null,
     val toArea: io.github.elija7580.publit.data.AreaPlan.Area? = null,
+    /** "Only routes with this line" (wish #48, Publit#323, iOS PlanModel.line): the line the rider wants to ride
+     *  ("4", "U3", "S45"), null = any line. Kept for this search like the stops in between, not between launches. */
+    val line: String? = null,
+    /** No route with [line] was found, though there are routes without it: the list offers to clear it. */
+    val lineNotFound: Boolean = false,
 ) {
     val isAreaSearch: Boolean get() = fromRadiusKm != null || toRadiusKm != null
     /** Where to be picked up (or dropped off) for this route, in an area search. */
@@ -168,6 +173,13 @@ class PlanViewModel(
         if (old.copy(sort = o.sort) != o) plan()
     }
     fun open(it: Itinerary?) { _state.update { s -> s.copy(opened = it) } }
+    /** Only routes that ride this line (RouteLineFilter); null shows every route again. Searches again when searched. */
+    fun setLine(line: String?) {
+        val clean = line?.let { io.github.elija7580.publit.data.RouteLineFilter.cleaned(it) }
+        if (clean == _state.value.line) return
+        _state.update { it.copy(line = clean, lineNotFound = false) }
+        if (_state.value.searched) plan()
+    }
     /** Every connection of the searched day (iOS PlanModel.dayRoutes), with the same options and via station. */
     /** One search of "Plan in sections" (iOS SectionPlanModel.liveSearch): on the street for walk, bike and car, else
      *  public transport with the section's own options on top of the route options. Unfiltered (the model picks). */
@@ -184,9 +196,10 @@ class PlanViewModel(
         val a = point(s.from) ?: return emptyList()
         val b = point(to) ?: return emptyList()
         val (start, end) = io.github.elija7580.publit.data.DayOverview.window(s.time ?: java.time.Instant.now())
-        return io.github.elija7580.publit.data.DayOverview.collect(start, end) { cursor ->
+        val all = io.github.elija7580.publit.data.DayOverview.collect(start, end) { cursor ->
             client.plan(a, b, start, false, maxWalk = s.options.maxWalkMinutes * 60, pageCursor = cursor, options = s.options, vias = s.vias)
         }
+        return io.github.elija7580.publit.data.RouteLineFilter.filter(all, s.line)
     }
     /** The way back after [outbound] (iOS PlanModel.planReturn): ends swapped, leaving when it arrives. */
     fun planReturn(outbound: Itinerary) {
@@ -344,7 +357,7 @@ class PlanViewModel(
         pageTime = qt
         searchNo++
         search = viewModelScope.launch {
-            _state.update { it.copy(loading = true, error = null, routes = emptyList(), note = null, noteIsWalk = false, walkOnly = null, searched = true, street = emptyList(), badges = emptyMap(), waits = emptyMap()) }
+            _state.update { it.copy(loading = true, error = null, routes = emptyList(), note = null, noteIsWalk = false, walkOnly = null, searched = true, street = emptyList(), badges = emptyMap(), waits = emptyMap(), lineNotFound = false) }
             try {
                 val a = point(s.from)
                 val b = point(to)
@@ -401,8 +414,28 @@ class PlanViewModel(
                         }
                     }
                 }
+                // Only routes with the chosen line (Publit#323): the page is filtered, and later pages are asked for
+                // (at most RouteLineFilter.EXTRA_PAGES) while too few routes ride it.
+                val lineFilter = io.github.elija7580.publit.data.RouteLineFilter
+                val line = s.line
+                val foundAny = found.isNotEmpty()
+                var nextCursor = res?.nextPageCursor
+                if (line != null) {
+                    found = lineFilter.filter(found, line)
+                    var asked = 0
+                    while (lineFilter.needsMore(found.size, asked, nextCursor != null)) {
+                        asked++
+                        val po = pageOptions ?: o
+                        val page = client.plan(a, b, qt, qa, pageWalk ?: firstWalk, nextCursor, po, vias = s.vias)
+                        var more = page.itineraries.filter { !it.isDetour }
+                        if (po.firstMile == io.github.elija7580.publit.data.FirstMile.CAR) more = ParkAndRide.nearStations(ParkAndRide.sensible(more), pageNearest)
+                        found = (found + lineFilter.filter(more, line)).distinctBy { it.routeKey }
+                        nextCursor = page.nextPageCursor
+                    }
+                    found = if (qa) found.sortedBy { it.endTime } else found.sortedBy { it.startTime }
+                }
                 val late = lateSearch?.await()?.itineraries?.filter { !it.isDetour }?.let {
-                    io.github.elija7580.publit.data.LateTrains.stillReachable(it, lateBase, java.time.Instant.now(), found.map { r -> r.routeKey }.toSet())
+                    io.github.elija7580.publit.data.LateTrains.stillReachable(lineFilter.filter(it, line), lateBase, java.time.Instant.now(), found.map { r -> r.routeKey }.toSet())
                 }.orEmpty()
                 if (late.isNotEmpty()) found = (found + late).sortedBy { it.startTime }
                 // Last connection: only rides that have not left yet.
@@ -411,7 +444,8 @@ class PlanViewModel(
                 // Walking joins the routes when it is a real choice (iOS PlanModel.merge, Publit#110): about as fast as
                 // the fastest ride, short, or there before any ride door to door. Not for "Last": a walk is no connection.
                 // With no ride at all the walk stays the quiet row below, as before.
-                val listedWalk = if (s.lastConnection || found.isEmpty()) null
+                // Walking the whole way rides no line: not listed with a line filter.
+                val listedWalk = if (s.lastConnection || found.isEmpty() || line != null) null
                     else io.github.elija7580.publit.data.StreetComparison.merge(found, res?.direct.orEmpty()).firstOrNull()?.takeIf { it.isDirect }
                 if (listedWalk != null) found = listOf(listedWalk) + found
                 // Found with a longer walk: say so, the walk is part of the decision (Reach.longWalkNote on iOS).
@@ -426,10 +460,12 @@ class PlanViewModel(
                     .filter { it.isRealistic(best) && !(it.mode == "WALK" && listedWalk != null) }
                 log.note("plan: ${found.size} routes")
                 _state.update {
-                    it.copy(loading = false, routes = found, note = note, noteIsWalk = walkNote != null, nextCursor = res?.nextPageCursor, previousCursor = res?.previousPageCursor, street = comparisons,
+                    it.copy(loading = false, routes = found, note = note, noteIsWalk = walkNote != null, nextCursor = nextCursor, previousCursor = res?.previousPageCursor, street = comparisons,
                         badges = withLast(if (io.github.elija7580.publit.data.SmartRouting.isEnabled) io.github.elija7580.publit.data.SmartRouting.badges(found, qa) else emptyMap(), found, s.lastConnection),
-                        walkOnly = if (s.lastConnection || listedWalk != null) null else res?.direct?.firstOrNull(),
-                        error = if (s.lastConnection && found.isEmpty() && fetched.isNotEmpty()) L10n.t("The last connection there has already left. Choose another day.")
+                        walkOnly = if (s.lastConnection || listedWalk != null || line != null) null else res?.direct?.firstOrNull(),
+                        lineNotFound = line != null && found.isEmpty() && foundAny,
+                        error = if (line != null && found.isEmpty() && foundAny) L10n.f("No route with line %@ found.", line)
+                        else if (s.lastConnection && found.isEmpty() && fetched.isNotEmpty()) L10n.t("The last connection there has already left. Choose another day.")
                         else if (found.isEmpty() && (s.lastConnection || res?.direct.isNullOrEmpty())) (if (o.ownTickets.isNotEmpty()) L10n.t("No connection is fully covered by your tickets. Change them in Route options to see all.") else L10n.t("No connections found.")) else null)
                 }
                 addWaitingRoutes(found, a, qt, qa, s.vias.isNotEmpty())
@@ -457,11 +493,14 @@ class PlanViewModel(
             _state.update { it.copy(loading = false, error = e?.message ?: L10n.t("No connections found.")) }
             return
         }
-        val found = io.github.elija7580.publit.data.AreaPlan.merge(lists, start, end, arriveBy)
+        val all = io.github.elija7580.publit.data.AreaPlan.merge(lists, start, end, arriveBy)
+        val found = io.github.elija7580.publit.data.RouteLineFilter.filter(all, s.line)
+        val lineMissing = s.line != null && found.isEmpty() && all.isNotEmpty()
         _state.update {
             it.copy(loading = false, routes = found, fromArea = start, toArea = end, nextCursor = null, previousCursor = null, street = emptyList(),
-                badges = emptyMap(), walkOnly = null,
-                error = if (found.isEmpty()) L10n.t("No stop in this area has a connection. Try a larger radius.") else null)
+                badges = emptyMap(), walkOnly = null, lineNotFound = lineMissing,
+                error = if (lineMissing) L10n.f("No route with line %@ found.", s.line ?: "")
+                else if (found.isEmpty()) L10n.t("No stop in this area has a connection. Try a larger radius.") else null)
         }
     }
 
@@ -503,7 +542,7 @@ class PlanViewModel(
             if (no != searchNo || extra.isEmpty()) return@launch
             _state.update { st ->
                 val known = st.routes.map { it.routeKey }.toHashSet()
-                val add = extra.filter { it.first.routeKey !in known }
+                val add = extra.filter { it.first.routeKey !in known && (st.line == null || io.github.elija7580.publit.data.RouteLineFilter.rides(it.first, st.line)) }
                 if (add.isEmpty()) st
                 else st.copy(routes = st.routes.filter { it.isDirect } + (st.routes.filter { !it.isDirect } + add.map { it.first }).sortedBy { it.startTime },
                     waits = st.waits + add.associate { it.first.routeKey to it.second })
@@ -524,14 +563,29 @@ class PlanViewModel(
                 val a = point(s.from) ?: return@launch
                 val b = point(to) ?: return@launch
                 val o = pageOptions ?: s.options
-                val res = client.plan(a, b, if (s.lastConnection) pageTime else s.time, s.lastConnection || s.arriveBy, pageWalk ?: (s.options.maxWalkMinutes * 60), cursor, o, vias = s.vias)
+                fun usable(r: io.github.elija7580.publit.data.PlanResponse): List<Itinerary> {
+                    var more = r.itineraries.filter { !it.isDetour }
+                    if (o.firstMile == io.github.elija7580.publit.data.FirstMile.CAR)
+                        more = ParkAndRide.nearStations(ParkAndRide.sensible(more), pageNearest)
+                    if (s.lastConnection) more = io.github.elija7580.publit.data.LastConnection.upcoming(more)
+                    val known = s.routes.map { it.routeKey }.toHashSet()
+                    return io.github.elija7580.publit.data.RouteLineFilter.filter(more, s.line).filter { it.routeKey !in known }
+                }
+                suspend fun fetch(c: String) = client.plan(a, b, if (s.lastConnection) pageTime else s.time, s.lastConnection || s.arriveBy, pageWalk ?: (s.options.maxWalkMinutes * 60), c, o, vias = s.vias)
+                var res = fetch(cursor)
+                var more = usable(res)
+                // With a line filter (Publit#323) a page may hold no route with the line: up to EXTRA_PAGES more.
+                var asked = 0
+                while (s.line != null && more.isEmpty() && asked < io.github.elija7580.publit.data.RouteLineFilter.EXTRA_PAGES) {
+                    val c = (if (next) res.nextPageCursor else res.previousPageCursor) ?: break
+                    asked++
+                    if (no != searchNo) return@launch
+                    res = fetch(c)
+                    more = usable(res)
+                }
                 // A new search was started meanwhile: these routes are for the old one and must not join its list.
                 if (no != searchNo) return@launch
                 _state.update { st ->
-                    var more = res.itineraries.filter { !it.isDetour }
-                    if (o.firstMile == io.github.elija7580.publit.data.FirstMile.CAR)
-                        more = ParkAndRide.nearStations(ParkAndRide.sensible(more), pageNearest)
-                    if (st.lastConnection) more = io.github.elija7580.publit.data.LastConnection.upcoming(more)
                     if (next) st.copy(routes = (st.routes + more).distinctBy { it.routeKey }, nextCursor = res.nextPageCursor)
                     else st.copy(routes = (more + st.routes).distinctBy { it.routeKey }, previousCursor = res.previousPageCursor)
                 }

@@ -289,11 +289,14 @@ object LiveOverlay {
         if (rides.isEmpty()) return list
         val fixes = lookup(rides.toList(), now, budget)
         if (fixes.isEmpty()) return list
-        return list.map { it ->
+        val out = list.map { it ->
             val byLeg = HashMap<Int, LiveFix>()
             it.legs.forEachIndexed { i, leg -> if (leg.isTransit) fixes[ride(leg)]?.let { f -> byLeg[i] = f } }
             LiveMerge.merge(it, byLeg)
         }
+        // The trip screen and the map show the same correction (wish #58).
+        io.github.elija7580.publit.data.LiveTripMemory.shared.noteItineraries(out, now)
+        return out
     }
 
     suspend fun apply(it: Itinerary, budget: Long = 4000) = apply(listOf(it), budget = budget).first()
@@ -305,7 +308,10 @@ object LiveOverlay {
         if (rides.isEmpty()) return list
         val fixes = lookup(rides.toList(), now, budget)
         if (fixes.isEmpty()) return list
-        return list.map { st -> fixes[ride(st)]?.let { LiveMerge.merge(st, it) } ?: st }
+        val out = list.map { st -> fixes[ride(st)]?.let { LiveMerge.merge(st, it) } ?: st }
+        // The trip screen and the map show the same correction (wish #58).
+        io.github.elija7580.publit.data.LiveTripMemory.shared.noteStopTimes(out, now)
+        return out
     }
 
     /** Sources that corrected a route, for "Live times: ÖBB". */
