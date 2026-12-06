@@ -78,8 +78,11 @@ private const val MAX_LIVE_SPAN = 0.06
 // Dec 2026: 0.6 (was 0.35): on a phone the span is the tall side, so the metros vanished at the zoom Apple Maps
 // still shows a whole city's network (iOS TransitMapModel.citySpan).
 private const val CITY_SPAN = 0.6
-/** Buses join the city view's grey lines only this far in: across a whole city they are a tangle. */
-private const val CITY_BUS_SPAN = 0.15
+/**
+ * Buses join the city view's grey lines up to this span. Dec 2026: the whole city view (was 0.15), quieter than the
+ * trams (LiveMap.lineAlpha): every line is on the map, the mode filter at the top hides what is not needed.
+ */
+private const val CITY_BUS_SPAN = CITY_SPAN
 /** Up to this span (a region, about 300 km) regional trains too: the server is asked at zoom 8. */
 private const val REGIONAL_SPAN = 3.0
 /**
@@ -284,7 +287,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
         // rail blue and grey in their night shades on a dark map.
         val lines = if (showLines && (!overview || overviewLines)) io.github.elija7580.publit.data.LiveMap.shapes(shapes, filter).map {
             MapContent.Line(it.points, hexColor(io.github.elija7580.publit.data.LiveMap.strokeHex(it.colorHex, ink.dark))
-                .copy(alpha = io.github.elija7580.publit.data.LiveMap.lineAlpha(it.colorHex, mapTier)),
+                .copy(alpha = io.github.elija7580.publit.data.LiveMap.lineAlpha(it.colorHex, mapTier, it.mode)),
                 io.github.elija7580.publit.data.LiveMap.lineWidth(it.mode, mapTier))
         } else emptyList()
         // Small equal dots on the lines, blue where trains stop, light where only the metro does; the big stations named
@@ -305,7 +308,9 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                 if (s.isMajor) 14f else 10f, 2f, id = "s|" + s.id, label = if (s.isMajor || separate) MapStation.shortName(s.name) else null)
         } + hubDots + rentalDots + categoryDots + listOfNotNull(focus?.let { MapContent.Dot(LatLon(it.lat, it.lon), ink.ink, Color.White, 18f, 3f, label = it.name) })
         val gaps = region?.takeIf { gapsShown }?.let { r -> io.github.elija7580.publit.data.CoverageAtlas.areas(r.center.lat - r.latSpan, r.center.lat + r.latSpan, r.center.lon - r.lonSpan, r.center.lon + r.lonSpan) }.orEmpty()
-            .map { MapContent.Area(it.outline, it.level == io.github.elija7580.publit.data.CoverageLevel.NONE) }
+            .map { MapContent.Area(it.outline, it.level == io.github.elija7580.publit.data.CoverageLevel.NONE,
+                when (it.level) { io.github.elija7580.publit.data.CoverageLevel.NONE -> 2; io.github.elija7580.publit.data.CoverageLevel.SPARSE -> 1; else -> 0 },
+                it.summary, it.labelPoint) }
         MapContent(lines = lines, dots = dots, areas = gaps)
     }
 

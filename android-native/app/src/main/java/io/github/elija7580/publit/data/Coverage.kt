@@ -58,6 +58,23 @@ class CoverageArea(val id: String, val level: CoverageLevel, val gaps: List<Cove
         } ?: rings
     }
 
+    /**
+     * A point inside the area for its label on the map: the middle of its bounds when inside, else the inside point
+     * of a 9×9 grid over the bounds nearest that middle; null for a thin ring (iOS CoverageArea.labelPoint).
+     */
+    val labelPoint: LatLon? by lazy {
+        val mid = LatLon((minLat + maxLat) / 2, (minLon + maxLon) / 2)
+        if (contains(mid)) return@lazy mid
+        var best: LatLon? = null; var bestD = Double.MAX_VALUE
+        for (i in 1..9) for (j in 1..9) {
+            val p = LatLon(minLat + (maxLat - minLat) * i / 10, minLon + (maxLon - minLon) * j / 10)
+            if (!contains(p)) continue
+            val d = Math.abs(p.lat - mid.lat) + Math.abs(p.lon - mid.lon)
+            if (d < bestD) { best = p; bestD = d }
+        }
+        best
+    }
+
     /** "Missing: metro, trams and ferries" / "No timetable data" / "Very little timetable data". */
     val summary: String get() = when (level) {
         CoverageLevel.NONE -> L10n.t("No timetable data")
