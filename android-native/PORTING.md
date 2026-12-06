@@ -518,3 +518,7 @@ So läuft es:
 - `EmptyState` (Symbol, Titel, Zeile, Taste) für Nearby (nicht verfügbar / Filter / keine Abfahrten), Wünsche nicht erreichbar, Fahrt nicht gefunden, keine Tickets.
 - `LogoLoader` (Logo-Strich mit gelbem Punkt, wie iOS) statt Material-Spinner beim Laden einer Seite oder Liste; kleine Spinner in Knöpfen und Zeilen bleiben.
 - Offen: Plan/Abschnitte (paralleler Thread), Konto-Screens (Login-Thread), Live-Fahrt (Live-Thread); fester deutscher Text „Das dauert ungewöhnlich lange…“ in Nearby ist nicht übersetzt.
+
+## Störungen auf der Karte (2026-12-06, Port von iOS Publit #362 `DisruptionMap`/`DisruptionMarks`)
+- `data/DisruptionMap.kt`: ausgefallene Halte → Abschnitt vom letzten bedienten Halt bis zum nächsten (ganze Fahrt bei Ausfall); Warnzeichen je Halt mit gültiger Meldung (rot schwer, sonst orange), gleiche Texte wie iOS `Alert.kind`.
+- `ui/DisruptionMarks.kt` + `MapContent.Line.dash` (Layer `pub-dashes`): rote Striche auf weißer Unterlage, Punkt mit „⚠ Art: Schlagzeile“. In Routenkarte, Live-Fahrt, Fahrt und Linie. Test `DisruptionMapTest`.
