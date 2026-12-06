@@ -55,24 +55,25 @@ class ReleaseStoryTest {
     }
 
     @Test fun versionWithoutStoryFallsBackToTheSheet() {
-        assertNull(start(versionName = "1.3.0", versionCode = 1_003_000, seenVersionCode = 1_002_000, seenStory = "1.2").show)
+        assertNull(start(versionName = "1.1.0", versionCode = 1_001_000, seenVersionCode = 1_000_000, seenStory = "0.1").show)
         assertNull(start(versionName = "0.15.0", versionCode = 15_000, seenVersionCode = 14_000).show)
         // A fresh install of a version without a story keeps what was stored.
-        assertEquals("1.1", start(versionName = "1.3.0", seenStory = "1.1", freshInstall = true).recordSeen)
-        assertEquals(null, start(versionName = "1.3.0", freshInstall = true).recordSeen)
+        assertEquals("0.9", start(versionName = "1.1.0", seenStory = "0.9", freshInstall = true).recordSeen)
+        assertEquals(null, start(versionName = "1.1.0", freshInstall = true).recordSeen)
     }
 
-    @Test fun updateTo14ShowsThe14Story() {
-        // From the store version 1.2 and from 1.3 test builds (Android had no 1.3 story).
-        assertSame(story14, start(versionName = "1.4.0", versionCode = 1_004_000, seenVersionCode = 1_002_000, seenStory = "1.2").show)
-        assertSame(story14, start(versionName = "1.4.0", versionCode = 1_004_000, seenVersionCode = 1_003_000, seenStory = "1.2").show)
-        assertSame(story14, ReleaseStory.forVersion("1.4.2"))
-        assertNull(start(versionName = "1.4.1", versionCode = 1_004_001, seenVersionCode = 1_004_000, seenStory = "1.4").show)
-        assertEquals("1.4", start(versionName = "1.4.0", seenVersionCode = null, freshInstall = true).recordSeen)
+    @Test fun updateTo13ShowsThe13Story() {
+        // From the store version 1.2, from 1.3 test builds and from the 1.4.0 test build (renamed to 1.3 on 06.12.2026).
+        assertSame(story14, start(versionName = "1.3.1", versionCode = 1_004_001, seenVersionCode = 1_002_000, seenStory = "1.2").show)
+        assertSame(story14, start(versionName = "1.3.1", versionCode = 1_004_001, seenVersionCode = 1_003_000, seenStory = "1.2").show)
+        assertSame(story14, start(versionName = "1.3.1", versionCode = 1_004_001, seenVersionCode = 1_004_000, seenStory = "1.4").show)
+        assertSame(story14, ReleaseStory.forVersion("1.3.2"))
+        assertNull(start(versionName = "1.3.2", versionCode = 1_004_002, seenVersionCode = 1_004_001, seenStory = "1.3").show)
+        assertEquals("1.3", start(versionName = "1.3.1", seenVersionCode = null, freshInstall = true).recordSeen)
     }
 
     @Test fun the14StoryAsOnIos() {
-        assertEquals("1.4", story14.version)
+        assertEquals("1.3", story14.version)
         assertEquals(listOf("live-tiles", "route-tiles", "city-buses", "plan-sections", "line-colours"), story14.cards.map { it.id })
         assertEquals(9, story14.fixCount)
         assertEquals(11, story14.newCount)

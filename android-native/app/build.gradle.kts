@@ -7,8 +7,10 @@ plugins {
 
 // Release versionCode (Play, GitHub Releases, F-Droid): major * 1_000_000 + minor * 1_000 + patch of versionName.
 // Written out as a plain number because F-Droid reads it from this file. Bump it together with versionName:
-// the build stops when the two disagree.
-val releaseVersionCode = 1004000
+// the build stops when the code is lower than that. Exception: 1.3.1 carries 1004001, because a 1.4.0 test build
+// (1004000) already went to Google Play on 06.12.2026 before the stable release was named 1.3, and Play only
+// accepts higher codes.
+val releaseVersionCode = 1004001
 
 fun versionCodeOf(name: String): Int {
     val parts = name.split(".").map { it.toIntOrNull() ?: -1 }
@@ -25,9 +27,9 @@ android {
         applicationId = "io.github.elija7580.publit"
         minSdk = 26
         targetSdk = 36
-        versionName = "1.4.0"
-        check(releaseVersionCode == versionCodeOf(versionName!!)) {
-            "releaseVersionCode $releaseVersionCode does not match versionName $versionName: set it to ${versionCodeOf(versionName!!)}"
+        versionName = "1.3.1"
+        check(releaseVersionCode >= versionCodeOf(versionName!!)) {
+            "releaseVersionCode $releaseVersionCode is lower than versionName $versionName: set it to ${versionCodeOf(versionName!!)}"
         }
         // PUBLIT_VERSION_CODE wins. CI test builds count the run number; release builds (-Ppublit.release=true),
         // F-Droid and local builds use the fixed releaseVersionCode, so the same tag always gives the same versionCode.
