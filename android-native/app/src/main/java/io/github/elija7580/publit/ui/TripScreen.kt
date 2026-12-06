@@ -165,9 +165,13 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                 val shape = remember(stops.map { it.coordinate }, leg.legGeometry?.points) { leg.legGeometry?.mapPoints.orEmpty() }
                 val stopPoints = stops.map { it.coordinate }
                 val vehicle = TripProgress.position(TripProgress.at(now, stops), stops, shape)
-                val content = MapContent(listOf(MapContent.Line(shape, stroke, 5f)),
-                    stopPoints.map { MapContent.Dot(it, Color.White, stroke, 8f, 2f) } +
-                        listOfNotNull(vehicle?.let { MapContent.Dot(it, stroke, textColor, 22f, 3f) }))
+                val disruption = remember(stops, shape, leg.cancelled) {
+                    io.github.elija7580.publit.data.DisruptionMap.of(stops, shape, leg.cancelled == true, leg.startTime, leg.endTime)
+                }
+                val content = DisruptionMarks.add(MapContent(listOf(MapContent.Line(shape, stroke, 5f)),
+                    stopPoints.map { MapContent.Dot(it, Color.White, stroke, 8f, 2f) }), disruption, ink).let { c ->
+                        c.copy(dots = c.dots + listOfNotNull(vehicle?.let { MapContent.Dot(it, stroke, textColor, 22f, 3f) }))
+                    }
                 MapHero(L10n.t("Estimated vehicle position"), stopTime.lineName) { m, _ ->
                     PublitMap(content, MapCamera.Fit(shape.ifEmpty { stopPoints }), m, L10n.t("Estimated vehicle position"))
                 }

@@ -45,7 +45,8 @@ data class MapContent(val lines: List<Line> = emptyList(), val dots: List<Dot> =
      */
     data class Area(val rings: List<List<LatLon>>, val strong: Boolean, val level: Int = if (strong) 2 else 0,
                     val label: String? = null, val labelAt: LatLon? = null)
-    data class Line(val points: List<LatLon>, val color: Color, val width: Float)
+    /** [dash]: drawn dashed (a stretch that does not run, see DisruptionMarks). */
+    data class Line(val points: List<LatLon>, val color: Color, val width: Float, val dash: Boolean = false)
     /**
      * A round dot: stop, vehicle, start, destination. [labelSize]/[labelBold]: a station of the zoomed-out map, its name
      * bold beside the dot, as on Apple Maps' transit view (the main station bigger).
@@ -347,7 +348,15 @@ private class MapHolder(ctx: Context) {
         s.addSource(GeoJsonSource("pub-dots"))
         s.addLayer(LineLayer("pub-lines", "pub-lines").withProperties(
             P.lineColor(toColor(get("color"))), P.lineWidth(get("width")),
-            P.lineCap(Property.LINE_CAP_ROUND), P.lineJoin(Property.LINE_JOIN_ROUND)))
+            P.lineCap(Property.LINE_CAP_ROUND), P.lineJoin(Property.LINE_JOIN_ROUND)).apply {
+                setFilter(org.maplibre.android.style.expressions.Expression.eq(get("dash"), false))
+            })
+        // Closed stretches (Dec 2026): red dashes on top of the line, as on iOS (DisruptionMarks).
+        s.addLayer(LineLayer("pub-dashes", "pub-lines").withProperties(
+            P.lineColor(toColor(get("color"))), P.lineWidth(get("width")), P.lineDasharray(arrayOf(1.75f, 1.25f)),
+            P.lineCap(Property.LINE_CAP_BUTT), P.lineJoin(Property.LINE_JOIN_ROUND)).apply {
+                setFilter(org.maplibre.android.style.expressions.Expression.eq(get("dash"), true))
+            })
         s.addLayer(CircleLayer("pub-dots", "pub-dots").withProperties(
             P.circleColor(toColor(get("fill"))), P.circleRadius(get("radius")),
             P.circleStrokeColor(toColor(get("border"))), P.circleStrokeWidth(get("stroke"))))
@@ -383,7 +392,7 @@ private class MapHolder(ctx: Context) {
     private fun draw(s: Style) {
         val lines = content.lines.filter { it.points.size > 1 }.map { l ->
             Feature.fromGeometry(LineString.fromLngLats(l.points.map { Point.fromLngLat(it.lon, it.lat) })).apply {
-                addStringProperty("color", rgba(l.color)); addNumberProperty("width", l.width)
+                addStringProperty("color", rgba(l.color)); addNumberProperty("width", l.width); addBooleanProperty("dash", l.dash)
             }
         }
         val dots = content.dots.map(::feature)
@@ -482,7 +491,9 @@ fun RouteMap(it: io.github.elija7580.publit.data.Itinerary, modifier: Modifier =
         it.legs.filter { l -> l.isTransit }.drop(1).forEach { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 10f, 2f) }
         it.legs.firstOrNull()?.let { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 16f, 4f) }
         it.legs.lastOrNull()?.let { l -> dots += MapContent.Dot(l.to.coordinate, ink.ink, Color.White, 18f, 3f) }
-        MapContent(it.legs.map { l -> MapContent.Line(l.mapPath, if (l.isTransit) lineStroke(l, ink.dark) else ahead, if (l.isTransit) 5f else 4f) }, dots)
+        // Closed stretches and alerts (Dec 2026, DisruptionMarks).
+        DisruptionMarks.add(MapContent(it.legs.map { l -> MapContent.Line(l.mapPath, if (l.isTransit) lineStroke(l, ink.dark) else ahead, if (l.isTransit) 5f else 4f) }, dots),
+            io.github.elija7580.publit.data.DisruptionMap.of(it), ink)
     }
     val frame = remember(it.routeKey) { MapCamera.Fit(it.legs.flatMap { l -> l.mapPath + listOf(l.from.coordinate, l.to.coordinate) }) }
     PublitMap(content, frame, modifier, io.github.elija7580.publit.core.L10n.t("Trip overview"))
