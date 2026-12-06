@@ -1,6 +1,62 @@
 {
  "entries": [
   {
+   "build": 152,
+   "version": "1.3",
+   "date": "2026-12-06",
+   "items": [
+    {
+     "symbol": "exclamationmark.triangle",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Disruptions on the map",
+      "de": "Störungen auf der Karte",
+      "fr": "Perturbations sur la carte",
+      "it": "Disservizi sulla mappa",
+      "es": "Incidencias en el mapa",
+      "pt-PT": "Perturbações no mapa",
+      "nl": "Verstoringen op de kaart",
+      "pl": "Utrudnienia na mapie",
+      "uk": "Порушення руху на мапі",
+      "ro": "Perturbări pe hartă",
+      "cs": "Mimořádnosti na mapě",
+      "sv": "Störningar på kartan",
+      "el": "Διαταραχές στον χάρτη",
+      "hu": "Forgalmi zavarok a térképen",
+      "tr": "Haritada aksaklıklar"
+     },
+     "text": {
+      "en": "Closed stretches show as red dashes on routes, lines and your live trip, with a warning sign at affected stops.",
+      "de": "Gesperrte Abschnitte sind auf Routen, Linien und deiner Live-Fahrt rot gestrichelt, betroffene Halte tragen ein Warnzeichen.",
+      "fr": "Les tronçons fermés apparaissent en pointillés rouges sur les itinéraires, les lignes et votre trajet en direct, avec un panneau aux arrêts concernés.",
+      "it": "I tratti chiusi appaiono tratteggiati in rosso su percorsi, linee e viaggio in diretta, con un segnale alle fermate coinvolte.",
+      "es": "Los tramos cerrados aparecen con trazos rojos en rutas, líneas y tu viaje en directo, con una señal en las paradas afectadas.",
+      "pt-PT": "Os troços fechados aparecem a tracejado vermelho em rotas, linhas e na tua viagem em direto, com um sinal nas paragens afetadas.",
+      "nl": "Afgesloten stukken staan rood gestreept op routes, lijnen en je live rit, met een waarschuwing bij getroffen haltes.",
+      "pl": "Zamknięte odcinki są oznaczone czerwoną przerywaną linią na trasach, liniach i w podróży na żywo, a przystanki – znakiem ostrzegawczym.",
+      "uk": "Закриті ділянки позначено червоним пунктиром на маршрутах, лініях і в поїздці наживо, а зупинки – попереджувальним знаком.",
+      "ro": "Porțiunile închise apar cu linie roșie întreruptă pe rute, linii și în călătoria live, cu un semn la stațiile afectate.",
+      "cs": "Uzavřené úseky jsou na trasách, linkách i v živé jízdě červeně přerušované, dotčené zastávky mají výstražnou značku.",
+      "sv": "Avstängda sträckor visas med röda streck på resor, linjer och din liveresa, med en varningsskylt vid berörda hållplatser.",
+      "el": "Τα κλειστά τμήματα εμφανίζονται με κόκκινη διακεκομμένη γραμμή σε διαδρομές, γραμμές και στο ζωντανό ταξίδι, με σήμα στις στάσεις που επηρεάζονται.",
+      "hu": "A lezárt szakaszok piros szaggatott vonallal látszanak az útvonalakon, vonalakon és az élő utazásban, az érintett megállóknál figyelmeztető jellel.",
+      "tr": "Kapalı bölümler rotalarda, hatlarda ve canlı yolculuğunda kırmızı kesikli çizgiyle, etkilenen duraklar uyarı işaretiyle gösterilir."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Map: closed stretches as red dashes and warning signs at stops with disruptions, on routes, lines and the live trip."
+    ],
+    "de": [
+     "Karte: gesperrte Abschnitte rot gestrichelt und Warnzeichen an Halten mit Störungen, auf Routen, Linien und der Live-Fahrt."
+    ]
+   }
+  },
+  {
    "build": 151,
    "version": "1.3",
    "date": "2026-12-06",
