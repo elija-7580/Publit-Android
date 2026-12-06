@@ -125,6 +125,27 @@ class PlanViewModel(
     /** A message in place of the routes (a calendar place that was not found). */
     fun showError(message: String) { _state.update { it.copy(loading = false, error = message, routes = emptyList(), searched = true) } }
 
+    /**
+     * A `publit://plan` link (Shortcuts, automation apps): routes leaving now, from here unless it names
+     * another start. Names are searched near the start or the phone; false when one was not found (shown).
+     */
+    suspend fun openLink(link: io.github.elija7580.publit.data.PlanLink): Boolean {
+        val here = lastFix ?: withTimeoutOrNull(3_000) { here() }
+        suspend fun resolve(end: io.github.elija7580.publit.data.PlanLink.End, near: LatLon?): Endpoint.At? {
+            end.at?.let { return Endpoint.At(LatLon.format(it.lat, 5) + ", " + LatLon.format(it.lon, 5), it) }
+            val m = try { client.geocode(end.text, near, L10n.locale.language.ifEmpty { "en" }).firstOrNull() }
+                catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("link geocode error ${e.javaClass.simpleName}"); null }
+            if (m == null) showError(L10n.f("No place found for “%@”.", end.text))
+            return m?.let { Endpoint.At(it.name, LatLon(it.lat, it.lon)) }
+        }
+        val from = link.from?.takeUnless { e -> e.at?.let { io.github.elija7580.publit.data.PlanLink.isHere(it, here) } == true }
+        val start = if (from != null) resolve(from, here) ?: return false else null
+        val to = resolve(link.to, start?.point ?: here) ?: return false
+        _state.update { it.copy(time = null, arriveBy = false, lastConnection = false) }
+        route(start ?: Endpoint.Here, to)
+        return true
+    }
+
     /** A place of an event is being looked up (one at a time). */
     val resolving = MutableStateFlow<String?>(null)
 
