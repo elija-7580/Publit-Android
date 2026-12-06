@@ -1,6 +1,62 @@
 {
  "entries": [
   {
+   "build": 147,
+   "version": "1.4",
+   "date": "2026-12-06",
+   "items": [
+    {
+     "symbol": "bookmark",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Saved trips like in Plan",
+      "de": "Gespeicherte Fahrten wie in Planen",
+      "fr": "Trajets enregistrés comme dans Planifier",
+      "it": "Viaggi salvati come in Pianifica",
+      "es": "Viajes guardados como en Planificar",
+      "pt-PT": "Viagens guardadas como em Planear",
+      "nl": "Bewaarde reizen zoals in Plannen",
+      "pl": "Zapisane podróże jak w Planowaniu",
+      "uk": "Збережені поїздки як у Плануванні",
+      "ro": "Călătorii salvate ca în Planificare",
+      "cs": "Uložené cesty jako v Plánování",
+      "sv": "Sparade resor som i Planera",
+      "el": "Αποθηκευμένα ταξίδια όπως στον Σχεδιασμό",
+      "hu": "Mentett utak, mint a Tervezésben",
+      "tr": "Kayıtlı yolculuklar Planla'daki gibi"
+     },
+     "text": {
+      "en": "Upcoming trips in Saved show their lines as chips, just like the routes in Plan.",
+      "de": "Anstehende Fahrten unter Gespeichert zeigen ihre Linien als Abzeichen, genau wie die Routen in Planen.",
+      "fr": "Les trajets à venir dans Enregistrés affichent leurs lignes en pastilles, comme les itinéraires dans Planifier.",
+      "it": "I viaggi in programma in Salvati mostrano le linee come badge, proprio come i percorsi in Pianifica.",
+      "es": "Los próximos viajes en Guardados muestran sus líneas como distintivos, igual que las rutas en Planificar.",
+      "pt-PT": "As próximas viagens em Guardados mostram as linhas como distintivos, tal como os percursos em Planear.",
+      "nl": "Komende reizen onder Bewaard tonen hun lijnen als labels, net als de routes in Plannen.",
+      "pl": "Nadchodzące podróże w Zapisanych pokazują linie jako plakietki, tak jak trasy w Planowaniu.",
+      "uk": "Майбутні поїздки в Збережених показують лінії значками, як маршрути в Плануванні.",
+      "ro": "Călătoriile viitoare din Salvate își arată liniile ca insigne, la fel ca rutele din Planificare.",
+      "cs": "Nadcházející cesty v Uložených ukazují linky jako štítky, stejně jako trasy v Plánování.",
+      "sv": "Kommande resor under Sparat visar sina linjer som märken, precis som rutterna i Planera.",
+      "el": "Τα επερχόμενα ταξίδια στα Αποθηκευμένα δείχνουν τις γραμμές τους ως σήματα, όπως οι διαδρομές στον Σχεδιασμό.",
+      "hu": "A Mentett alatti közelgő utak jelvényként mutatják a vonalaikat, akárcsak a Tervezés útvonalai.",
+      "tr": "Kaydedilenler'deki yaklaşan yolculuklar hatlarını Planla'daki rotalar gibi rozet olarak gösterir."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Saved: upcoming trips show their lines as chips with the time strip, like the routes in Plan, instead of the old proportional bar."
+    ],
+    "de": [
+     "Gespeichert: Anstehende Fahrten zeigen ihre Linien als Abzeichen mit Zeitstreifen wie die Routen in Planen statt des alten Balkens."
+    ]
+   }
+  },
+  {
    "build": 146,
    "version": "1.4",
    "date": "2026-12-06",
