@@ -1378,6 +1378,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
             state.loading -> item("loading") {
                 Box(animateRoute().fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) }
             }
+            // Only routes with a line (Publit#323), and none rides it: one tap back to every route.
+            state.lineNotFound && state.error != null -> item("lineNotFound") {
+                EmptyState(state.error, Icons.Filled.Tune, L10n.t("Later connections were searched too. Try another time, or show all routes.")) {
+                    SoftButton(L10n.t("Show all routes")) { vm.setLine(null) }
+                }
+            }
             state.error != null -> item { Text(state.error, color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
         }
         if (!state.loading && state.note != null && state.routes.isNotEmpty()) item("note") {
@@ -1591,6 +1597,9 @@ private fun PlanOptionsRow(state: PlanState, vm: PlanViewModel) {
     val ink = LocalInk.current
     var choosing by remember { mutableStateOf(false) }
     var filterMenu by remember { mutableStateOf(false) }
+    // "Only routes with this line" (Publit#323): the line is typed in a dialog.
+    var askingLine by remember { mutableStateOf(false) }
+    var lineDraft by remember { mutableStateOf("") }
     val summary = when {
         state.fromRadiusKm == null && state.toRadiusKm == null -> L10n.t("Exact place")
         state.fromRadiusKm == null -> L10n.f("Destination: %lld km", state.toRadiusKm!!)
@@ -1606,7 +1615,8 @@ private fun PlanOptionsRow(state: PlanState, vm: PlanViewModel) {
         val all = io.github.elija7580.publit.data.PlanQuickFilter.entries
         val on = all.filter { it.isOn(state.options) }
         Box {
-            OptionChip(if (on.isEmpty()) L10n.t("Filters") else L10n.t("Filters") + " · " + on.size, false) { filterMenu = true }
+            val count = on.size + (if (state.line != null) 1 else 0)
+            OptionChip(if (count == 0) L10n.t("Filters") else L10n.t("Filters") + " · " + count, false) { filterMenu = true }
             androidx.compose.material3.DropdownMenu(expanded = filterMenu, onDismissRequest = { filterMenu = false }) {
                 all.forEach { f ->
                     val checked = f.isOn(state.options)
@@ -1614,10 +1624,38 @@ private fun PlanOptionsRow(state: PlanState, vm: PlanViewModel) {
                         trailingIcon = { if (checked) Icon(Icons.Filled.Check, null, tint = ink.ink, modifier = Modifier.size(18.dp)) },
                         onClick = { vm.setOptions(f.toggled(state.options)) })
                 }
+                androidx.compose.material3.HorizontalDivider()
+                // Wish #48: ride the line the rider knows works ("Bus 4"), not what the router prefers.
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(state.line?.let { L10n.f("Line %@", it) } ?: L10n.t("Only routes with this line")) },
+                    onClick = { filterMenu = false; lineDraft = state.line ?: ""; askingLine = true })
             }
         }
         on.forEach { f -> OptionChip(f.title + "  ✕", true) { vm.setOptions(f.toggled(state.options)) } }
+        state.line?.let { line -> OptionChip(L10n.f("Line %@", line) + "  ✕", true) { vm.setLine(null) } }
     }
+    if (askingLine) androidx.compose.material3.AlertDialog(onDismissRequest = { askingLine = false },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { askingLine = false; vm.setLine(lineDraft) }) { Text(L10n.t("Show routes")) }
+        },
+        dismissButton = {
+            Row {
+                if (state.line != null) androidx.compose.material3.TextButton(onClick = { askingLine = false; vm.setLine(null) }) { Text(L10n.t("Show all routes")) }
+                androidx.compose.material3.TextButton(onClick = { askingLine = false }) { Text(L10n.t("Cancel")) }
+            }
+        },
+        title = { Text(L10n.t("Only routes with this line")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(L10n.t("Plan lists only routes that ride this line."), color = ink.muted, fontSize = 14.sp)
+                androidx.compose.material3.OutlinedTextField(value = lineDraft, onValueChange = { lineDraft = it.take(io.github.elija7580.publit.data.RouteLineFilter.MAX_LENGTH) },
+                    singleLine = true, placeholder = { Text(L10n.t("Line, e.g. 4 or U3")) },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Characters,
+                        autoCorrectEnabled = false, imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { askingLine = false; vm.setLine(lineDraft) }),
+                    modifier = Modifier.fillMaxWidth())
+            }
+        })
     if (choosing) androidx.compose.material3.AlertDialog(onDismissRequest = { choosing = false },
         confirmButton = { androidx.compose.material3.TextButton(onClick = { choosing = false }) { Text(L10n.t("Done")) } },
         title = { Text(L10n.t("Anywhere nearby")) },
