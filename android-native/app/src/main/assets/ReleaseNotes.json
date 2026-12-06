@@ -1,58 +1,58 @@
 {
  "entries": [
   {
-   "build": 150,
+   "build": 149,
    "version": "1.4",
    "date": "2026-12-06",
    "items": [
     {
-     "symbol": "map",
+     "symbol": "bookmark",
      "platforms": [
       "ios",
       "android"
      ],
      "title": {
-      "en": "The whole city, live and in colour",
-      "de": "Die ganze Stadt, live und in Farbe",
-      "fr": "Toute la ville, en direct et en couleur",
-      "it": "Tutta la città, dal vivo e a colori",
-      "es": "Toda la ciudad, en directo y en color",
-      "pt-PT": "A cidade inteira, em direto e a cores",
-      "nl": "De hele stad, live en in kleur",
-      "pl": "Całe miasto na żywo i w kolorze",
-      "uk": "Усе місто наживо і в кольорі",
-      "ro": "Tot orașul, live și color",
-      "cs": "Celé město živě a barevně",
-      "sv": "Hela staden, live och i färg",
-      "el": "Όλη η πόλη, ζωντανά και έγχρωμα",
-      "hu": "Az egész város élőben és színesben",
-      "tr": "Tüm şehir canlı ve renkli"
+      "en": "Saved trips like in Plan",
+      "de": "Gespeicherte Fahrten wie in Planen",
+      "fr": "Trajets enregistrés comme dans Planifier",
+      "it": "Viaggi salvati come in Pianifica",
+      "es": "Viajes guardados como en Planificar",
+      "pt-PT": "Viagens guardadas como em Planear",
+      "nl": "Bewaarde reizen zoals in Plannen",
+      "pl": "Zapisane podróże jak w Planowaniu",
+      "uk": "Збережені поїздки як у Плануванні",
+      "ro": "Călătorii salvate ca în Planificare",
+      "cs": "Uložené cesty jako v Plánování",
+      "sv": "Sparade resor som i Planera",
+      "el": "Αποθηκευμένα ταξίδια όπως στον Σχεδιασμό",
+      "hu": "Mentett utak, mint a Tervezésben",
+      "tr": "Kayıtlı yolculuklar Planla'daki gibi"
      },
      "text": {
-      "en": "Zoomed out over a city, every bus and tram line now shows in its own colour with its vehicles moving, and the bar at the top hides what you don't need.",
-      "de": "Über einer ganzen Stadt zeigt die Karte jetzt jede Bus- und Straßenbahnlinie in ihrer Farbe mit fahrenden Fahrzeugen, und die Leiste oben blendet aus, was du nicht brauchst.",
-      "fr": "Sur toute une ville, chaque ligne de bus et de tram s'affiche désormais dans sa couleur avec ses véhicules en mouvement, et la barre du haut masque ce dont vous n'avez pas besoin.",
-      "it": "Su un'intera città, ogni linea di bus e tram ora appare nel suo colore con i veicoli in movimento, e la barra in alto nasconde ciò che non ti serve.",
-      "es": "Sobre toda una ciudad, cada línea de autobús y tranvía se ve ahora en su color con sus vehículos en marcha, y la barra superior oculta lo que no necesitas.",
-      "pt-PT": "Sobre uma cidade inteira, cada linha de autocarro e elétrico aparece agora na sua cor com os veículos em movimento, e a barra no topo esconde o que não precisa.",
-      "nl": "Boven een hele stad staat nu elke bus- en tramlijn in haar eigen kleur met rijdende voertuigen, en de balk bovenaan verbergt wat je niet nodig hebt.",
-      "pl": "Nad całym miastem każda linia autobusowa i tramwajowa ma teraz swój kolor i jadące pojazdy, a pasek u góry ukrywa to, czego nie potrzebujesz.",
-      "uk": "Над усім містом кожна лінія автобуса й трамвая тепер має свій колір і рухомі транспортні засоби, а панель угорі ховає те, що вам не потрібно.",
-      "ro": "Deasupra întregului oraș, fiecare linie de autobuz și tramvai apare acum în culoarea ei, cu vehiculele în mișcare, iar bara de sus ascunde ce nu-ți trebuie.",
-      "cs": "Nad celým městem má teď každá linka autobusu i tramvaje svou barvu a jedoucí vozy a lišta nahoře skryje, co nepotřebujete.",
-      "sv": "Över en hel stad visas nu varje buss- och spårvagnslinje i sin egen färg med fordonen i rörelse, och fältet överst döljer det du inte behöver.",
-      "el": "Πάνω από μια ολόκληρη πόλη, κάθε γραμμή λεωφορείου και τραμ εμφανίζεται πλέον στο χρώμα της με τα οχήματα σε κίνηση, και η μπάρα επάνω κρύβει ό,τι δεν χρειάζεστε.",
-      "hu": "Egy egész város fölött most minden busz- és villamosvonal a saját színében látszik, mozgó járművekkel, a felső sáv pedig elrejti, amire nincs szükséged.",
-      "tr": "Tüm şehrin üzerinde her otobüs ve tramvay hattı artık kendi renginde ve araçları hareket halinde görünüyor; üstteki çubuk ihtiyacın olmayanı gizliyor."
+      "en": "Upcoming trips in Saved show their lines as chips, just like the routes in Plan.",
+      "de": "Anstehende Fahrten unter Gespeichert zeigen ihre Linien als Abzeichen, genau wie die Routen in Planen.",
+      "fr": "Les trajets à venir dans Enregistrés affichent leurs lignes en pastilles, comme les itinéraires dans Planifier.",
+      "it": "I viaggi in programma in Salvati mostrano le linee come badge, proprio come i percorsi in Pianifica.",
+      "es": "Los próximos viajes en Guardados muestran sus líneas como distintivos, igual que las rutas en Planificar.",
+      "pt-PT": "As próximas viagens em Guardados mostram as linhas como distintivos, tal como os percursos em Planear.",
+      "nl": "Komende reizen onder Bewaard tonen hun lijnen als labels, net als de routes in Plannen.",
+      "pl": "Nadchodzące podróże w Zapisanych pokazują linie jako plakietki, tak jak trasy w Planowaniu.",
+      "uk": "Майбутні поїздки в Збережених показують лінії значками, як маршрути в Плануванні.",
+      "ro": "Călătoriile viitoare din Salvate își arată liniile ca insigne, la fel ca rutele din Planificare.",
+      "cs": "Nadcházející cesty v Uložených ukazují linky jako štítky, stejně jako trasy v Plánování.",
+      "sv": "Kommande resor under Sparat visar sina linjer som märken, precis som rutterna i Planera.",
+      "el": "Τα επερχόμενα ταξίδια στα Αποθηκευμένα δείχνουν τις γραμμές τους ως σήματα, όπως οι διαδρομές στον Σχεδιασμό.",
+      "hu": "A Mentett alatti közelgő utak jelvényként mutatják a vonalaikat, akárcsak a Tervezés útvonalai.",
+      "tr": "Kaydedilenler'deki yaklaşan yolculuklar hatlarını Planla'daki rotalar gibi rozet olarak gösterir."
      }
     }
    ],
    "notes": {
     "en": [
-     "Map: over a whole city every bus and tram line in its own colour with live vehicles (no more grey network); areas without timetable data as a quiet veil with a label instead of light hatching."
+     "Saved: upcoming trips show their lines as chips with the time strip, like the routes in Plan, instead of the old proportional bar."
     ],
     "de": [
-     "Karte: über einer ganzen Stadt jede Bus- und Straßenbahnlinie in ihrer Farbe mit Live-Fahrzeugen (kein graues Netz mehr); Gebiete ohne Fahrplandaten als ruhiger Schleier mit Etikett statt heller Schraffur."
+     "Gespeichert: Anstehende Fahrten zeigen ihre Linien als Abzeichen mit Zeitstreifen wie die Routen in Planen statt des alten Balkens."
     ]
    }
   },
