@@ -43,6 +43,13 @@ class PublitAccountTest {
         return Itinerary(id = "it", duration = 17 * 60, startTime = legs[0].startTime, endTime = legs[1].endTime, legs = legs)
     }
 
+    @Test
+    fun signInOpensTheWebsiteWithTheAppsBind() {
+        val bind = "ab".repeat(32)
+        assertEquals("https://tickets.publit.eu/?app=$bind&lang=de#/anmelden", PublitAccount.webSignInUrl(bind, language = "de"))
+        assertEquals("https://tickets.publit.eu/?app=$bind&lang=en#/registrieren", PublitAccount.webSignInUrl(bind, register = true, language = "fr"))
+    }
+
     @Test fun ticketFromTheServiceDecodesAndNamesItsPhoneKey() {
         val payload = LiveTicketCode.b64u("""{"id":"T1","dk":"abc_-"}""".toByteArray())
         val json = """
