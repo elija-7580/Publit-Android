@@ -1,6 +1,151 @@
 {
  "entries": [
   {
+   "build": 153,
+   "version": "1.3",
+   "date": "2026-12-06",
+   "items": [
+    {
+     "symbol": "hourglass",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Lost time",
+      "de": "Verlorene Zeit",
+      "fr": "Temps perdu",
+      "it": "Tempo perso",
+      "es": "Tiempo perdido",
+      "pt-PT": "Tempo perdido",
+      "nl": "Verloren tijd",
+      "pl": "Stracony czas",
+      "uk": "Втрачений час",
+      "ro": "Timp pierdut",
+      "cs": "Ztracený čas",
+      "sv": "Förlorad tid",
+      "el": "Χαμένος χρόνος",
+      "hu": "Elvesztett idő",
+      "tr": "Kaybedilen zaman"
+     },
+     "text": {
+      "en": "Saved now shows how much time delays cost you this month, this year and overall.",
+      "de": "Unter Gespeichert siehst du jetzt, wie viel Zeit dich Verspätungen diesen Monat, dieses Jahr und insgesamt gekostet haben.",
+      "fr": "Dans Enregistrés, vous voyez combien de temps les retards vous ont coûté ce mois-ci, cette année et au total.",
+      "it": "In Salvati vedi quanto tempo ti sono costati i ritardi questo mese, quest'anno e in totale.",
+      "es": "En Guardados ves cuánto tiempo te han costado los retrasos este mes, este año y en total.",
+      "pt-PT": "Em Guardados vês quanto tempo os atrasos te custaram este mês, este ano e no total.",
+      "nl": "Bij Bewaard zie je hoeveel tijd vertragingen je deze maand, dit jaar en in totaal hebben gekost.",
+      "pl": "W Zapisanych widzisz, ile czasu kosztowały cię opóźnienia w tym miesiącu, w tym roku i łącznie.",
+      "uk": "У Збереженому видно, скільки часу тобі коштували затримки цього місяця, цього року та загалом.",
+      "ro": "La Salvate vezi cât timp te-au costat întârzierile luna aceasta, anul acesta și în total.",
+      "cs": "V Uložených vidíš, kolik času tě zpoždění stála tento měsíc, letos a celkem.",
+      "sv": "Under Sparade ser du hur mycket tid förseningar har kostat dig den här månaden, i år och totalt.",
+      "el": "Στα Αποθηκευμένα βλέπεις πόσο χρόνο σου κόστισαν οι καθυστερήσεις αυτόν τον μήνα, φέτος και συνολικά.",
+      "hu": "A Mentettek között látod, mennyi időbe kerültek a késések ebben a hónapban, idén és összesen.",
+      "tr": "Kaydedilenler'de gecikmelerin bu ay, bu yıl ve toplamda sana ne kadar zamana mal olduğunu görürsün."
+     }
+    },
+    {
+     "symbol": "dot.radiowaves.left.and.right",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Live in more networks",
+      "de": "Live in mehr Verbünden",
+      "fr": "En direct dans plus de réseaux",
+      "it": "Live in più reti",
+      "es": "En directo en más redes",
+      "pt-PT": "Em direto em mais redes",
+      "nl": "Live in meer netwerken",
+      "pl": "Na żywo w większej liczbie sieci",
+      "uk": "Наживо в більшій кількості мереж",
+      "ro": "Live în mai multe rețele",
+      "cs": "Živě ve více sítích",
+      "sv": "Live i fler nätverk",
+      "el": "Ζωντανά σε περισσότερα δίκτυα",
+      "hu": "Élőben több hálózatban",
+      "tr": "Daha fazla ağda canlı"
+     },
+     "text": {
+      "en": "Live delays and platforms from local networks now appear in the trip course and move vehicles on the map.",
+      "de": "Live-Verspätungen und Steige aus Verkehrsverbünden erscheinen jetzt im Fahrtverlauf und bewegen die Fahrzeuge auf der Karte.",
+      "fr": "Les retards et quais en direct des réseaux locaux apparaissent dans le déroulé du trajet et font bouger les véhicules sur la carte.",
+      "it": "Ritardi e binari in tempo reale delle reti locali compaiono ora nel percorso della corsa e muovono i veicoli sulla mappa.",
+      "es": "Los retrasos y andenes en directo de las redes locales aparecen en el recorrido y mueven los vehículos en el mapa.",
+      "pt-PT": "Os atrasos e cais em direto das redes locais aparecem no percurso da viagem e movem os veículos no mapa.",
+      "nl": "Live vertragingen en perrons van regionale netwerken staan nu in het ritverloop en laten voertuigen op de kaart bewegen.",
+      "pl": "Opóźnienia i perony na żywo z sieci lokalnych pojawiają się w przebiegu kursu i poruszają pojazdy na mapie.",
+      "uk": "Затримки й платформи наживо з місцевих мереж тепер видно в перебігу поїздки, а транспорт рухається на мапі.",
+      "ro": "Întârzierile și peroanele live din rețelele locale apar acum în traseul cursei și mișcă vehiculele pe hartă.",
+      "cs": "Živá zpoždění a nástupiště z místních sítí se teď zobrazují v průběhu jízdy a pohybují vozidly na mapě.",
+      "sv": "Liveförseningar och plattformar från lokala nätverk syns nu i resans förlopp och flyttar fordonen på kartan.",
+      "el": "Οι ζωντανές καθυστερήσεις και αποβάθρες τοπικών δικτύων εμφανίζονται πλέον στη διαδρομή και κινούν τα οχήματα στον χάρτη.",
+      "hu": "A helyi hálózatok élő késései és peronjai most megjelennek a járat menetében, és mozgatják a járműveket a térképen.",
+      "tr": "Yerel ağların canlı gecikmeleri ve peronları artık sefer akışında görünüyor ve haritadaki araçları hareket ettiriyor."
+     }
+    },
+    {
+     "symbol": "link",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Open from a link",
+      "de": "Per Link öffnen",
+      "fr": "Ouvrir depuis un lien",
+      "it": "Apri da un link",
+      "es": "Abrir desde un enlace",
+      "pt-PT": "Abrir a partir de uma ligação",
+      "nl": "Openen via een link",
+      "pl": "Otwieraj z linku",
+      "uk": "Відкривати з посилання",
+      "ro": "Deschide dintr-un link",
+      "cs": "Otevřít z odkazu",
+      "sv": "Öppna från en länk",
+      "el": "Άνοιγμα από σύνδεσμο",
+      "hu": "Megnyitás linkről",
+      "tr": "Bağlantıdan aç"
+     },
+     "text": {
+      "en": "A publit://plan link plans a route from where you are, for example from a list of places in Shortcuts.",
+      "de": "Ein publit://plan-Link plant eine Route von deinem Standort aus, etwa aus einer Ortsliste in Kurzbefehle.",
+      "fr": "Un lien publit://plan calcule un trajet depuis votre position, par exemple depuis une liste de lieux dans Raccourcis.",
+      "it": "Un link publit://plan pianifica un percorso da dove sei, ad esempio da un elenco di luoghi in Comandi Rapidi.",
+      "es": "Un enlace publit://plan planifica una ruta desde donde estás, por ejemplo desde una lista de lugares en Atajos.",
+      "pt-PT": "Uma ligação publit://plan planeia uma rota a partir de onde estás, por exemplo de uma lista de locais em Atalhos.",
+      "nl": "Een publit://plan-link plant een route vanaf je locatie, bijvoorbeeld uit een lijst met plekken in Opdrachten.",
+      "pl": "Link publit://plan planuje trasę z twojego miejsca, na przykład z listy miejsc w Skrótach.",
+      "uk": "Посилання publit://plan прокладає маршрут від твого місця, наприклад зі списку місць у Швидких командах.",
+      "ro": "Un link publit://plan planifică un traseu de unde ești, de exemplu dintr-o listă de locuri în Scurtături.",
+      "cs": "Odkaz publit://plan naplánuje trasu z místa, kde jsi, třeba ze seznamu míst ve Zkratkách.",
+      "sv": "En publit://plan-länk planerar en resa från där du är, till exempel från en lista med platser i Genvägar.",
+      "el": "Ένας σύνδεσμος publit://plan σχεδιάζει διαδρομή από το σημείο σου, για παράδειγμα από μια λίστα τοποθεσιών στις Συντομεύσεις.",
+      "hu": "Egy publit://plan link útvonalat tervez onnan, ahol vagy, például a Parancsok egyik helylistájából.",
+      "tr": "Bir publit://plan bağlantısı bulunduğun yerden rota planlar, örneğin Kestirmeler'deki bir yer listesinden."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Saved: lost time through delays (month, year, all time, longest delay, top lines), on device only.",
+     "Live data of local transit networks in the trip course and on the map.",
+     "Widgets: watch complications fit their slots, tinted Home Screen mode readable, Nearby no longer asks for location by mistake.",
+     "Wide iPhone: no black column beside the sidebar.",
+     "Links: publit://plan?to=… plans a route, for example from Shortcuts."
+    ],
+    "de": [
+     "Gespeichert: verlorene Zeit durch Verspätungen (Monat, Jahr, gesamt, längste Verspätung, häufigste Linien), nur auf dem Gerät.",
+     "Live-Daten der Verkehrsverbünde im Fahrtverlauf und auf der Karte.",
+     "Widgets: Uhr-Komplikationen passen in ihre Plätze, getönter Home-Bildschirm lesbar, Umgebung fragt nicht mehr fälschlich nach dem Standort.",
+     "Breites iPhone: keine schwarze Spalte neben der Seitenleiste.",
+     "Links: publit://plan?to=… plant eine Route, etwa aus Kurzbefehle."
+    ]
+   }
+  },
+  {
    "build": 152,
    "version": "1.3",
    "date": "2026-12-06",
