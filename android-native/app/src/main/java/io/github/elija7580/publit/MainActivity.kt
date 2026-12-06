@@ -95,7 +95,11 @@ class MainActivity : ComponentActivity() {
             "place" -> {
                 val lat = app.getQueryParameter("lat")?.toDoubleOrNull(); val lon = app.getQueryParameter("lon")?.toDoubleOrNull()
                 if (lat != null && lon != null) { openTrip.value = "place:${app.getQueryParameter("name") ?: ""}|$lat|$lon"; return }
+                // Only a name: searched near here, as a plan link.
+                if (!app.getQueryParameter("name").isNullOrBlank()) { openTrip.value = "plan:to=" + android.net.Uri.encode(app.getQueryParameter("name")); return }
             }
+            // Routes typed into a link (Shortcuts, automation apps): publit://plan?to=…[&from=…].
+            "plan" -> { openTrip.value = "plan:" + (app.encodedQuery ?: ""); return }
         }
         i?.data?.takeIf { it.scheme == "publit" && it.host == "go" }?.lastPathSegment?.let {
             // Launchers and the assistant suggest shortcuts that are used.
