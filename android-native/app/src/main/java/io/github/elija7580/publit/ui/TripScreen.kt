@@ -158,9 +158,23 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
             }
         }
         LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+            // The trip as the map at the top, like Nearby, a stop and a route (iOS TripView + MapHero).
+            if (leg != null) item("map") {
+                val stroke = lineStroke(leg, ink.dark)
+                val textColor = hexColor(leg.lineColors.text)
+                val shape = remember(stops.map { it.coordinate }, leg.legGeometry?.points) { leg.legGeometry?.mapPoints.orEmpty() }
+                val stopPoints = stops.map { it.coordinate }
+                val vehicle = TripProgress.position(TripProgress.at(now, stops), stops, shape)
+                val content = MapContent(listOf(MapContent.Line(shape, stroke, 5f)),
+                    stopPoints.map { MapContent.Dot(it, Color.White, stroke, 8f, 2f) } +
+                        listOfNotNull(vehicle?.let { MapContent.Dot(it, stroke, textColor, 22f, 3f) }))
+                MapHero(L10n.t("Estimated vehicle position"), stopTime.lineName) { m, _ ->
+                    PublitMap(content, MapCamera.Fit(shape.ifEmpty { stopPoints }), m, L10n.t("Estimated vehicle position"))
+                }
+            }
             item("offline") { OfflineNote(client) }
             item("head") {
-                Card {
+                InkCard {
                     DepartureRow(stopTime, now)
                     (if (trip == null) stopTime.serviceAlerts else alerts).forEach {
                         HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
@@ -174,19 +188,7 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
             if (leg != null) {
                 val progress = TripProgress.at(now, stops)
                 item("status") {
-                    Card {
-                        val dark = ink.dark
-                        val stroke = lineStroke(leg, dark)
-                        val textColor = hexColor(leg.lineColors.text)
-                        val shape = remember(stops.map { it.coordinate }, leg.legGeometry?.points) { leg.legGeometry?.mapPoints.orEmpty() }
-                        val stopPoints = stops.map { it.coordinate }
-                        val vehicle = TripProgress.position(progress, stops, shape)
-                        PublitMap(
-                            MapContent(listOf(MapContent.Line(shape, stroke, 5f)),
-                                stopPoints.map { MapContent.Dot(it, Color.White, stroke, 8f, 2f) } +
-                                    listOfNotNull(vehicle?.let { MapContent.Dot(it, stroke, textColor, 22f, 3f) })),
-                            MapCamera.Fit(shape.ifEmpty { stopPoints }),
-                            Modifier.fillMaxWidth().height(240.dp), L10n.t("Estimated vehicle position"))
+                    InkCard {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(if (leg.realTime) Icons.Filled.Sensors else Icons.Filled.CalendarMonth, null,
@@ -218,7 +220,7 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                 }
                 getOffNote?.let { n ->
                     item("getOffNote") {
-                        Card {
+                        InkCard {
                             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(if (getOffStop != null) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsOff, null, Modifier.size(18.dp))
                                 Spacer(Modifier.size(10.dp))
@@ -232,12 +234,12 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                         modifier = Modifier.padding(horizontal = 28.dp))
                 }
                 item("stops") {
-                    Card {
+                    InkCard {
+                        val stroke = lineStroke(leg, ink.dark)
                         stops.forEachIndexed { i, stop ->
-                            if (i > 0) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
                             var menu by remember { mutableStateOf(false) }
                             Box {
-                                StopTimeRow(stop, i in focus, isPast(i, progress), leg.realTime, Modifier.clickable { menu = true })
+                                StopTimeRow(stop, i, stops.size, i in focus, progress, leg.realTime, stroke) { menu = true }
                                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                     if (i !in focus) DropdownMenuItem(text = { Text(L10n.f("From %@ to here", target.stationName)) },
                                         onClick = { menu = false; onRoute(stopTime.place.copy(name = target.stationName), stop) })
@@ -265,12 +267,6 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
     }
 }
 
-@Composable
-private fun Card(content: @Composable () -> Unit) {
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = LocalInk.current.surface) {
-        Column { content() }
-    }
-}
 
 private fun isPast(i: Int, p: TripProgress): Boolean = when (p) {
     TripProgress.Finished -> true
@@ -289,22 +285,41 @@ private fun statusText(p: TripProgress, stops: List<Place>): String = when (p) {
     }
 }
 
+/**
+ * One stop of the vehicle's trip on the live trip's rail (DiagramRow, ÖBB Scotty look; iOS TripView, Dec 2026):
+ * time on the left, the line in its colour through every row, the travelled part faded, the station you come from
+ * as a big ring, the stop the vehicle is at or heading to with the yellow dot, the platform on the right.
+ */
 @Composable
-private fun StopTimeRow(stop: Place, isFocus: Boolean, isPast: Boolean, realTime: Boolean, modifier: Modifier) {
+private fun StopTimeRow(stop: Place, index: Int, count: Int, isFocus: Boolean, progress: TripProgress, realTime: Boolean,
+                        color: Color, onClick: () -> Unit) {
     val ink = LocalInk.current
     val time = stop.departure ?: stop.arrival
     val scheduled = stop.scheduledDeparture ?: stop.scheduledArrival
-    val delay = if (time != null && scheduled != null) Math.round((time.epochSecond - scheduled.epochSecond) / 60.0).toInt() else 0
-    val color = if (isPast) ink.muted else ink.ink
-    val weight = if (isFocus) FontWeight.Bold else FontWeight.Normal
-    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        // Stop on the left, time on the right, like the departure rows on the start screen.
-        Text(stop.name, fontSize = 15.sp, fontWeight = weight, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            textDecoration = if (stop.cancelled == true) TextDecoration.LineThrough else null, modifier = Modifier.weight(1f))
-        stop.track?.takeIf { it.isNotEmpty() }?.let { Text(L10n.f("Pl. %@", it), fontSize = 12.sp, color = ink.muted) }
-        if (realTime && delay > 0) Text("+$delay", fontSize = 12.sp, color = ink.delay)
-        Text(time?.let { Fmt.time(it, stop.tz) } ?: "–", fontSize = 15.sp, fontWeight = weight, color = color,
-            textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 44.dp), maxLines = 1)
+    val delay = if (realTime && time != null && scheduled != null) Math.round((time.epochSecond - scheduled.epochSecond) / 60.0).toInt() else 0
+    val mark = vehicleMark(index, progress)
+    fun reached(i: Int) = vehicleMark(i, progress).let { it == StopMark.PAST || it == StopMark.HERE }
+    val dot = mark == StopMark.HERE || mark == StopMark.NEXT
+    DiagramRow(time?.let { Fmt.time(it, stop.tz) }, delay,
+        top = if (index == 0) Rail.NONE else if (reached(index)) Rail.DONE else Rail.LINE,
+        bottom = if (index == count - 1) Rail.NONE else if (reached(index + 1)) Rail.DONE else Rail.LINE,
+        node = if (dot) RailNode.YOU else if (isFocus) RailNode.STATION else RailNode.STOP,
+        color = color, done = mark == StopMark.PAST, small = !isFocus, onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stop.name, fontSize = if (isFocus) 15.sp else 13.sp, fontWeight = if (isFocus || dot) FontWeight.SemiBold else FontWeight.Normal,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, textDecoration = if (stop.cancelled == true) TextDecoration.LineThrough else null,
+                modifier = Modifier.weight(1f))
+            stop.track?.takeIf { it.isNotEmpty() }?.let { Text(L10n.f("Pl. %@", it), fontSize = 12.sp, color = ink.muted, maxLines = 1) }
+        }
     }
+}
+
+private enum class StopMark { PAST, HERE, NEXT, AHEAD }
+
+/** Where the vehicle is, as on the live trip's stops; before it leaves and after it arrives no stop has the dot. */
+private fun vehicleMark(i: Int, p: TripProgress): StopMark = when (p) {
+    TripProgress.NotStarted -> StopMark.AHEAD
+    TripProgress.Finished -> StopMark.PAST
+    is TripProgress.AtStop -> if (i < p.index) StopMark.PAST else if (i == p.index) StopMark.HERE else StopMark.AHEAD
+    is TripProgress.Between -> if (i <= p.index) StopMark.PAST else if (i == p.index + 1) StopMark.NEXT else StopMark.AHEAD
 }

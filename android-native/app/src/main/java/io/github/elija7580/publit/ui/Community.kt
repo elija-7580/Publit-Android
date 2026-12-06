@@ -38,9 +38,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -162,11 +159,8 @@ fun WishesScreen(prefs: SharedPreferences, onBack: () -> Unit) {
                     Modifier.padding(start = 4.dp)) { Text(L10n.t("Privacy policy"), color = ink.ink) }
             }
             item {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                    listOf(WishesClient.Sort.TOP to L10n.t("Most votes"), WishesClient.Sort.NEW to L10n.t("Newest")).forEachIndexed { i, (s, t) ->
-                        SegmentedButton(sort == s, { sort = s }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(t) }
-                    }
-                }
+                BevelSegmented(sort, listOf(WishesClient.Sort.TOP to L10n.t("Most votes"), WishesClient.Sort.NEW to L10n.t("Newest")),
+                    Modifier.padding(top = 8.dp)) { sort = it }
             }
             when {
                 !loaded -> item { Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator(color = ink.ink) } }
