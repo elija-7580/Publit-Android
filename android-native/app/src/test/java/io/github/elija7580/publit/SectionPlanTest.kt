@@ -4,6 +4,7 @@ package io.github.elija7580.publit
 
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.FareEstimate
+import io.github.elija7580.publit.data.FirstMile
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
@@ -500,5 +501,48 @@ class SectionPlanTest {
         assertNull(SectionPlan.sum(listOf(eur(2.5), null)))
         assertNull(SectionPlan.sum(listOf(eur(2.5), FareEstimate(3.0, "CHF"))))
         assertNull(SectionPlan.sum(emptyList()))
+    }
+
+    /** Every query asked, in order (iOS `Asked` / `recording`). */
+    private fun recording(asked: MutableList<SectionPlanModel.Query>): SectionSearch = { q -> synchronized(asked) { asked += q }; timetable(q) }
+
+    /** Dec 2026, "Plan in sections is slow": a section leaving at a set time is searched ahead, side by side with the
+     *  one in front, and that answer is used (asked once); a guess that turns out wrong is searched again. */
+    @Test fun aSectionLeavingAtASetTimeIsSearchedAheadOnce() = runBlocking {
+        val asked = mutableListOf<SectionPlanModel.Query>()
+        val m = model(date = time(3), search = recording(asked)); m.leavesNow = false
+        m.addStop(); m.setPlace(at(1), 1); m.setMode(SectionMode.CAR, 0); m.setLeaveAt(time(50), 1)
+        m.plan(null, time(0))
+        assertEquals(time(60), m.sections[1].route?.startTime)
+        assertEquals("each section asked once", 2, asked.size)
+        assertEquals(1, asked.count { it.time == time(50) })
+        // Arriving after the set time: the guess is not used, the section is searched from the arrival.
+        m.setLeaveAt(time(5), 1)
+        m.plan(null, time(0))
+        assertEquals(time(20), m.sections[1].route?.startTime)
+        assertTrue(asked.any { it.time == time(13) && it.mode == SectionMode.TRANSIT })
+    }
+
+    /** A section towards a "Be there by" place is searched ahead too (backwards from the deadline). */
+    @Test fun beThereByAtAPlaceInBetweenIsSearchedAhead() = runBlocking {
+        val asked = mutableListOf<SectionPlanModel.Query>()
+        val m = model(date = time(0), search = recording(asked)); m.leavesNow = false
+        m.addStop(); m.setPlace(at(2), 1); m.setArriveBy(time(120), 2)
+        m.plan(null, time(-30))
+        assertEquals("the latest train in time", time(110), m.sections[1].route?.endTime)
+        assertEquals("the search towards the deadline is asked once", 1, asked.count { it.arriveBy })
+    }
+
+    /** The router is asked without Park & Ride or shared bikes for a section by public transport. */
+    @Test fun sectionsWalkToTheirFirstStop() {
+        val o = RouteOptions(firstMile = FirstMile.CAR, sharing = true, wheelchair = true)
+        assertTrue(o.isSlowSearch)
+        val base = SectionOptions.sectionBase(o)
+        assertFalse(base.isSlowSearch)
+        assertTrue("the user's other options stay", base.wheelchair)
+    }
+
+    @Test fun staysGoUpToThreeHours() {
+        assertEquals(180, SectionPlan.STAYS.last())
     }
 }

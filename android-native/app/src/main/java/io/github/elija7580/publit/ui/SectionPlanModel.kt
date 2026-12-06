@@ -15,6 +15,12 @@ import io.github.elija7580.publit.data.SectionOptions
 import io.github.elija7580.publit.data.SectionPlan
 import io.github.elija7580.publit.data.SectionPlanDraft
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
@@ -139,6 +145,9 @@ class SectionPlanModel(
     var zone: ZoneId = ZoneId.systemDefault()
 
     private var token = Any()
+    /** Searches started ahead for sections that do not wait for the one in front ([prefetchIndependent]), taken by
+     *  [run] when the same query comes up. */
+    private val prefetched = mutableMapOf<Query, Deferred<List<Itinerary>?>>()
 
     init {
         val list = if (places.size >= 2) places.take(SectionPlan.MAX_STOPS) else listOf(Endpoint.Here, null)
@@ -338,6 +347,7 @@ class SectionPlanModel(
     private fun invalidate(index: Int) {
         token = Any()
         revision++
+        clearPrefetched()
         val list = sections.toMutableList()
         var i = maxOf(0, index)
         while (i < list.size && !list[i].pinned) {
@@ -469,8 +479,19 @@ class SectionPlanModel(
         class Found(val list: List<Itinerary>) : Outcome
     }
 
+    private suspend fun searchOrNull(query: Query): List<Itinerary>? =
+        try { search(query) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+
     private suspend fun run(query: Query, mine: Any): Outcome {
-        val result = try { search(query) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        var result: List<Itinerary>? = null
+        val ahead = prefetched.remove(query)
+        if (ahead != null) {
+            result = try { ahead.await() } catch (e: CancellationException) { currentCoroutineContext().ensureActive(); null }
+            // Failed ahead (or cancelled with an old plan): asked once more, in turn.
+            if (result == null && token === mine) result = searchOrNull(query)
+        } else {
+            result = searchOrNull(query)
+        }
         if (token !== mine) return Outcome.Stale
         return result?.let { Outcome.Found(it) } ?: Outcome.Failed
     }
@@ -489,12 +510,45 @@ class SectionPlanModel(
         val mine = Any()
         token = mine
         try {
-            planSections(current, mine)
+            coroutineScope {
+                prefetchIndependent(current, this)
+                // Guesses not taken (the plan stopped early) are not waited for.
+                try { planSections(current, mine) } finally { clearPrefetched() }
+            }
         } catch (e: CancellationException) {
             // The screen went away or something changed mid-search: not a failure, the next search starts over here.
             if (token === mine) sections = sections.map { if (it.state == SectionState.LOADING) it.copy(state = SectionState.IDLE) else it }
             throw e
         }
+    }
+
+    /**
+     * Dec 2026, "Plan in sections is slow" (iOS prefetchIndependent): sections are searched one after the other, because
+     * each starts when the one in front arrives. A section towards a "Be there by" place does not wait for that (it is
+     * searched backwards from the deadline), and one leaving a place at a set time usually does not either (unless the
+     * section in front arrives after it). Those searches start at once, side by side, in [scope]; the loop in [plan]
+     * takes their answers when it gets there, and a guess that turned out wrong is simply not used.
+     */
+    private fun prefetchIndependent(current: LatLon?, scope: CoroutineScope) {
+        clearPrefetched()
+        if (anchor != null) return
+        for (i in sections.indices) {
+            if (i == 0 || sections[i].state == SectionState.FOUND) continue
+            val deadline = stops[i + 1].arriveBy
+            val leave = stops[i].leaveAt
+            val guess = when {
+                deadline != null -> query(i, current, deadline, arriveBy = true)
+                leave != null -> query(i, current, leave)
+                else -> null
+            } ?: continue
+            if (guess in prefetched) continue
+            prefetched[guess] = scope.async { searchOrNull(guess) }
+        }
+    }
+
+    private fun clearPrefetched() {
+        prefetched.values.forEach { it.cancel() }
+        prefetched.clear()
     }
 
     private suspend fun planSections(current: LatLon?, mine: Any) {

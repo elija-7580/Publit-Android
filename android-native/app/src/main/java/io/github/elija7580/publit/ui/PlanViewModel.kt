@@ -173,7 +173,7 @@ class PlanViewModel(
      *  public transport with the section's own options on top of the route options. Unfiltered (the model picks). */
     suspend fun sectionSearch(q: SectionPlanModel.Query): List<Itinerary> =
         q.mode.streetMode?.let { client.streetRoutes(q.from, q.to, q.time, q.arriveBy, it) }
-            ?: client.plan(q.from, q.to, q.time, q.arriveBy, options = q.options.applied(_state.value.options)).itineraries
+            ?: client.plan(q.from, q.to, q.time, q.arriveBy, options = q.options.applied(io.github.elija7580.publit.data.SectionOptions.sectionBase(_state.value.options))).itineraries
 
     /** Where the phone is, for "Current location" in "Plan in sections"; null without a fix. */
     suspend fun currentPoint(): LatLon? = here()
