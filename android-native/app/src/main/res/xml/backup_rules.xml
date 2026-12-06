@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich -->
+<!-- Android 11 and older: account session, bought tickets and passes never go into a cloud backup. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="publit-account.xml" />
+    <exclude domain="file" path="account-tickets.json" />
+    <exclude domain="file" path="passes.json" />
+    <exclude domain="file" path="passes/" />
+    <exclude domain="file" path="last-crash.txt" />
+</full-backup-content>

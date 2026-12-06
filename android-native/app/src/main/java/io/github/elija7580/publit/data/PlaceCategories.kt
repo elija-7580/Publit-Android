@@ -49,7 +49,7 @@ data class CategoryPlace(val name: String, val at: LatLon, val street: String?, 
  * Public instances can be overloaded: a bounded fallback instead of an empty result on one outage.
  */
 object OSMPlaces {
-    private val endpoints = listOf("https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    private val endpoints = listOf("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
         "https://overpass.private.coffee/api/interpreter")
 
     fun query(c: PlaceCategory, south: Double, west: Double, north: Double, east: Double): String {

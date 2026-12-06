@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+#
+# Automatic review for every pull request:
+# 1. guard   – no secrets, no closed-source ticket backend, no private files in the diff (always runs, blocks merge)
+# 2. deps    – GitHub dependency review: known vulnerable or incompatible-licence packages (always runs)
+# 3. claude  – Claude reads the diff and comments (runs only when the secret
+#              CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY is set and the PR is not from a fork)
+name: PR review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Secrets and private files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan (gitleaks, only the commits of this PR)
+        run: |
+          set -euo pipefail
+          V=8.21.2
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${V}/gitleaks_${V}_linux_x64.tar.gz" | tar -xz gitleaks
+          ./gitleaks git --redact --no-banner \
+            --log-opts="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}" .
+      - name: No closed-source or private files
+        run: |
+          set -euo pipefail
+          changed=$(git diff --name-only --diff-filter=AMR "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}")
+          bad=$(printf '%s\n' "$changed" | grep -E -i \
+            '(^|/)ticket-core(/|$)|\.(p8|p12|pem|mobileprovision|keystore)$|(^|/)\.env(\..*)?$|zugang|credentials|intern-zugang|\.jks$' \
+            | grep -v -x 'android-native/app/publit-test.jks' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::These files must not be in the public repo (ticket backend stays in Publit-core, keys stay in secrets):"
+            printf '%s\n' "$bad"
+            exit 1
+          fi
+          echo "OK: $(printf '%s\n' "$changed" | grep -c . || true) changed files checked."
+
+  deps:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+          deny-licenses: SSPL-1.0, BUSL-1.1
+          comment-summary-in-pr: on-failure
+
+  claude:
+    name: Claude code review
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - name: Check for a Claude token
+        id: token
+        env:
+          OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$OAUTH$KEY" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Claude review skipped: add CLAUDE_CODE_OAUTH_TOKEN (claude setup-token) as a repository secret to turn it on."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        if: steps.token.outputs.ok == 'true'
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request for a public-transit app that is about to ship as a stable release.
+            Read CLAUDE.md and AGENTS.md first and check that the PR follows them
+            (licence headers kept, docs/FUNKTIONEN.md and ReleaseNotes.json updated where required).
+
+            Report only real problems, most important first:
+            - crashes: force unwraps / `!!`, index out of range, unhandled errors on network or feed data
+            - concurrency and lifecycle bugs (main thread, leaks, cancelled tasks)
+            - secrets, private data, or code from the closed ticket backend (Publit-core) in the diff
+            - privacy: logging of location or personal data
+            - user-visible regressions and missing translations
+            Skip style preferences. Use inline comments for specific lines and one short summary comment.
+            If nothing is wrong, say so in one line.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
