@@ -55,7 +55,6 @@ object AccountStore {
         val user: AccountUser? = null,
         val security: AccountSecurity? = null,
         val tickets: List<AccountTicketEntry> = emptyList(),
-        val providers: List<AccountProvider> = emptyList(),
         val syncOn: Boolean = false,
         val lastSync: Instant? = null,
         val syncProblem: String? = null,
@@ -109,48 +108,26 @@ object AccountStore {
 
     // Signing in
 
-    suspend fun loadOptions() {
-        runCatching { background { client.get("/v1/auth/options", AccountOptions.serializer()) } }.getOrNull()?.let { o -> _state.update { it.copy(providers = o.providers) } }
-    }
-
-    @Serializable private data class Login(val kind: String = "passenger", val email: String, val password: String)
-    @Serializable private data class Register(val kind: String = "passenger", val email: String, val password: String, val name: String? = null, val locale: String)
-    @Serializable private data class Mfa(val ticket: String, val code: String)
-    @Serializable private data class Forgot(val kind: String = "passenger", val email: String, val locale: String)
-    @Serializable private data class OidcStart(val kind: String = "passenger", val bind: String, val app: Boolean = true)
-    @Serializable private data class OidcStarted(val url: String)
     @Serializable private data class Exchange(val code: String, val secret: String)
     @Serializable private data class DeleteBody(val password: String? = null)
     @Serializable private data class MoveBody(val deviceKey: String)
     @Serializable private data class PayBody(val secret: String)
 
-    /** E-mail and password. Returns the two-factor ticket when a code is needed. */
-    suspend fun signIn(email: String, password: String): String? =
-        enter(background { client.post("/v1/auth/login", Login(email = email.trim(), password = password), Login.serializer(), AccountSignIn.serializer()) })
-
-    suspend fun register(email: String, password: String, name: String): String? =
-        enter(background { client.post("/v1/auth/register", Register(email = email.trim(), password = password, name = name.trim().ifEmpty { null }, locale = language), Register.serializer(), AccountSignIn.serializer()) })
-
-    suspend fun finishTwoFactor(ticket: String, code: String) {
-        enter(background { client.post("/v1/auth/mfa", Mfa(ticket, code.filterNot { it.isWhitespace() }), Mfa.serializer(), AccountSignIn.serializer()) })
-    }
-
-    suspend fun forgotPassword(email: String) {
-        background { client.post("/v1/auth/forgot", Forgot(email = email.trim(), locale = language), Forgot.serializer(), JsonObject.serializer()) }
-    }
-
     /**
-     * Google or Apple: the provider's page opens in the browser and comes back on `publit://auth/oidc`.
-     * Only this app knows the secret behind `bind`, so a code that leaks elsewhere is of no use.
+     * Signing in happens on the website (tickets.publit.eu) in the browser, with every way in it has: e-mail, Google,
+     * Apple, a passkey, the code from an authenticator app. It comes back on `publit://auth/oidc` with a one-time code;
+     * only this app knows the secret behind `bind`, so a code that leaks elsewhere is of no use.
      */
-    suspend fun signIn(context: Context, provider: String): String? {
+    suspend fun signInOnWeb(context: Context, register: Boolean = false) {
         val secret = randomSecret()
         val bind = MessageDigest.getInstance("SHA-256").digest(secret.toByteArray()).joinToString("") { "%02x".format(it) }
-        val started = background { client.post("/v1/auth/oidc/$provider/start", OidcStart(bind = bind), OidcStart.serializer(), OidcStarted.serializer()) }
-        val back = openInBrowser(context, started.url) ?: throw AccountException("cancelled")
+        val back = openInBrowser(context, PublitAccount.webSignInUrl(bind, register, language)) ?: throw AccountException("cancelled")
         back.getQueryParameter("error")?.let { throw AccountException(it) }
         val code = back.getQueryParameter("code") ?: throw AccountException("cancelled")
-        return enter(background { client.post("/v1/auth/oidc/exchange", Exchange(code, secret), Exchange.serializer(), AccountSignIn.serializer()) })
+        // The website asked for the second factor already, so the answer is a session.
+        if (enter(background { client.post("/v1/auth/oidc/exchange", Exchange(code, secret), Exchange.serializer(), AccountSignIn.serializer()) }) != null) {
+            throw AccountException("http")
+        }
     }
 
     private suspend fun enter(answer: AccountSignIn): String? {
@@ -181,7 +158,7 @@ object AccountStore {
         pendingSync?.cancel()
         prefs.edit().remove(TOKEN_KEY).remove(USER_KEY).putBoolean(SYNC_KEY, false).remove(SENT_KEY).remove(LAST_SYNC_KEY).apply()
         ticketFile.delete()
-        _state.update { State(providers = it.providers) }
+        _state.update { State() }
     }
 
     private fun setUser(user: AccountUser?) {

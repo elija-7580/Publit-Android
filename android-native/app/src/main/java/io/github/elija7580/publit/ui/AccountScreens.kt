@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.AccountException
 import io.github.elija7580.publit.data.AccountStore
 import io.github.elija7580.publit.data.AccountTicket
 import io.github.elija7580.publit.data.Itinerary
@@ -223,77 +224,39 @@ fun AccountScreen(onBack: () -> Unit) {
         dismissButton = { TextButton({ confirmDelete = false; deletePassword = "" }) { Text(L10n.t("Cancel")) } })
 }
 
-/** E-mail and password, Google or Apple; also creating an account and a forgotten password. */
+/** Signing in on publit.eu (every way in, the authenticator code too), then straight back into the app. */
 @Composable
 fun SignInForm(modifier: Modifier = Modifier) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val s by AccountStore.state.collectAsStateWithLifecycle()
     val inBrowser by AccountStore.browserOpen.collectAsStateWithLifecycle()
-    var creating by remember { mutableStateOf(false) }
-    var name by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
-    var notice by remember { mutableStateOf<String?>(null) }
-    var twoFactor by remember { mutableStateOf<String?>(null) }
-    var code by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) { AccountStore.loadOptions() }
 
-    fun attempt(block: suspend () -> String?) {
-        busy = true; problem = null; notice = null
+    fun signIn(register: Boolean) {
+        busy = true; problem = null
         scope.launch {
-            try { twoFactor = block() } catch (e: Exception) { problem = e.message } finally { busy = false }
+            try { AccountStore.signInOnWeb(ctx, register) }
+            catch (e: AccountException) { if (e.code != "cancelled") problem = e.message }
+            catch (e: Exception) { problem = e.message }
+            finally { busy = false }
         }
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        s.providers.forEach { p ->
-            OutlinedButton({ attempt { AccountStore.signIn(ctx, p.id) } }, Modifier.fillMaxWidth().height(48.dp), enabled = !busy, shape = RoundedCornerShape(12.dp)) {
-                Text(when (p.id) { "apple" -> L10n.t("Continue with Apple"); "google" -> L10n.t("Continue with Google"); else -> L10n.f("Continue with %@", p.name ?: p.id) }, color = ink.ink)
-            }
-        }
-        if (inBrowser) TextButton({ AccountStore.cancelBrowser() }) { Text(L10n.t("Cancel")) }
-        if (s.providers.isNotEmpty()) HorizontalDivider(color = ink.hairline)
-        if (creating) OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(L10n.t("Name (optional)")) }, singleLine = true)
-        OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), label = { Text(L10n.t("E-mail address")) }, singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
-        OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(), label = { Text(L10n.t("Password")) }, singleLine = true,
-            visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            supportingText = if (creating) ({ Text(L10n.t("At least 10 characters.")) }) else null)
-        Button({ attempt { if (creating) AccountStore.register(email, password, name) else AccountStore.signIn(email, password) } },
-            Modifier.fillMaxWidth().height(48.dp), enabled = !busy && email.contains('@') && password.length >= (if (creating) 10 else 1),
+        Button({ signIn(false) }, Modifier.fillMaxWidth().height(48.dp), enabled = !busy,
             shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
             if (busy && !inBrowser) CircularProgressIndicator(Modifier.size(18.dp), color = ink.onInk, strokeWidth = 2.dp)
-            else Text(if (creating) L10n.t("Create account") else L10n.t("Sign in"), fontWeight = FontWeight.SemiBold)
+            else Text(L10n.t("Sign in on publit.eu"), fontWeight = FontWeight.SemiBold)
         }
-        Row {
-            TextButton({ creating = !creating; problem = null }) { Text(if (creating) L10n.t("I already have an account") else L10n.t("Create a new account")) }
-            if (!creating) TextButton({
-                if (!email.contains('@')) { problem = L10n.t("Please check your entry."); return@TextButton }
-                busy = true; problem = null
-                scope.launch {
-                    try { AccountStore.forgotPassword(email); notice = L10n.t("If there is an account with this address, a mail with a link is on its way.") }
-                    catch (e: Exception) { problem = e.message } finally { busy = false }
-                }
-            }) { Text(L10n.t("Forgot password?")) }
+        OutlinedButton({ signIn(true) }, Modifier.fillMaxWidth().height(48.dp), enabled = !busy, shape = RoundedCornerShape(12.dp)) {
+            Text(L10n.t("Create account"), color = ink.ink)
         }
-        notice?.let { Text(it, color = ink.muted, fontSize = 13.sp) }
+        if (inBrowser) TextButton({ AccountStore.cancelBrowser() }) { Text(L10n.t("Cancel")) }
+        Text(L10n.t("You sign in on publit.eu: with e-mail, Google, Apple, a passkey or the code from your authenticator app. Then you come straight back here."),
+            color = ink.muted, fontSize = 13.sp)
         problem?.let { Text(it, color = ink.danger, fontSize = 13.sp) }
-    }
-    twoFactor?.let { ticket ->
-        AlertDialog(onDismissRequest = { twoFactor = null; code = "" },
-            title = { Text(L10n.t("Code from your authenticator app")) },
-            text = { OutlinedTextField(code, { code = it }, label = { Text(L10n.t("Code")) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)) },
-            confirmButton = {
-                TextButton({
-                    val c = code; twoFactor = null; code = ""
-                    attempt { AccountStore.finishTwoFactor(ticket, c); null }
-                }) { Text(L10n.t("Sign in")) }
-            },
-            dismissButton = { TextButton({ twoFactor = null; code = "" }) { Text(L10n.t("Cancel")) } })
     }
 }
 

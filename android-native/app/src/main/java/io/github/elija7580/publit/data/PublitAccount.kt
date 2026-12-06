@@ -34,6 +34,13 @@ object PublitAccount {
     const val WEB_ACCOUNT = "$BASE/#/konto"
     const val CALLBACK_SCHEME = "publit"
 
+    /**
+     * Where the app signs in: only the website's sign-in, which then hands a one-time code back to `publit://auth/oidc`
+     * (POST /v1/auth/app/handoff in Publit-core). `bind` is the SHA-256 (hex) of a secret only the app keeps.
+     */
+    fun webSignInUrl(bind: String, register: Boolean = false, language: String = "en"): String =
+        "$BASE/?app=$bind&lang=${if (language == "de") "de" else "en"}#/${if (register) "registrieren" else "anmelden"}"
+
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true; encodeDefaults = true }
 }
 
@@ -52,8 +59,6 @@ typealias IsoInstant = @Serializable(with = IsoInstantSerializer::class) Instant
 @Serializable data class AccountSecurity(val password: Boolean = false, val identities: List<AccountIdentity>? = null)
 @Serializable data class AccountSignIn(val token: String? = null, val user: AccountUser? = null, val mfa: Boolean? = null, val ticket: String? = null)
 @Serializable data class AccountMe(val user: AccountUser, val security: AccountSecurity? = null)
-@Serializable data class AccountProvider(val id: String, val name: String? = null)
-@Serializable data class AccountOptions(val providers: List<AccountProvider> = emptyList(), val mail: Boolean? = null)
 
 /** Text the service sends in German and English; other languages show the English one. */
 @Serializable data class TwoLanguages(val de: String? = null, val en: String? = null) {
