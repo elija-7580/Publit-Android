@@ -16,7 +16,8 @@ import java.io.File
 
 /** The "What's new" story (ReleaseStory on iOS): when it shows, its counts, and that every text is translated. */
 class ReleaseStoryTest {
-    private val story12 = ReleaseStory.all.first()
+    private val story14 = ReleaseStory.all.first()
+    private val story12 = ReleaseStory.all.first { it.version == "1.2" }
 
     private fun start(versionName: String = "1.2.0", versionCode: Long = 1_002_000, seenVersionCode: Long? = 15_000,
                       seenStory: String? = null, freshInstall: Boolean = false) =
@@ -59,6 +60,35 @@ class ReleaseStoryTest {
         // A fresh install of a version without a story keeps what was stored.
         assertEquals("1.1", start(versionName = "1.3.0", seenStory = "1.1", freshInstall = true).recordSeen)
         assertEquals(null, start(versionName = "1.3.0", freshInstall = true).recordSeen)
+    }
+
+    @Test fun updateTo14ShowsThe14Story() {
+        // From the store version 1.2 and from 1.3 test builds (Android had no 1.3 story).
+        assertSame(story14, start(versionName = "1.4.0", versionCode = 1_004_000, seenVersionCode = 1_002_000, seenStory = "1.2").show)
+        assertSame(story14, start(versionName = "1.4.0", versionCode = 1_004_000, seenVersionCode = 1_003_000, seenStory = "1.2").show)
+        assertSame(story14, ReleaseStory.forVersion("1.4.2"))
+        assertNull(start(versionName = "1.4.1", versionCode = 1_004_001, seenVersionCode = 1_004_000, seenStory = "1.4").show)
+        assertEquals("1.4", start(versionName = "1.4.0", seenVersionCode = null, freshInstall = true).recordSeen)
+    }
+
+    @Test fun the14StoryAsOnIos() {
+        assertEquals("1.4", story14.version)
+        assertEquals(listOf("live-tiles", "route-tiles", "city-buses", "plan-sections", "line-colours"), story14.cards.map { it.id })
+        assertEquals(9, story14.fixCount)
+        assertEquals(11, story14.newCount)
+        assertEquals(5, story14.requestedCount)
+        val sections = story14.cards.first { it.id == "plan-sections" }.demo as ReleaseStory.Demo.Sections
+        assertEquals("one ride per section", sections.stops.size - 1, sections.rides.size)
+        val night = sections.overnight ?: throw AssertionError("a night on the way")
+        assertTrue("the night is at a stop in between", night in 1 until sections.stops.lastIndex)
+        assertEquals("18:00", sections.arriveBy)
+        val english = story14.texts.joinToString(" ")
+        listOf("Apple", "Siri", "iPhone", "Shortcuts").forEach { assertFalse(it, english.contains(it)) }
+    }
+
+    @Test fun storiesAreNewestFirst() {
+        val versions = ReleaseStory.all.map { v -> v.version.split('.').let { it[0].toInt() * 1000 + it[1].toInt() } }
+        assertEquals(versions.sortedDescending(), versions)
     }
 
     @Test fun versionNameMatchesMajorAndMinor() {
@@ -106,7 +136,9 @@ class ReleaseStoryTest {
             "And many smaller ones. Thanks to everyone who reported them.", "Live · updated just now", "Platform %@",
             "Board at the front", "Board at the back", "Your choice", "Closest to your next train", "Not right?",
             "Your cycling speed", "From your bike rides in Health Connect", "%lld min", "What's new in Publit")
-        for (key in story12.texts + ui) {
+        val ui14 = listOf("Ride", "Get off at %@", "Change at %@", "Train", "Tram", "Bus", "Fewer changes", "Less walking", "Metro",
+            "No timetable data", "Overnight", "Stop in between", "Be there by", "Add a stop in between")
+        for (key in ReleaseStory.all.flatMap { it.texts } + ui + ui14) {
             val localizations = (catalog?.get(key) as? JsonObject)?.get("localizations") as? JsonObject
             val own = android[key]?.jsonObject
             when {
