@@ -20,6 +20,11 @@ data class SavedTrip(
     val refreshedAt: ApiInstant? = null,
     /** "Remind me to leave" is on. */
     val followLive: Boolean? = null,
+    /**
+     * Arrival at the destination by the timetable when the trip was saved. Kept when the trip gets a new
+     * connection (missed change), so "Lost time" (Publit#321) counts what the missed change cost.
+     */
+    val plannedArrival: ApiInstant? = null,
 ) {
     val startTime: Instant get() = itinerary.startTime
     val endTime: Instant get() = itinerary.endTime
@@ -38,12 +43,19 @@ object LiveBar {
 
 /** Saved trips and the one started by hand (TripStore on iOS). */
 class TripStore(dir: File) {
-    data class State(val trips: List<SavedTrip> = emptyList(), val activeId: String? = null)
+    data class State(
+        val trips: List<SavedTrip> = emptyList(),
+        val activeId: String? = null,
+        /** "Lost time" (Publit#321): planned and real arrival of every trip that is over, on the device only. */
+        val lostTime: List<LostTime.Entry> = emptyList(),
+    )
 
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
     private val ser = ListSerializer(SavedTrip.serializer())
     private val file = File(dir, "trips.json")
     private val activeFile = File(dir, "active-trip.json")
+    private val lostTimeFile = File(dir, LostTime.FILE_NAME)
+    private val lostTimeSer = ListSerializer(LostTime.Entry.serializer())
     private val _state: MutableStateFlow<State>
     val state get() = _state.asStateFlow()
 
@@ -51,7 +63,30 @@ class TripStore(dir: File) {
         // Entry by entry: one trip the app cannot read no longer empties the list (Publit#207).
         val trips = SavedLists.load(json, SavedTrip.serializer(), file)
         val active = runCatching { activeFile.readText().trim() }.getOrDefault("")
-        _state = MutableStateFlow(State(trips, active.takeIf { a -> trips.any { it.id == a } }))
+        val lost = SavedLists.load(json, LostTime.Entry.serializer(), lostTimeFile)
+        _state = MutableStateFlow(State(trips, active.takeIf { a -> trips.any { it.id == a } }, lost))
+        recordLostTime()
+    }
+
+    val lostTime get() = _state.value.lostTime
+
+    /** Notes the arrival of every saved trip that is over (start, past trips opened, before a delete). */
+    @Synchronized fun recordLostTime(now: Instant = Instant.now()) {
+        val next = LostTime.merged(lostTime, trips, now) ?: return
+        setLostTime(next)
+    }
+
+    /** "Reset lost time": forgets all entries (the trips themselves stay). */
+    @Synchronized fun resetLostTime() {
+        if (lostTime.isNotEmpty()) setLostTime(emptyList())
+    }
+
+    @Synchronized private fun setLostTime(list: List<LostTime.Entry>) {
+        _state.value = _state.value.copy(lostTime = list)
+        runCatching {
+            val tmp = File(lostTimeFile.parentFile, LostTime.FILE_NAME + ".tmp")
+            tmp.writeText(json.encodeToString(lostTimeSer, list)); tmp.renameTo(lostTimeFile)
+        }
     }
 
     val trips get() = _state.value.trips
@@ -80,12 +115,13 @@ class TripStore(dir: File) {
 
     @Synchronized fun save(it: Itinerary, from: String, to: String): SavedTrip {
         saved(it)?.let { t -> return t }
-        val t = SavedTrip(UUID.randomUUID().toString(), it, from, to, Instant.now())
+        val t = SavedTrip(UUID.randomUUID().toString(), it, from, to, Instant.now(), plannedArrival = LostTime.scheduledArrival(it))
         set(trips + t)
         return t
     }
 
     @Synchronized fun remove(id: String) {
+        recordLostTime()
         if (_state.value.activeId == id) stop(id)
         set(trips.filter { it.id != id })
     }
