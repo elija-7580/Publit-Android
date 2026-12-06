@@ -107,6 +107,10 @@ fun DirectionLabel(stopTime: StopTime) {
     }
 }
 
+/** Clock time next to a departure: the timetable time when late (the delay is shown after it), else the live time. */
+fun shownClockTime(st: StopTime): Instant =
+    if (st.delayMinutes > 0 && !st.isCancelled) st.scheduledDepartureTime ?: st.departureTime else st.departureTime
+
 /** The minutes are the figure; clock time, delay and live state small underneath. */
 @Composable
 fun DepartureTime(st: StopTime, now: Instant, offline: Boolean = false) {
@@ -128,8 +132,9 @@ fun DepartureTime(st: StopTime, now: Instant, offline: Boolean = false) {
                 else -> Text(Fmt.time(st.departureTime, st.place.tz), fontWeight = FontWeight.Bold, fontSize = 20.sp)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                // Wish #54 (Publit #344): like other apps, the timetable time stays and the delay follows it ("11:22 +2 min").
+                if (minutes < 60 || delayed) Text(Fmt.time(shownClockTime(st), st.place.tz), color = ink.muted, fontSize = 12.sp)
                 if (delayed) Text(L10n.f("+%lld min", st.delayMinutes), color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                if (minutes < 60 || delayed) Text(Fmt.time(st.departureTime, st.place.tz), color = ink.muted, fontSize = 12.sp)
             }
             val live = st.realTime && !offline
             Text(if (live) L10n.t("Live") else L10n.t("Timetable"), color = if (live) ink.live else ink.muted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
