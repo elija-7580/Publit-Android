@@ -57,6 +57,16 @@ data class SectionOptions(
         return o
     }
 
+    companion object {
+        /**
+         * The route options for a section by public transport: the user's own, walking to the first stop (iOS
+         * SectionPlanModel.sectionBase, Dec 2026). Park & Ride and shared bikes made every section a search of up to
+         * half a minute, one after the other, and a car or a rented bike is not waiting at a place in between anyway.
+         * A section by car or bike is its own way to travel.
+         */
+        fun sectionBase(options: RouteOptions): RouteOptions = options.copy(firstMile = FirstMile.WALK, sharing = false)
+    }
+
     /** One line under the section while something is set, e.g. "Without long-distance trains · Direct only". */
     val summary: String?
         get() {
@@ -77,7 +87,7 @@ data class SectionOptions(
  */
 object SectionPlan {
     const val DEFAULT_STAY = 5
-    val STAYS = listOf(0, 5, 10, 15, 30, 60, 120)
+    val STAYS = listOf(0, 5, 10, 15, 30, 60, 120, 180)
     /** Start, destination and up to four places in between. */
     const val MAX_STOPS = 6
     /** After a night: on at this hour the next day, unless a time is set. */

@@ -92,6 +92,14 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.automirrored.filled.Accessible
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material.icons.filled.ElectricScooter
+import androidx.compose.material.icons.outlined.DirectionsBus
+import androidx.compose.material.icons.outlined.Train
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -717,19 +725,35 @@ private fun ChangesCard(changes: List<io.github.elija7580.publit.data.SmartRouti
     }
 }
 
-/** Route options (RouteOptionsView on iOS): modes, first mile, changes, walking, step-free, sharing, comparison. */
+/** Route options (RouteOptionsView on iOS). Dec 2026, "more to see, less to read": modes, the way to the first stop and
+ *  the extras are tiles, changes and walking are capsules; the long explanations went, smart routing has its own page. */
 @Composable
 fun RouteOptionsScreen(initial: io.github.elija7580.publit.data.RouteOptions, onDone: (io.github.elija7580.publit.data.RouteOptions) -> Unit) {
     val ink = LocalInk.current
     var o by remember { mutableStateOf(initial) }
     var pickingTickets by remember { mutableStateOf(false) }
+    var smartRouting by remember { mutableStateOf(false) }
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as io.github.elija7580.publit.PublitApplication
     val passes by app.passes.passes.collectAsStateWithLifecycle()
     val savedTickets = remember(passes) { passes.mapNotNull { io.github.elija7580.publit.data.OwnTicket.recognise(it.title) }.toSet() }
+    val reduceMotion = rememberReduceMotion()
     if (pickingTickets) {
         BackHandler { pickingTickets = false }
         OwnTicketsScreen(o.ownTickets, savedTickets, onBack = { pickingTickets = false }) { sel ->
             o = o.copy(tickets = io.github.elija7580.publit.data.OwnTicket.entries.filter { it in sel }.map { it.raw })
+        }
+        return
+    }
+    if (smartRouting) {
+        // The same settings as Settings → Smart routing, one tap away instead of a page of text in the options.
+        BackHandler { smartRouting = false }
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { smartRouting = false }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
+                Text(L10n.t("Smart routing"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Spacer(Modifier.width(48.dp))
+            }
+            LazyColumn(contentPadding = PaddingValues(12.dp)) { item { SmartRoutingSettings() } }
         }
         return
     }
@@ -739,79 +763,90 @@ fun RouteOptionsScreen(initial: io.github.elija7580.publit.data.RouteOptions, on
             Text(L10n.t("Route options"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             TextButton({ onDone(o) }) { Text(L10n.t("Done"), fontWeight = FontWeight.SemiBold, color = ink.ink) }
         }
-        LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             item {
-                OptionGroup(L10n.t("Transport modes"), L10n.t("Routes only use the modes that are switched on.") + "\n" +
-                    L10n.t("Long-distance trains are high-speed, intercity and night trains (ICE, TGV, Railjet …).") + "\n" +
-                    L10n.t("Long-distance buses are coaches between cities (FlixBus, BlaBlaCar …). City and regional buses stay.")) {
+                TileSection(L10n.t("Transport modes")) {
                     val f = o.filter
-                    io.github.elija7580.publit.data.ModeGroup.entries.forEach { g ->
-                        val on = f.allows(g)
-                        val last = f.isActive && f.included == setOf(g)
-                        SwitchRow(g.title, on, enabled = !last) { v ->
+                    OptionTileGrid(4, io.github.elija7580.publit.data.ModeGroup.entries.map { g ->
+                        // The last mode cannot be switched off: no mode means no routes.
+                        OptionTileSpec(symbolIcon(g.symbol), g.title, f.allows(g), locked = f.isActive && f.included == setOf(g), tag = "routeMode-${g.raw}") {
                             val base = if (f.isActive) f.included else io.github.elija7580.publit.data.ModeGroup.entries.toSet()
-                            val next = if (v) base + g else base - g
+                            val next = if (f.allows(g)) base - g else base + g
                             o = o.copy(modes = if (next.size == io.github.elija7580.publit.data.ModeGroup.entries.size) emptyList() else next.map { it.raw })
                         }
-                    }
-                    SwitchRow(L10n.t("Without long-distance trains"), o.regionalOnly) { v -> o = o.copy(regionalOnly = v) }
-                    SwitchRow(L10n.t("Without long-distance buses"), o.noCoaches) { v -> o = o.copy(noCoaches = v) }
+                    })
+                    OptionTileGrid(2, listOf(
+                        OptionTileSpec(Icons.Outlined.Train, L10n.t("Without long-distance trains"), o.regionalOnly, tag = "routeRegionalOnly") { o = o.copy(regionalOnly = !o.regionalOnly) },
+                        OptionTileSpec(Icons.Outlined.DirectionsBus, L10n.t("Without long-distance buses"), o.noCoaches, tag = "routeNoCoaches") { o = o.copy(noCoaches = !o.noCoaches) },
+                    ))
                 }
+            }
+            item {
+                TileSection(L10n.t("To the first stop")) {
+                    OptionTileGrid(3, io.github.elija7580.publit.data.FirstMile.entries.map { m ->
+                        val icon = when (m) { io.github.elija7580.publit.data.FirstMile.WALK -> Icons.AutoMirrored.Filled.DirectionsWalk; io.github.elija7580.publit.data.FirstMile.BIKE -> Icons.AutoMirrored.Filled.DirectionsBike; io.github.elija7580.publit.data.FirstMile.CAR -> Icons.Filled.DirectionsCar }
+                        OptionTileSpec(icon, m.summary, o.firstMile == m, tag = "firstMile-${m.name.lowercase()}") { o = o.copy(firstMile = m) }
+                    })
+                    androidx.compose.animation.AnimatedVisibility(o.firstMile == io.github.elija7580.publit.data.FirstMile.CAR,
+                        enter = if (reduceMotion) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
+                        exit = if (reduceMotion) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) {
+                        Row(Modifier.padding(start = 4.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.HourglassEmpty, null, Modifier.size(14.dp), tint = ink.muted)
+                            Text(" " + L10n.t("Park & Ride searches take longer."), color = ink.muted, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+            item {
+                TileSection(L10n.t("Changes")) {
+                    OptionChoiceRow(io.github.elija7580.publit.data.RouteOptions.transferChoices, o.maxTransfers, { io.github.elija7580.publit.data.RouteOptions.transferTitle(it) }, { "routeTransfers-${it?.toString() ?: "any"}" }) { o = o.copy(maxTransfers = it) }
+                }
+            }
+            item {
+                TileSection(L10n.t("Walk to and from stops")) {
+                    OptionChoiceRow(io.github.elija7580.publit.data.RouteOptions.walkChoices, o.maxWalkMinutes, { L10n.f("%lld min", it) }, { "routeWalk-$it" }) { o = o.copy(maxWalkMinutes = it) }
+                }
+            }
+            item {
+                OptionTileGrid(2, listOf(
+                    OptionTileSpec(Icons.AutoMirrored.Filled.Accessible, L10n.t("Step-free"), o.wheelchair, tag = "routeStepFree") { o = o.copy(wheelchair = !o.wheelchair) },
+                    OptionTileSpec(Icons.AutoMirrored.Filled.DirectionsBike, L10n.t("Bike on board"), o.bikeAlong, tag = "routeBikeAlong") { o = o.copy(bikeAlong = !o.bikeAlong) },
+                    OptionTileSpec(Icons.Filled.ElectricScooter, L10n.t("Shared bikes and e-scooters"), o.sharing, tag = "routeSharing") { o = o.copy(sharing = !o.sharing) },
+                    OptionTileSpec(Icons.Filled.DirectionsCar, L10n.t("Compare with walking, cycling and driving"), o.compareStreetModes, tag = "compareStreet") {
+                        o = o.copy(compareStreetModes = !o.compareStreetModes)
+                    },
+                ))
             }
             item {
                 val own = o.ownTickets
                 val saved = io.github.elija7580.publit.data.OwnTicket.entries.firstOrNull { it in savedTickets }
-                val footer = L10n.t("Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket.") +
-                    (if (own.isEmpty() && saved != null) "\n" + L10n.f("Your %@ is saved in Tickets.", saved.title) else "")
-                OptionGroup(null, footer) {
-                    Row(Modifier.fillMaxWidth().clickable { pickingTickets = true }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(L10n.t("My tickets"), Modifier.weight(1f))
+                OptionGroup(null, if (own.isEmpty() && saved != null) L10n.f("Your %@ is saved in Tickets.", saved.title) else null) {
+                    Row(Modifier.fillMaxWidth().clickable { pickingTickets = true }.padding(16.dp).testTag("routeOwnTickets"), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.ConfirmationNumber, null, Modifier.size(20.dp), tint = ink.ink)
+                        Text("  " + L10n.t("My tickets"), Modifier.weight(1f))
                         Text(if (own.isEmpty()) L10n.t("None") else io.github.elija7580.publit.data.OwnTicket.summary(own), color = ink.muted, maxLines = 1)
+                        Text("  ›", color = ink.muted)
+                    }
+                    HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(start = 16.dp))
+                    Row(Modifier.fillMaxWidth().clickable { smartRouting = true }.padding(16.dp).testTag("routeSmartRouting"), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.AutoAwesome, null, Modifier.size(20.dp), tint = ink.ink)
+                        Text("  " + L10n.t("Smart routing"), Modifier.weight(1f))
                         Text("  ›", color = ink.muted)
                     }
                 }
             }
-            item {
-                OptionGroup(L10n.t("To the first stop"), L10n.t("Bike & Ride: cycle to a station and park there. Park & Ride: drive to a car park at a station; this search can take up to half a minute. Walking routes stay in the list for comparison; buses, trams and trains are always included.")) {
-                    io.github.elija7580.publit.data.FirstMile.entries.forEach { m ->
-                        Row(Modifier.fillMaxWidth().clickable { o = o.copy(firstMile = m) }.padding(16.dp)) {
-                            Text(m.summary, Modifier.weight(1f)); if (o.firstMile == m) Text("✓", fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-            item { SmartRoutingSettings() }
-            item {
-                OptionGroup(L10n.t("Changes"), null) {
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(12.dp)) {
-                        io.github.elija7580.publit.data.RouteOptions.transferChoices.forEachIndexed { i, n ->
-                            SegmentedButton(o.maxTransfers == n, { o = o.copy(maxTransfers = n) }, SegmentedButtonDefaults.itemShape(i, 4)) {
-                                Text(io.github.elija7580.publit.data.RouteOptions.transferTitle(n), maxLines = 1, fontSize = 12.sp)
-                            }
-                        }
-                    }
-                }
-            }
-            item {
-                OptionGroup(null, L10n.t("Step-free routes avoid stairs where the data allows it. With sharing, routes can start or end on a rented bike or e-scooter; the search takes a little longer.") +
-                    "\n" + L10n.t("Bike on board: only rides that let you take your bike, as far as the operators' data says.")) {
-                    Text(L10n.t("Walk to and from stops"), modifier = Modifier.padding(start = 16.dp, top = 12.dp))
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(12.dp)) {
-                        io.github.elija7580.publit.data.RouteOptions.walkChoices.forEachIndexed { i, m ->
-                            SegmentedButton(o.maxWalkMinutes == m, { o = o.copy(maxWalkMinutes = m) }, SegmentedButtonDefaults.itemShape(i, 5)) { Text("$m", fontSize = 12.sp) }
-                        }
-                    }
-                    SwitchRow(L10n.t("Step-free (wheelchair)"), o.wheelchair) { o = o.copy(wheelchair = it) }
-                    SwitchRow(L10n.t("Shared bikes and e-scooters"), o.sharing) { o = o.copy(sharing = it) }
-                    SwitchRow(L10n.t("Bike on board"), o.bikeAlong) { o = o.copy(bikeAlong = it) }
-                }
-            }
-            item {
-                OptionGroup(null, L10n.t("Driving times are without traffic and parking.")) {
-                    SwitchRow(L10n.t("Compare with walking, cycling and driving"), o.compareStreetModes) { o = o.copy(compareStreetModes = it) }
-                }
-            }
         }
+    }
+}
+
+/** A group of tiles or capsules with a small heading above (a Form section on iOS). */
+@Composable
+private fun TileSection(title: String, content: @Composable () -> Unit) {
+    val ink = LocalInk.current
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 4.dp).semantics { heading() })
+        content()
     }
 }
 
@@ -1276,6 +1311,15 @@ fun ConnectionGuide(onDismiss: () -> Unit) {
         })
 }
 
+/** A route or the loader in the results list: fades in, slides to its place and fades out with a short spring
+ *  (iOS PlanView .animation(.snappy), Dec 2026); still with the system's "Remove animations". */
+@Composable
+private fun androidx.compose.foundation.lazy.LazyItemScope.animateRoute(): Modifier =
+    if (rememberReduceMotion()) Modifier
+    else Modifier.animateItem(fadeInSpec = androidx.compose.animation.core.tween(220),
+        placementSpec = androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
+        fadeOutSpec = androidx.compose.animation.core.tween(150))
+
 /** Options, sort, the routes, other ways, earlier/later: shared by Plan and Go Now. */
 private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: PlanState, vm: PlanViewModel, ink: Ink, timelines: Boolean, onOptions: () -> Unit,
                                                                         onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null,
@@ -1317,7 +1361,11 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
             }
         }
         when {
-            state.loading -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) } }
+            // Dec 2026, "smoother, less jerky": the loader fades in and out, new routes fade and slide into place
+            // instead of appearing in one frame (off with "Remove animations").
+            state.loading -> item("loading") {
+                Box(animateRoute().fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) }
+            }
             state.error != null -> item { Text(state.error, color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
         }
         if (!state.loading && state.note != null && state.routes.isNotEmpty()) item("note") {
@@ -1358,11 +1406,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                 }
             }
             item(r.routeKey) {
+                Box(animateRoute()) {
                 RouteCard(r, state.badges[r.routeKey].orEmpty(),
                     if (r.routeKey == rec) io.github.elija7580.publit.data.SmartRouting.reason(r, state.routes) else null, timelines,
                     leave = state.from == Endpoint.Here && state.time == null && !state.lastConnection, day = if (inTimeOrder) null else label,
                     dayTint = tint, wait = state.waits[r.routeKey],
                     via = if (state.vias.isEmpty()) null else io.github.elija7580.publit.data.PlanVia.timedLine(state.vias, r)) { vm.open(r) }
+                }
             }
             // Area search (Publit#223): the stop to be picked up at, shared in one tap (iOS AreaMeetingRow).
             state.meeting(r)?.let { m -> item("meet-" + r.routeKey) {
