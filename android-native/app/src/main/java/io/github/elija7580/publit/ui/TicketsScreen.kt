@@ -128,12 +128,9 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
         // Tickets bought in Publit (signed in only), above the ones added from PDFs and photos.
         if (account.signedIn) item("account") { AccountTicketsCard(onOpenAccountTicket) }
         if (passes.isEmpty() && !(account.signedIn && account.tickets.isNotEmpty())) item {
-            Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Filled.ConfirmationNumber, null, Modifier.size(40.dp), tint = ink.muted)
-                Text(L10n.t("No tickets yet"), fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-                Text(L10n.t("Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.").replace("iPhone", "Android"),
-                    color = ink.muted, textAlign = TextAlign.Center)
-                Button(onClick = onAdd, colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) { Text(L10n.t("Add ticket")) }
+            EmptyState(L10n.t("No tickets yet"), Icons.Filled.ConfirmationNumber,
+                L10n.t("Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.").replace("iPhone", "Android")) {
+                InkButton(L10n.t("Add ticket"), onClick = onAdd)
             }
         } else {
             val groups = PassGroup_grouped(passes, now)
@@ -492,7 +489,7 @@ fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRe
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when {
                 busy -> Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CircularProgressIndicator(color = ink.ink); Text(L10n.t("Reading ticket…"), color = ink.muted)
+                    LogoLoader(L10n.t("Reading ticket…"))
                 }
                 pg != null -> {
                     Text(L10n.t("Which page is the ticket?"), fontWeight = FontWeight.SemiBold)
@@ -732,9 +729,7 @@ fun TripPasses(store: PassStore, tripId: String?, at: Instant, onOpen: (String) 
         var defaultId by remember { mutableStateOf(prefs.getString("defaultPassId", "") ?: "") }
         val chosen = list.firstOrNull { it.id == defaultId } ?: list.firstOrNull { it.barcode != null } ?: list.firstOrNull()
         chosen?.let { c ->
-            Button(onClick = { onOpen(c.id) }, Modifier.fillMaxWidth().height(50.dp), colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-                Icon(Icons.Filled.ConfirmationNumber, null); Spacer(Modifier.width(8.dp)); Text(L10n.t("Show ticket"), fontWeight = FontWeight.SemiBold)
-            }
+            InkButton(L10n.t("Show ticket"), Modifier.fillMaxWidth(), icon = Icons.Filled.ConfirmationNumber) { onOpen(c.id) }
         }
         list.forEach { p ->
             Box(Modifier.clickable { onOpen(p.id) }) { PassCard(p, compact = true, store = store) }

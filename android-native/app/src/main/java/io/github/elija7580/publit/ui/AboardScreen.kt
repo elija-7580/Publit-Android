@@ -97,7 +97,7 @@ fun AboardScreen(client: TransitousClient, here: LatLon?, onBack: () -> Unit, on
                             else -> null
                         }
                         if (here != null && !loaded) Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = ink.ink)
+                            LogoLoader()
                         }
                         message?.let { Text(it, color = ink.muted, modifier = Modifier.padding(16.dp)) }
                         candidates.forEachIndexed { i, c ->

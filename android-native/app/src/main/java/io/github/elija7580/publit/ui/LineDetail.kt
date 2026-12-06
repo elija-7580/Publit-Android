@@ -162,7 +162,7 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
                 }
                 error != null && departures.isEmpty() -> item { Text(error!!, color = ink.muted, modifier = Modifier.padding(28.dp)) }
                 loaded && departures.isEmpty() -> item { Text(L10n.f("No departures of %@ in the next hours.", line.lineName), color = ink.muted, modifier = Modifier.padding(28.dp)) }
-                else -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) } }
+                else -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LogoLoader() } }
             }
             if (departures.isNotEmpty()) item("deps") {
                 Text(L10n.t("Departures").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
@@ -240,7 +240,7 @@ fun LineTimetableScreen(client: TransitousClient, line: SavedLine, stop: Place, 
             }
             val r = rows
             when {
-                r == null -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.ink) } }
+                r == null -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LogoLoader() } }
                 r.isEmpty() -> item { Text(error ?: L10n.t("No departures on this day."), color = ink.muted, modifier = Modifier.padding(28.dp)) }
                 else -> item {
                     Text(L10n.f("%lld departures", r.sumOf { it.second.size }).uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))

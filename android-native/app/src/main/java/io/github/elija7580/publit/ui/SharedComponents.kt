@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.elija7580.publit.core.L10n
+import kotlinx.coroutines.launch
 
 // Shared pieces of the design (docs/design/README.md), so one change reaches every screen that uses them
 // (feedback 2026-12-06: "on Nearby the map flows in, on a stop it was a window again").
@@ -140,5 +141,92 @@ fun <T> BevelSegmented(selection: T, options: List<Pair<T, String>>, modifier: M
                     modifier = Modifier.padding(horizontal = 6.dp))
             }
         }
+    }
+}
+
+/** The primary action (iOS `.buttonStyle(.ink)`): ink fill, on-ink label, one shape and height everywhere. */
+@Composable
+fun InkButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true,
+               icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
+    val ink = LocalInk.current
+    androidx.compose.material3.Button(onClick, modifier.heightIn(min = 48.dp), enabled = enabled, shape = RoundedCornerShape(14.dp),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk,
+            disabledContainerColor = ink.fill, disabledContentColor = ink.muted)) {
+        if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp)) }
+        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 2)
+    }
+}
+
+/** The secondary action next to an ink one or alone (iOS `.buttonStyle(.soft)`): a soft well with an ink label. */
+@Composable
+fun SoftButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true,
+               icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
+    val ink = LocalInk.current
+    androidx.compose.material3.Button(onClick, modifier.heightIn(min = 48.dp), enabled = enabled, shape = RoundedCornerShape(14.dp),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.fill, contentColor = ink.ink,
+            disabledContainerColor = ink.fill, disabledContentColor = ink.muted),
+        elevation = null) {
+        if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp)) }
+        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 2)
+    }
+}
+
+/** One empty, error and "not found" state for every screen (iOS `EmptyState`): symbol, title, a line, an optional action. */
+@Composable
+fun EmptyState(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, message: String? = null,
+               modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
+    val ink = LocalInk.current
+    Column(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+        Icon(icon, null, Modifier.size(34.dp).padding(bottom = 2.dp), tint = ink.muted)
+        Text(title, fontWeight = FontWeight.Bold, fontSize = 20.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (!message.isNullOrBlank()) Text(message, color = ink.muted, fontSize = 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (action != null) Box(Modifier.padding(top = 6.dp)) { action() }
+    }
+}
+
+/**
+ * Loading a page or a list (iOS `LogoLoader`): the "p" of the logo drawn like a line, then its yellow stop lands,
+ * again and again. With animations off (Remove animations) the mark stands still. [label] under the mark.
+ */
+@Composable
+fun LogoLoader(label: String? = null, size: androidx.compose.ui.unit.Dp = 56.dp, modifier: Modifier = Modifier) {
+    val ink = LocalInk.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val still = remember { android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    val drawn = remember { androidx.compose.animation.core.Animatable(if (still) 1f else 0f) }
+    val landed = remember { androidx.compose.animation.core.Animatable(if (still) 1f else 0f) }
+    if (!still) androidx.compose.runtime.LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.coroutineScope {
+                launch { drawn.animateTo(1f, tween(550)) }
+                kotlinx.coroutines.delay(450)
+                landed.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.6f))
+            }
+            kotlinx.coroutines.delay(1000)
+            landed.snapTo(0f); drawn.snapTo(0f)
+            kotlinx.coroutines.delay(350)
+        }
+    }
+    val loading = label ?: L10n.t("Loading…")
+    Column(modifier.fillMaxWidth().padding(vertical = 14.dp).semantics { contentDescription = loading },
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+        androidx.compose.foundation.Canvas(Modifier.size(size)) {
+            val s = this.size.minDimension / 1024f
+            fun pt(x: Float, y: Float) = androidx.compose.ui.geometry.Offset(x * s, y * s)
+            val full = androidx.compose.ui.graphics.Path().apply {
+                moveTo(362 * s, 772 * s); lineTo(362 * s, 402 * s)
+                arcTo(androidx.compose.ui.geometry.Rect(pt(362f, 252f), pt(662f, 552f)), 180f, 270f, false)
+                lineTo(362 * s, 552 * s)
+            }
+            val measure = androidx.compose.ui.graphics.PathMeasure().apply { setPath(full, false) }
+            val part = androidx.compose.ui.graphics.Path()
+            measure.getSegment(0f, measure.length * drawn.value, part, true)
+            drawPath(part, ink.ink, style = androidx.compose.ui.graphics.drawscope.Stroke(96 * s,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+            if (landed.value > 0f) drawCircle(Signature.copy(alpha = landed.value.coerceIn(0f, 1f)), radius = 58 * s * (0.1f + 0.9f * landed.value),
+                center = androidx.compose.ui.geometry.Offset(this.size.width / 2, this.size.height / 2 + (402 - 512) * s))
+        }
+        if (label != null) Text(label, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
     }
 }

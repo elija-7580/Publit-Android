@@ -500,3 +500,9 @@ So läuft es:
 - `MapHero` jetzt auf Haltestelle (`StopScreen`, vorher ohne Karte), Fahrt (`TripScreen`), Linie (`LineDetail`), Route (`ItineraryDetail`) und Go now; vorher Karten in Rahmen.
 - Halte einer Fahrt und einer Linie nutzen `DiagramRow` aus `LiveTrip.kt` (jetzt `internal`), wie die Live-Übersicht.
 - `BevelSegmented` in Haltestelle (Departures/Lines), Wünsche (Sortierung), Einstellungen (Startbildschirm, Navigations-App). Offen: Plan „Depart/Arrive/Last“ (`PlanWhen.kt`), weil dort parallel gearbeitet wird.
+
+## Eine Optik, Teil 2: Knöpfe, Leer-/Fehlerzustände, Laden (2026-12-06, wie iOS `EmptyState`/`LogoLoader`/`.ink`/`.soft`)
+- `InkButton` / `SoftButton` (eine Form, eine Höhe) statt Material-Buttons mit eigenen Farben: Community-Karte, Nearby-Hinweise, geteilte Route, Tickets, Routenkarte, Ort auf Karte, Kalender-Einladung, What's new.
+- `EmptyState` (Symbol, Titel, Zeile, Taste) für Nearby (nicht verfügbar / Filter / keine Abfahrten), Wünsche nicht erreichbar, Fahrt nicht gefunden, keine Tickets.
+- `LogoLoader` (Logo-Strich mit gelbem Punkt, wie iOS) statt Material-Spinner beim Laden einer Seite oder Liste; kleine Spinner in Knöpfen und Zeilen bleiben.
+- Offen: Plan/Abschnitte (paralleler Thread), Konto-Screens (Login-Thread), Live-Fahrt (Live-Thread); fester deutscher Text „Das dauert ungewöhnlich lange…“ in Nearby ist nicht übersetzt.

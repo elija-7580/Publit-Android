@@ -655,11 +655,10 @@ private fun Status(state: NearbyState, onShowAll: () -> Unit, onSettings: () -> 
     Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when {
             state.error != null && !state.loading -> {
-                Text(L10n.t("Departures unavailable"), fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-                Text(state.error, color = ink.muted, textAlign = TextAlign.Center)
+                EmptyState(L10n.t("Departures unavailable"), androidx.compose.material.icons.Icons.Filled.Warning, state.error)
             }
             state.fix == null -> {
-                CircularProgressIndicator(color = ink.ink, modifier = Modifier.height(32.dp))
+                LogoLoader()
                 Text(L10n.t("Waiting for your location…"), color = ink.muted)
                 if (state.locatingSeconds >= 15) {
                     Text("Das dauert ungewöhnlich lange. Gehe ans Fenster oder nach draußen und prüfe, dass der Standort auf „Genau“ steht.",
@@ -667,15 +666,15 @@ private fun Status(state: NearbyState, onShowAll: () -> Unit, onSettings: () -> 
                     TextButton(onClick = onSettings) { Text(L10n.t("Settings")) }
                 }
             }
-            state.loading -> CircularProgressIndicator(color = ink.ink, modifier = Modifier.height(32.dp))
+            state.loading -> LogoLoader()
             state.filter.isActive -> {
-                Text(L10n.t("No departures for these modes"), fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-                state.filter.summary?.let { Text(it, color = ink.muted) }
-                TextButton(onClick = onShowAll) { Text(L10n.t("Show all modes")) }
+                EmptyState(L10n.t("No departures for these modes"), androidx.compose.material.icons.Icons.Filled.FilterList, state.filter.summary) {
+                    SoftButton(L10n.t("Show all modes"), onClick = onShowAll)
+                }
             }
             else -> {
-                Text(L10n.t("No departures nearby"), fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-                Text(L10n.t("No departures within 5 km. The station map shows stops further away."), color = ink.muted, textAlign = TextAlign.Center)
+                EmptyState(L10n.t("No departures nearby"), androidx.compose.material.icons.Icons.Filled.Tram,
+                    L10n.t("No departures within 5 km. The station map shows stops further away."))
             }
         }
     }
@@ -692,7 +691,7 @@ private fun Message(title: String, text: String, button: String, below: (@Compos
             Spacer(Modifier.height(8.dp))
             Text(text, color = ink.muted, textAlign = TextAlign.Center)
             Spacer(Modifier.height(20.dp))
-            Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) { Text(button) }
+            InkButton(button, onClick = onClick)
         }
         if (below != null) {
             Spacer(Modifier.height(28.dp))
@@ -854,13 +853,11 @@ fun SharedRouteScreen(client: io.github.elija7580.publit.data.TransitousClient, 
             androidx.compose.material3.IconButton(onClick = onBack) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
             androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
-                if (!failed) androidx.compose.material3.CircularProgressIndicator(color = ink.ink) else {
+                if (!failed) LogoLoader() else {
                     Text(L10n.t("This route could not be loaded."), fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                     Text(route.fromName + " → " + route.toName, color = ink.muted)
                     Text(L10n.t("It may be too old or no longer in the timetable. You can search for it again."), color = ink.muted)
-                    androidx.compose.material3.Button(onClick = onSearch, colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-                        Text(L10n.t("Search this route"))
-                    }
+                    InkButton(L10n.t("Search this route"), onClick = onSearch)
                 }
             }
         }

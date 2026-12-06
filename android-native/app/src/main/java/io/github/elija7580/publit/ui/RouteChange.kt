@@ -98,7 +98,7 @@ fun RouteChangeScreen(vm: PlanViewModel, route: Itinerary, change: LegChange, on
                             modifier = Modifier.padding(start = 16.dp, bottom = 2.dp))
                         Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = ink.surface) {
                             Column {
-                                if (loading && stops.isEmpty()) Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                                if (loading && stops.isEmpty()) Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { LogoLoader() }
                                 stops.forEach { stop -> StopChoice(stop, leg.to, leg.to.tz) { target = ChangeTarget(stop.name, stop.coordinate, leg.tripId, stop.tz) } }
                             }
                         }
@@ -188,7 +188,7 @@ private fun WaysOn(vm: PlanViewModel, route: Itinerary, index: Int, target: Chan
                             val current = c.routeKey == route.routeKey
                             ChoiceRow(c, firstNew, current, Modifier.clickable(enabled = !current) { onChoose(c) })
                         }
-                        if (loading) Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                        if (loading) Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { LogoLoader() }
                         failure?.let { f ->
                             Text(f, color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(16.dp))
                             if (choices.isEmpty()) TextButton({ attempt++ }, Modifier.padding(start = 4.dp)) { Text(L10n.t("Try again")) }
@@ -261,7 +261,7 @@ private fun SkipNext(vm: PlanViewModel, route: Itinerary, index: Int, onBack: ()
         Header(L10n.t("Take the next one"), onBack)
         Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
             val f = failure
-            if (f == null) CircularProgressIndicator() else Text(f, color = ink.muted, fontSize = 15.sp)
+            if (f == null) LogoLoader() else Text(f, color = ink.muted, fontSize = 15.sp)
         }
     }
 }

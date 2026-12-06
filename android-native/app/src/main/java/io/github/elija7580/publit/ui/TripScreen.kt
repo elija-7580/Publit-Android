@@ -260,7 +260,7 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                 }
             } else item("state") {
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                    if (error != null) Text(error!!, color = ink.muted) else CircularProgressIndicator(color = ink.ink)
+                    if (error != null) Text(error!!, color = ink.muted) else LogoLoader()
                 }
             }
         }

@@ -140,7 +140,7 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     when {
                         error != null -> Text(error!!, color = ink.muted)
-                        !loaded -> CircularProgressIndicator(color = ink.ink)
+                        !loaded -> LogoLoader()
                         filter.isActive -> Text(L10n.t("No departures for these modes"), color = ink.muted)
                         else -> Text(L10n.t("No upcoming departures."), color = ink.muted)
                     }
