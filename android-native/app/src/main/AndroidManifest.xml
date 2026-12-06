@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The short buzz at each step of a live trip (LiveTrip.kt); without it Vibrator.vibrate throws and nothing is felt. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Calendar suggestions: asked for only when turned on; events are read on the device only. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
@@ -42,6 +44,8 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:theme="@style/Theme.Publit">
         <meta-data android:name="publit.walletSignerUrl" android:value="${walletSignerUrl}" />
         <activity

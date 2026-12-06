@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich -->
+<!-- Android 12+: no account session or ticket codes in the cloud backup; a phone-to-phone
+     transfer keeps the passes but never the sign-in (sign in again on the new phone). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="publit-account.xml" />
+        <exclude domain="file" path="account-tickets.json" />
+        <exclude domain="file" path="passes.json" />
+        <exclude domain="file" path="passes/" />
+        <exclude domain="file" path="last-crash.txt" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="publit-account.xml" />
+        <exclude domain="file" path="account-tickets.json" />
+    </device-transfer>
+</data-extraction-rules>

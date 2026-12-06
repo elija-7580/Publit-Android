@@ -79,3 +79,6 @@ Carthage/Build/
 Sources/Publit/Resources/Localizable.xcstrings
 # Screenshots of the iOS app (see github.com/elija-7580/Publit/docs)
 upstream/docs/images/*.jpg
+
+__pycache__/
+*.pyc

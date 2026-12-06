@@ -487,6 +487,10 @@ class AccountClient(private val base: String = PublitAccount.BASE) {
             throw e
         } catch (e: IOException) {
             throw AccountException("offline")
+        } catch (e: IllegalArgumentException) {
+            // Not the expected JSON (captive portal, proxy page): SerializationException is an IllegalArgumentException,
+            // and refresh() / syncNow() in AccountStore's scope only catch AccountException.
+            throw AccountException("http")
         } finally {
             conn.disconnect()
         }
