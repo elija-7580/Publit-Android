@@ -110,7 +110,8 @@ object LiveMap {
     private const val MAX_SEGMENT = 200_000.0
     /** 2500 since Dec 2026 (was 1500): buses over a whole city (iOS LiveMap.maxShapes). */
     const val MAX_SHAPES = 2500
-    const val MAX_VEHICLES = 300
+    /** 500 since Dec 2026 (was 300): over a city view buses and trams move too (iOS LiveMap.maxVehicles). */
+    const val MAX_VEHICLES = 500
 
     class Snapshot(val shapes: List<LineShape>, val tracks: List<VehicleTrack>)
 
@@ -133,7 +134,7 @@ object LiveMap {
      * in, so the same train was teal in the list and blue on the map. Over a city trams and buses stay grey.
      */
     fun colorHex(routeColor: String?, mode: String, tier: Tier, line: String? = null, tripId: String? = null): String {
-        if (tier == Tier.CITY && !isRail(mode) && ModeGroup.of(mode) != ModeGroup.SUBWAY) return CITY_GREY_HEX
+        // Dec 2026 (after build 146): trams and buses keep their colour over a city too (iOS LiveMap.colorHex).
         return MapLineStyle(mode, routeColor, line, tripId).lineColors.background
     }
 
@@ -156,7 +157,8 @@ object LiveMap {
     }
 
     /** Vehicles a tier moves: in the city view only trains and metros. */
-    fun moves(mode: String, tier: Tier) = tier == Tier.DETAIL || isRail(mode) || (tier == Tier.CITY && ModeGroup.of(mode) == ModeGroup.SUBWAY)
+    /** Over a city every vehicle moves as a dot (Dec 2026, before only trains and metros); over a region only trains. */
+    fun moves(mode: String, tier: Tier) = tier != Tier.OVERVIEW || isRail(mode)
 
     /** Zoomed out: trains and metros thicker, trams and buses a fine web under them (see [lineWidth]). */
     fun thinWidth(mode: String) = lineWidth(mode, Tier.CITY)
@@ -192,9 +194,11 @@ object LiveMap {
     /** Opacity of a line: the grey web zoomed out stays behind the coloured lines. */
     /** Buses, drawn over the whole city view since Dec 2026, a step quieter than trams (iOS LiveMap.lineAlpha). */
     fun lineAlpha(hex: String, tier: Tier, mode: String = ""): Float = when {
-        tier == Tier.DETAIL || LineColors.normalized(hex) != CITY_GREY_HEX -> 1f
-        ModeGroup.of(mode) == ModeGroup.BUS -> 0.55f
-        else -> 0.8f
+        tier == Tier.DETAIL -> 1f
+        LineColors.normalized(hex) == CITY_GREY_HEX -> if (ModeGroup.of(mode) == ModeGroup.BUS) 0.55f else 0.8f
+        // Over a city every bus line in its own colour, a little lighter so trams and metros lead.
+        tier == Tier.CITY && ModeGroup.of(mode) == ModeGroup.BUS -> 0.8f
+        else -> 1f
     }
 
     /** Diameter of a vehicle drawn as a dot: 8 over a city (and close in when crowded), 6 over a region (was 8–13). */

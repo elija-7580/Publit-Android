@@ -10,6 +10,7 @@ import io.github.elija7580.publit.ui.RailTiles
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,7 +40,7 @@ class WideMapTest {
         assertEquals(listOf("RJX 160"), wide.tracks.map { it.id })
     }
 
-    /** Zoomed out over a city (Apple Maps' transit view, wish 2.12.2026): every line, only trains and metros move. */
+    /** Zoomed out over a city (Dec 2026): every line in its own colour, every vehicle moves (before trams/buses grey and still). */
     @Test fun cityViewDrawsEveryLineButMovesOnlyTrains() {
         val segs = decode(
             segment("RJX 160", "HIGHSPEED_RAIL", 927_000.0, 48.185 to 16.376, 48.208 to 15.624, "sbl\\_z~HkM~tM"),
@@ -47,8 +48,8 @@ class WideMapTest {
             segment("S1", "SUBURBAN", 5_000.0, 48.19 to 16.35, 48.20 to 16.36, "wel\\wi~HgEgE"),
         )
         val city = LiveMap.build(segs, ModeFilter(), 4, 50.0, tier = LiveMap.Tier.CITY, buses = true)
-        assertEquals(setOf("RJX 160", "S1"), city.tracks.map { it.id }.toSet())
-        assertEquals(LiveMap.CITY_GREY_HEX, city.shapes.first { it.mode == "BUS" }.colorHex)
+        assertEquals(setOf("RJX 160", "13A", "S1"), city.tracks.map { it.id }.toSet())
+        assertNotEquals(LiveMap.CITY_GREY_HEX, city.shapes.first { it.mode == "BUS" }.colorHex)
         assertEquals("as on its badge", ModeStyle.defaultHex("SUBURBAN"), city.shapes.first { it.mode == "SUBURBAN" }.colorHex)
         assertFalse(LiveMap.build(segs, ModeFilter(), 4, 50.0, tier = LiveMap.Tier.CITY, buses = false).shapes.any { it.mode == "BUS" })
         assertEquals("E3000F", LiveMap.colorHex("e3000f", "SUBWAY", LiveMap.Tier.CITY))
