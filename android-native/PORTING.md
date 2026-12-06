@@ -304,6 +304,7 @@ Quelle: elija-7580/publit `docs/FUNKTIONEN.md`. Per Textsuche fehlende Funktione
 - [x] Tickets: "Default ticket", "Show ticket"
 - [x] Einstellungen: Zeitleisten, "How to read connections", "Open directions in", "Export my data", Diagnose
 - [x] Teilen aus anderen Apps, publit://place, publit://go/home|work
+- [x] Routen-Link für Kurzbefehle/Automations-Apps (iOS Publit#366): `publit://plan?to=…[&from=…]` (auch `destination`/`origin`), `publit://place?name=…` ohne Koordinaten; Namen nahe dem Standort gesucht (`data/PlanLink.kt`, `PlanViewModel.openLink`)
 - [x] Geteilte Routen und Haltestellen im iOS-Linkformat (https://publit.eu/open/#route?…), in beide Richtungen
 - [x] Geteilte Route ohne nutzbare ID (Routenplaner publit.eu, alter Fahrplan): wird per Suche zur geteilten Abfahrt wiedergefunden (`SharedRoute.match`, wie iOS SharedRouteView, 01.12.2026)
 - [x] Live-Karte: "Turn the map with you"
