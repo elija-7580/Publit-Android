@@ -23,14 +23,30 @@ object WidgetPosition {
         /** Access is granted, but there is no position to use: a tap opens the app, which redraws the widget. */
         data object Waiting : Choice
 
+        /** Access is granted but the phone's location switch is off: a tap would not help, the widget says so. */
+        data object LocationOff : Choice
+
         /** `fresh` is false for the position of an earlier load: distances from it would be wrong, so none are shown. */
         data class Use(val coordinate: LatLon, val fresh: Boolean) : Choice
     }
 
-    fun choose(granted: Boolean, fresh: LatLon?, last: LatLon?): Choice = when {
+    fun choose(granted: Boolean, fresh: LatLon?, last: LatLon?, servicesOn: Boolean = true): Choice = when {
         !granted -> Choice.NoAccess
         fresh != null && fresh.isValid -> Choice.Use(fresh, fresh = true)
         last != null && last.isValid -> Choice.Use(last, fresh = false)
+        !servicesOn -> Choice.LocationOff
         else -> Choice.Waiting
+    }
+
+    /**
+     * What the widget shows when it has no position (Publit-Android#102): saved stops need none, so with
+     * any it shows their departures, whatever the reason; without them it says why. Pure, unit-tested.
+     */
+    fun fallback(choice: Choice, hasSavedStops: Boolean): String? = when {
+        choice is Choice.Use -> null
+        hasSavedStops -> "saved"
+        choice is Choice.NoAccess -> "noLocation"
+        choice is Choice.LocationOff -> "locationOff"
+        else -> "waiting"
     }
 }

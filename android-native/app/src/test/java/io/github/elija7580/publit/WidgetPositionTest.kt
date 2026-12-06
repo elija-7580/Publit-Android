@@ -44,4 +44,22 @@ class WidgetPositionTest {
         assertEquals(Choice.Use(graz, fresh = false), WidgetPosition.choose(granted = true, fresh = broken, last = graz))
         assertEquals(Choice.Waiting, WidgetPosition.choose(granted = true, fresh = broken, last = LatLon(91.0, 0.0)))
     }
+
+    /** The location switch is off: "Location is off", not "Location needed" and not a tap that cannot help. */
+    @Test fun withTheSwitchOffTheWidgetSaysSo() {
+        assertEquals(Choice.LocationOff, WidgetPosition.choose(granted = true, fresh = null, last = null, servicesOn = false))
+        assertEquals(Choice.Use(graz, fresh = false), WidgetPosition.choose(granted = true, fresh = null, last = graz, servicesOn = false))
+        assertEquals(Choice.NoAccess, WidgetPosition.choose(granted = false, fresh = null, last = null, servicesOn = false))
+    }
+
+    /** Saved stops need no position, whatever the reason there is none (the favourites part of #102). */
+    @Test fun savedStopsAreShownWithoutAnyPosition() {
+        for (c in listOf(Choice.NoAccess, Choice.Waiting, Choice.LocationOff)) {
+            assertEquals("saved", WidgetPosition.fallback(c, hasSavedStops = true))
+        }
+        assertEquals("noLocation", WidgetPosition.fallback(Choice.NoAccess, hasSavedStops = false))
+        assertEquals("locationOff", WidgetPosition.fallback(Choice.LocationOff, hasSavedStops = false))
+        assertEquals("waiting", WidgetPosition.fallback(Choice.Waiting, hasSavedStops = false))
+        assertEquals(null, WidgetPosition.fallback(Choice.Use(graz, fresh = true), hasSavedStops = false))
+    }
 }
