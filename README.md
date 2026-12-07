@@ -1,5 +1,7 @@
 # Publit for Android
 
+> **Moved.** Since 6 December 2026 the Android app lives in [elija-7580/Publit](https://github.com/elija-7580/Publit) under [`android/`](https://github.com/elija-7580/Publit/tree/main/android), with its history. This repository is archived; old releases (up to `android-v1.2.0`) and issues stay here. New releases, issues and pull requests: [elija-7580/Publit](https://github.com/elija-7580/Publit).
+
 **One app for local and long-distance public transport across Europe.** The Android version of
 [Publit](https://github.com/elija-7580/Publit): free, open source, no ads, no tracking.
 Website: [publit.eu](https://publit.eu) · Downloads: [Google Play test](https://play.google.com/apps/testing/io.github.elija7580.publit),
